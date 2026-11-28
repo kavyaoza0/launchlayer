@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef } from 'react';
 
 const STATEMENT =
-  "We don't just build websites. We shape the way your business is experienced, remembered, and discovered.";
+  "We don't just put pages online. We shape how people feel when they meet your work, remember your name, and reach out.";
 
 const STATEMENT_WORDS = STATEMENT.split(' ');
 const BASE_OPACITY = 0.34;
@@ -94,37 +94,37 @@ export function PhilosophyRevealSection() {
       id="studio"
       ref={sectionRef}
       aria-labelledby="philosophy-heading"
-      className="relative w-full bg-black pt-14 pb-16 text-white sm:pt-24 sm:pb-24 md:pt-28 md:pb-28"
+      className="ll-section-seam relative w-full bg-black pt-16 pb-20 text-white sm:pt-28 sm:pb-28 md:pt-32 md:pb-32"
     >
-      {/* Soft monochrome ambient glow behind philosophy statement (pure radial falloff, zero GPU blur pass) */}
+      {/* Soft warm champagne ambient glow behind philosophy statement (pure radial falloff, zero GPU blur pass) */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute left-1/2 top-1/2 h-[420px] w-[920px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.05)_0%,rgba(255,255,255,0.015)_42%,transparent_72%)]" />
+        <div className="absolute left-1/2 top-1/2 h-[520px] w-[1040px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(248,236,216,0.075)_0%,rgba(255,255,255,0.02)_42%,transparent_72%)]" />
       </div>
 
-      {/* Subtle fixed four-column structural grid */}
+      {/* Whisper-light feathered vertical architectural hairlines */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-14"
       >
-        <div className="grid h-full grid-cols-4 border-x border-white/[0.06]">
-          <div className="border-r border-white/[0.06]" />
-          <div className="border-r border-white/[0.06]" />
-          <div className="border-r border-white/[0.06]" />
-          <div />
+        <div className="grid h-full grid-cols-4 [mask-image:linear-gradient(to_bottom,transparent,black_22%,black_78%,transparent)]">
+          <div className="border-x border-white/[0.045]" />
+          <div className="border-r border-white/[0.045]" />
+          <div className="border-r border-white/[0.045]" />
+          <div className="border-r border-white/[0.045]" />
         </div>
       </div>
 
       <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-14">
         <div className="grid grid-cols-4">
-          <div className="col-span-4 mx-auto flex w-full max-w-[1220px] flex-col items-center text-center md:items-start md:text-left">
-            <p className="mb-5 flex items-center justify-center gap-3 font-body text-[11.5px] font-medium tracking-[0.16em] uppercase text-white/80 md:mb-6 md:justify-start">
-              <span aria-hidden="true" className="hidden h-px w-6 bg-white/55 md:inline-block" />
+          <div className="col-span-4 mx-auto flex w-full max-w-[1180px] flex-col items-center text-center md:items-start md:text-left">
+            <p className="mb-6 flex items-center justify-center gap-3 font-space-mono text-[11px] font-normal tracking-[0.18em] uppercase text-[#E8DAC2]/80 md:mb-7 md:justify-start">
+              <span aria-hidden="true" className="hidden h-px w-9 bg-gradient-to-r from-[#E8DAC2]/70 to-transparent md:inline-block" />
               A thoughtful way to build online
             </p>
 
             <h2
               id="philosophy-heading"
-              className="font-heading text-[clamp(1.7rem,min(4.6vw,6.2dvh),4.1rem)] font-normal leading-[1.12] tracking-tight text-white [text-wrap:balance]"
+              className="font-heading text-[clamp(1.85rem,min(4.8vw,6.5dvh),4.35rem)] font-normal leading-[1.1] tracking-[-0.015em] text-[#FBF9F5] [text-wrap:balance]"
             >
               <span className="sr-only">{STATEMENT}</span>
               <span aria-hidden="true">
@@ -148,10 +148,13 @@ export function PhilosophyRevealSection() {
               </span>
             </h2>
 
-            <div className="relative mt-9 w-full border-t border-white/15 pt-5 md:mt-11 md:pt-6">
-              <p className="font-body text-[12px] font-normal tracking-[0.16em] uppercase text-white/70">
-                Tesselo · How we think
+            <div className="relative mt-10 flex w-full items-center justify-between border-t border-white/[0.1] pt-5 md:mt-12 md:pt-6">
+              <p className="font-space-mono text-[11px] font-normal tracking-[0.18em] uppercase text-white/65">
+                Tesselo · What drives our work
               </p>
+              <span aria-hidden="true" className="hidden font-heading text-base italic text-[#E8DAC2]/65 sm:inline">
+                Crafted for real people
+              </span>
             </div>
           </div>
         </div>

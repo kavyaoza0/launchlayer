@@ -20,14 +20,14 @@ const TIERS = [
 ] as const;
 
 const TOPIC_NOTES: Record<EnquiryTopic, string> = {
-  General: 'Tell us a little about what you are building and when you would like to launch.',
-  Work: 'We are putting together full project stories for our next update. Share what you need below and we will send over relevant examples.',
+  General: 'Tell us a little about what you are making and when you would like to go live.',
+  Work: 'We are putting together full project stories right now. Share what you need below and we will gladly email over similar work.',
   Services:
-    'We design and build landing pages, company websites, online stores, and custom web apps.',
+    'We design and build one-page sites, business websites, online shops, and custom web tools.',
   Pricing:
     'These starting prices give you a clear baseline. We will share an exact quote after a quick chat about what you need.',
-  Studio: 'We are based in Ahmedabad and work closely with founders and teams everywhere.',
-  Contact: 'Tell us a little about what you are building and when you would like to launch.',
+  Studio: 'We are based in Ahmedabad, India and work closely with founders and teams everywhere.',
+  Contact: 'Tell us a little about what you are making and when you would like to go live.',
 };
 
 export function ProjectEnquiryDrawer({
@@ -161,7 +161,7 @@ export function ProjectEnquiryDrawer({
                     id="enquiry-title"
                     className="mt-2 font-heading text-4xl leading-none tracking-tight text-white"
                   >
-                    Start a <span className="italic text-white">conversation</span>
+                    Start a <span className="italic text-[#F3E7D2]">conversation</span>
                   </h2>
                 </div>
                 <button
@@ -169,7 +169,7 @@ export function ProjectEnquiryDrawer({
                   type="button"
                   onClick={resetAndClose}
                   aria-label="Close project enquiry panel"
-                  className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 text-white/85 transition-colors duration-150 hover:border-white/60 hover:text-white cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  className="apple-liquid-pill flex h-11 w-11 items-center justify-center rounded-full text-white/85 transition-transform duration-150 hover:scale-105 hover:text-white active:scale-95 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -221,7 +221,7 @@ export function ProjectEnquiryDrawer({
                             onClick={() => setCurrency(curr)}
                             className={`min-h-[36px] rounded-full px-3.5 py-1 text-[12px] font-medium transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                               currency === curr
-                                ? 'bg-white text-black'
+                                ? 'bg-[#F7F2EA] text-[#11100E]'
                                 : 'text-white/85 hover:text-white'
                             }`}
                           >
@@ -288,8 +288,8 @@ export function ProjectEnquiryDrawer({
                       aria-describedby={errorField === 'name' ? 'enquiry-error' : undefined}
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      placeholder="Aarav Mehta"
-                      className={`min-h-[44px] w-full rounded-xl border bg-white/[0.04] px-3.5 py-2.5 text-[14px] text-white placeholder-white/60 transition-colors focus:border-white/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                      placeholder="Your name"
+                      className={`min-h-[44px] w-full rounded-xl border bg-white/[0.04] px-3.5 py-2.5 text-[14px] text-white placeholder-white/55 transition-colors focus:border-white/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                         errorField === 'name' ? 'border-red-300/80' : 'border-white/25'
                       }`}
                     />
@@ -329,8 +329,8 @@ export function ProjectEnquiryDrawer({
                       rows={3}
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
-                      placeholder="A few lines on what you need, pages or features, and timing."
-                      className="w-full resize-none rounded-xl border border-white/25 bg-white/[0.04] px-3.5 py-2.5 text-[14px] text-white placeholder-white/60 transition-colors focus:border-white/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                      placeholder="A few lines on what you are making, pages you need, and when you want to launch."
+                      className="w-full resize-none rounded-xl border border-white/25 bg-white/[0.04] px-3.5 py-2.5 text-[14px] text-white placeholder-white/55 transition-colors focus:border-white/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                     />
                   </div>
 
@@ -342,7 +342,7 @@ export function ProjectEnquiryDrawer({
 
                   <button
                     type="submit"
-                    className="min-h-[44px] w-full rounded-full bg-white px-6 py-3 text-[13.5px] font-medium text-black transition-colors duration-150 hover:bg-white/90 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                    className="min-h-[44px] w-full rounded-full bg-[#F7F2EA] px-6 py-3 text-[13.5px] font-medium text-[#11100E] transition-colors duration-150 hover:bg-white cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                   >
                     Send message
                   </button>

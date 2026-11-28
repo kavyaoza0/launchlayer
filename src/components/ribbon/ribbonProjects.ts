@@ -26,17 +26,17 @@ export interface WorldMeta {
 
 export const WORLD_META: Record<RibbonWorld, WorldMeta> = {
   build: {
-    label: 'BUILD',
+    label: 'WEB APP',
     color: '#3AA8D0',
     onColor: '#04121A',
   },
   brand: {
-    label: 'BRAND',
+    label: 'WEBSITE',
     color: '#EEF4F6',
     onColor: '#0A0E11',
   },
   learn: {
-    label: 'LEARN',
+    label: 'PORTFOLIO',
     color: '#9ED8E4',
     onColor: '#0E2A3B',
   },

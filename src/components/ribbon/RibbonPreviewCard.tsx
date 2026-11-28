@@ -317,10 +317,10 @@ function LaunchLayerSiteSurface({
             <div className="col-span-6 flex h-full flex-col justify-between">
               <div>
                 <p className="text-[6.5px] tracking-[0.14em] uppercase text-[#C9A87C]">
-                  Industrial Practice
+                  Advisory Practice
                 </p>
                 <h3 className="mt-1 font-heading text-[15px] leading-[1.04]">
-                  Long-horizon stewardship for founders.
+                  Steady guidance for growing founders.
                 </h3>
               </div>
               <div className="grid grid-cols-2 gap-1.5 border-t border-white/10 pt-1.5 text-[7px] tabular-nums text-[#9C9EA4]">
@@ -467,7 +467,7 @@ function LaunchLayerSiteSurface({
               <div className="flex items-baseline justify-between">
                 <div>
                   <p className="text-[6.5px] uppercase tracking-[0.12em] text-[#8294B0]">
-                    Throughput
+                    Live Traffic
                   </p>
                   <p className="text-[14px] font-semibold text-white tabular-nums">142.8k/s</p>
                 </div>
@@ -635,7 +635,7 @@ function LaunchLayerSiteSurface({
             <div className="col-span-7 flex flex-col justify-between border border-[#0F172A]/10 bg-white p-2">
               <div>
                 <p className="text-[6.5px] uppercase tracking-[0.1em] text-[#64748B]">
-                  Cross-Border Volume
+                  Global Transfers
                 </p>
                 <p className="mt-0.5 text-[15px] font-semibold tracking-tight tabular-nums">
                   €12,840,900
@@ -650,9 +650,9 @@ function LaunchLayerSiteSurface({
             </div>
 
             <div className="col-span-5 flex flex-col justify-between border border-[#0F172A]/10 bg-[#0F172A] p-2 text-white">
-              <p className="text-[6.5px] uppercase tracking-[0.12em] text-[#94A3B8]">SLA</p>
+              <p className="text-[6.5px] uppercase tracking-[0.12em] text-[#94A3B8]">Speed</p>
               <p className="text-[17px] font-semibold tabular-nums">0.4s</p>
-              <p className="text-[7px] text-[#94A3B8]">28 rails</p>
+              <p className="text-[7px] text-[#94A3B8]">28 countries</p>
             </div>
           </div>
         </div>
@@ -672,9 +672,9 @@ function LaunchLayerSiteSurface({
             <div className="col-span-8 flex h-full flex-col justify-between border border-[#D99B52]/20 bg-[#170D0E] p-2">
               <span className="font-space-mono text-[6.5px] text-[#D99B52]">SPECIMEN 16</span>
               <h3 className="font-heading text-[20px] leading-[0.92] tracking-[-0.02em]">
-                Kinetic form in <span className="italic text-[#E4B272]">space</span>.
+                Type that moves in <span className="italic text-[#E4B272]">space</span>.
               </h3>
-              <span className="text-[7px] text-[#A39E99]">Bezier Motion Study</span>
+              <span className="text-[7px] text-[#A39E99]">Motion &amp; Lettering</span>
             </div>
 
             <div className="col-span-4 flex h-full flex-col justify-between border border-[#9F3035]/35 bg-[#1B0E10] p-2 text-[7px] tabular-nums">

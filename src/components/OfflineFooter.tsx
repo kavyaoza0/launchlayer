@@ -13,8 +13,8 @@ type PolicyKind = 'privacy' | 'cookies' | null;
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 const STUDIO_COLUMN = [
-  { label: 'Work', target: 'work' },
-  { label: 'Philosophy', target: 'studio' },
+  { label: 'Our Work', target: 'work' },
+  { label: 'About Us', target: 'studio' },
 ] as const;
 
 const PROCESS_COLUMN = [
@@ -124,6 +124,15 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
         onPointerLeave={handleStagePointerLeave}
         className="relative flex w-full flex-col items-center justify-center px-5 pt-24 pb-20 sm:px-8 sm:pt-32 sm:pb-24 lg:pt-36 lg:pb-28"
       >
+        {/* Ambient silver-pearl canopy & delicate proscenium arch behind Remarkable typography */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+        >
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_62%_50%_at_50%_46%,rgba(255,248,236,0.065)_0%,rgba(220,230,244,0.018)_48%,transparent_75%)]" />
+          <div className="absolute left-1/2 top-16 h-[560px] w-[1080px] -translate-x-1/2 rounded-[50%] border border-white/[0.045] [mask-image:linear-gradient(to_bottom,black,transparent_68%)]" />
+        </div>
+
         {/* Interactive subtle cursor-tracked illumination (pure radial light, no imagery) */}
         <motion.div
           aria-hidden="true"
@@ -132,7 +141,7 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
             shouldReduceMotion
               ? {
                   background:
-                    'radial-gradient(520px circle at 50% 46%, rgba(255, 255, 255, 0.035) 0%, transparent 70%)',
+                    'radial-gradient(520px circle at 50% 46%, rgba(255, 255, 255, 0.045) 0%, transparent 70%)',
                 }
               : { backgroundImage: radialSpotlight }
           }
@@ -147,10 +156,10 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
         >
           {/* Mixed Condensed High-Contrast Serif + Prismatic Calligraphic Lockup */}
           <h2 className="flex flex-col items-center select-none">
-            <span className="font-heading text-[clamp(1.75rem,3.4vw,2.75rem)] font-normal uppercase leading-[0.88] tracking-[-0.025em] text-white/95 translate-x-[12%] sm:translate-x-[16%]">
+            <span className="font-heading text-[clamp(1.75rem,3.4vw,2.75rem)] font-normal uppercase leading-[0.88] tracking-[-0.025em] text-[#FBF9F5]/95 translate-x-[12%] sm:translate-x-[16%]">
               Make Your
             </span>
-            <span className="-mt-0.5 font-heading text-[clamp(2.3rem,5vw,4.1rem)] font-normal uppercase leading-[0.84] tracking-[-0.03em] text-white -translate-x-[12%] sm:-translate-x-[15%]">
+            <span className="-mt-0.5 font-heading text-[clamp(2.3rem,5vw,4.1rem)] font-normal uppercase leading-[0.84] tracking-[-0.03em] text-[#FBF9F5] -translate-x-[12%] sm:-translate-x-[15%]">
               Presence
             </span>
 
@@ -161,7 +170,7 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
               </span>
             </span>
 
-            <span className="font-heading text-[clamp(2rem,4.3vw,3.55rem)] font-normal uppercase leading-[0.84] tracking-[-0.03em] text-white/95 translate-x-[10%] sm:translate-x-[16%]">
+            <span className="font-heading text-[clamp(2rem,4.3vw,3.55rem)] font-normal uppercase leading-[0.84] tracking-[-0.03em] text-[#FBF9F5]/95 translate-x-[10%] sm:translate-x-[16%]">
               Worldwide
             </span>
           </h2>
@@ -188,7 +197,7 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
 
             {/* Whisper-quiet unboxed studio line & inline copy email action */}
             <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-space-mono text-[11px] tracking-[0.08em] text-white/60">
-              <span>Based in Ahmedabad · Working worldwide</span>
+              <span>Ahmedabad, India · Working with clients worldwide</span>
               <span aria-hidden="true" className="text-white/25">
                 ·
               </span>
@@ -247,10 +256,10 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
             </ul>
           </div>
 
-          {/* Column 2: Process */}
+          {/* Column 2: How we work */}
           <div>
             <h3 className="mb-3 font-space-mono text-[10.5px] font-normal tracking-[0.18em] uppercase text-white/45">
-              Process
+              Guide
             </h3>
             <ul>
               {PROCESS_COLUMN.map((item) => (

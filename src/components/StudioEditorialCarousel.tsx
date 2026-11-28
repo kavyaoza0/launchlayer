@@ -19,37 +19,37 @@ const STAGES = [
   {
     num: '01',
     badge: 'Day 1',
-    title: 'Book & share your goals',
+    title: 'Start with a quick hello',
     description:
-      'Pick a start date and tell us about your business, who you want to reach, and the look you like.',
+      'Pick a start date and tell us what you do, who you want to reach, and the feel you are going for.',
   },
   {
     num: '02',
     badge: '2 to 5 days',
-    title: 'Plan the look & pages',
+    title: 'Shape the pages & words',
     description:
-      'We map out each page, write clear words for your visitors, and share custom style options.',
+      'We plan out each page, write clear words your visitors actually enjoy reading, and share custom looks.',
   },
   {
     num: '03',
     badge: '1 to 3 weeks',
-    title: 'Design & build',
+    title: 'Design & build by hand',
     description:
-      'Clean typography, smooth movement, and dependable code that feels natural on every screen.',
+      'Clean lettering, smooth motion, and dependable code that feels right at home on phones and desktops.',
   },
   {
     num: '04',
     badge: '1 to 2 days',
-    title: 'Test & go live',
+    title: 'Check everything & go live',
     description:
-      'We check readability, keyboard use, and speed, connect your domain, and stay on hand for 15 days.',
+      'We check readability, speed, and keyboard access, hook up your domain, and stay on hand for 15 days.',
   },
   {
     num: '05',
     badge: 'Clear pricing',
-    title: 'Timelines & pricing',
+    title: 'Honest prices & timelines',
     description:
-      'Straightforward one-time starting prices and honest timelines, from single pages to custom online stores.',
+      'Simple one-time rates with no surprises—whether you need a focused one-page site or a full online shop.',
   },
 ] as const;
 
@@ -343,26 +343,26 @@ export function StudioEditorialCarousel({
         {/* Luminous Studio Backdrop for Apple Liquid Glass Refraction (zero blur passes, pure feathered gradients) */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           {/* Soft upper pearl canopy */}
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_78%_48%_at_50%_14%,rgba(255,255,255,0.08)_0%,rgba(255,255,255,0.02)_46%,transparent_76%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_78%_48%_at_50%_14%,rgba(255,250,242,0.09)_0%,rgba(255,255,255,0.02)_46%,transparent_76%)]" />
 
-          {/* Refracted studio light ribbons passing behind the glass deck so glass bends and catches light */}
+          {/* Refracted warm champagne & silver-blue studio light ribbons passing behind the glass deck */}
           <div
-            className="absolute left-[14%] top-[28%] h-[58vh] w-[52vw] rounded-full opacity-80"
+            className="absolute left-[10%] top-[24%] h-[62vh] w-[54vw] rounded-full opacity-90"
             style={{
               background:
-                'radial-gradient(ellipse at center, rgba(235, 240, 248, 0.14) 0%, rgba(210, 218, 232, 0.05) 38%, transparent 72%)',
+                'radial-gradient(ellipse at center, rgba(226, 236, 250, 0.17) 0%, rgba(204, 216, 238, 0.06) 38%, transparent 72%)',
             }}
           />
           <div
-            className="absolute right-[10%] bottom-[16%] h-[54vh] w-[48vw] rounded-full opacity-75"
+            className="absolute right-[8%] bottom-[14%] h-[58vh] w-[50vw] rounded-full opacity-85"
             style={{
               background:
-                'radial-gradient(ellipse at center, rgba(248, 238, 224, 0.12) 0%, rgba(230, 220, 206, 0.04) 40%, transparent 72%)',
+                'radial-gradient(ellipse at center, rgba(248, 232, 208, 0.16) 0%, rgba(232, 214, 190, 0.05) 40%, transparent 72%)',
             }}
           />
 
           {/* Subtle Horizon Specular Ribbon Behind Cards */}
-          <div className="absolute inset-x-0 top-[54%] h-px bg-gradient-to-r from-transparent via-white/22 to-transparent" />
+          <div className="absolute inset-x-0 top-[54%] h-px bg-gradient-to-r from-transparent via-[#F5EBD8]/28 to-transparent" />
 
           {/* Subtle Slow-Rotating Studio Geometric Horizon Ring (desktop visible only) */}
           {!prefersReducedMotion && !isMobileViewport && isSectionVisible && (
@@ -401,16 +401,16 @@ export function StudioEditorialCarousel({
             className="flex flex-wrap items-end justify-between gap-4"
           >
             <div>
-              <p className="mb-1.5 flex items-center gap-2 font-space-mono text-[10px] tracking-[0.2em] uppercase text-white/75 sm:text-[10.5px] [@media(max-height:600px)]:mb-1">
-                <span>How we work · Built for everyone</span>
+              <p className="mb-1.5 flex items-center gap-2 font-space-mono text-[10px] tracking-[0.2em] uppercase text-[#E8DAC2]/80 sm:text-[10.5px] [@media(max-height:600px)]:mb-1">
+                <span>From first hello to launch day</span>
               </p>
 
               <div className="flex items-baseline gap-2.5 sm:gap-3">
                 <h2
                   id="better-seen-heading"
-                  className="font-heading text-[clamp(1.8rem,min(4vw,5.8dvh),3.5rem)] font-normal leading-[0.95] tracking-tight text-white"
+                  className="font-heading text-[clamp(1.85rem,min(4.1vw,5.9dvh),3.6rem)] font-normal leading-[0.95] tracking-tight text-[#FBF9F5]"
                 >
-                  A better way <span className="italic">to be seen</span>.
+                  A better way <span className="italic text-[#F3E7D2]">to be seen</span>.
                 </h2>
 
                 <div
@@ -434,9 +434,9 @@ export function StudioEditorialCarousel({
                 </div>
               </div>
 
-              <p className="mt-1.5 max-w-[54ch] text-[13px] leading-[1.5] text-white/80 sm:mt-2 sm:text-[14px] [@media(max-height:580px)]:hidden">
-                Five simple steps from your first message to launch day, with clear design and easy
-                access for every visitor.
+              <p className="mt-1.5 max-w-[54ch] text-[13px] leading-[1.55] text-white/80 sm:mt-2 sm:text-[14px] [@media(max-height:580px)]:hidden">
+                Five calm steps from your first message to going live—built with clear words,
+                thoughtful craft, and care for every visitor.
               </p>
             </div>
 
@@ -524,14 +524,14 @@ export function StudioEditorialCarousel({
                   <div className="relative z-20 flex shrink-0 flex-col gap-2 px-4 pt-4 pb-3 sm:gap-2.5 sm:px-6 sm:pt-5 sm:pb-3.5 [@media(max-height:540px)]:gap-1 [@media(max-height:540px)]:py-2.5">
                     <div className="flex items-center justify-between gap-4">
                       <span
-                        className={`inline-flex items-center gap-2 font-space-mono text-[12px] font-medium tracking-[0.14em] tabular-nums transition-colors duration-300 ${
-                          isActive ? 'text-white' : 'text-white/60'
+                        className={`inline-flex items-center gap-2 font-heading text-[18px] italic leading-none transition-colors duration-300 sm:text-[20px] ${
+                          isActive ? 'text-[#F3E7D2]' : 'text-white/55'
                         }`}
                       >
                         <span>{stage.num}</span>
                       </span>
 
-                      <span className="font-space-mono text-[10px] tracking-[0.14em] uppercase text-white/65">
+                      <span className="ll-glass-control rounded-full border border-white/15 px-2.5 py-0.5 font-space-mono text-[9.5px] tracking-[0.14em] uppercase text-[#E8DAC2]/85">
                         {stage.badge}
                       </span>
                     </div>
@@ -609,8 +609,8 @@ export function StudioEditorialCarousel({
         </div>
 
         {/* Floating Apple Liquid-Glass Progress Dock */}
-        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] shrink-0 flex-col px-5 pt-2 pb-[max(1.25rem,calc(env(safe-area-inset-bottom)+14px))] sm:px-8 sm:pt-2.5 sm:pb-6 lg:px-14">
-          <div className="apple-liquid-pill flex items-center gap-3.5 rounded-full px-4 py-2.5 sm:gap-5 sm:px-5 sm:py-3">
+        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] shrink-0 flex-col items-center px-5 pt-2 pb-[max(1.25rem,calc(env(safe-area-inset-bottom)+14px))] sm:px-8 sm:pt-2.5 sm:pb-6 lg:px-14">
+          <div className="apple-liquid-pill flex w-full max-w-[740px] items-center gap-3.5 rounded-full px-4 py-2.5 sm:gap-5 sm:px-5 sm:py-3">
             <span className="shrink-0 font-space-mono text-[11px] tracking-[0.12em] text-white tabular-nums sm:text-[11.5px]">
               {STAGES[activeSlide].num} <span className="text-white/50">/ 0{TOTAL_STAGES}</span>
             </span>

@@ -62,7 +62,16 @@ export function HeroVideoBackground({ entranceDone = true }: HeroVideoBackground
         preload="metadata"
         className="h-full w-full transform-gpu object-cover opacity-100"
       />
-      <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/80" />
+      {/* Balanced cinema vignette lets video light breathe while keeping typography crystal sharp */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 72% 58% at 50% 45%, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.46) 64%, rgba(0,0,0,0.88) 100%)',
+        }}
+      />
+      <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/65 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-black via-black/60 to-transparent" />
     </div>
   );
 }

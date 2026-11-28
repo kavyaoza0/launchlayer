@@ -47,11 +47,11 @@ function AnimatedCheckIcon({ checked, reduced }: { checked: boolean; reduced: bo
 /* -------------------------------------------------------------------------- */
 const BRIEF_ITEMS = [
   'The basics',
-  'Your business',
+  'Your story',
   'Who it’s for',
   'Pages & words',
   'Logo & photos',
-  'Look & style',
+  'Look & feel',
 ] as const;
 
 export function Card01Discovery({
@@ -146,7 +146,7 @@ export function Card01Discovery({
           aria-live="polite"
           className="inline-flex shrink-0 items-center font-space-mono text-[10.5px] font-medium tracking-[0.06em] text-white/90 tabular-nums sm:text-[11px]"
         >
-          {doneCount} of {BRIEF_ITEMS.length} covered
+          {doneCount} of {BRIEF_ITEMS.length} ready
         </span>
       </div>
 
@@ -309,10 +309,10 @@ export function Card02Direction({
                       layoutId="direction-mode-pill"
                       transition={prefersReducedMotion ? { duration: 0 } : SPRING}
                       aria-hidden="true"
-                      className="absolute inset-0 -z-10 rounded-full bg-white shadow-sm"
+                      className="absolute inset-0 -z-10 rounded-full bg-[#F7F2EA] shadow-sm"
                     />
                   )}
-                  {tab === 'directions' ? 'Pick a style' : 'Page plan'}
+                  {tab === 'directions' ? 'Pick a style' : 'Page layout'}
                 </button>
               );
             })}
@@ -628,7 +628,7 @@ export function Card03DesignBuild({
                       layoutId="build-vp-pill"
                       transition={prefersReducedMotion ? { duration: 0 } : SPRING}
                       aria-hidden="true"
-                      className="absolute inset-0 -z-10 rounded-full bg-white shadow-sm"
+                      className="absolute inset-0 -z-10 rounded-full bg-[#F7F2EA] shadow-sm"
                     />
                   )}
                   {vp.label}
@@ -738,10 +738,10 @@ export function Card03DesignBuild({
 /* 04 · Accessibility & Launch — SVG Gauge + Gliding Focus Ring Simulation    */
 /* -------------------------------------------------------------------------- */
 const LAUNCH_CHECKS = [
-  { id: 'wcag', label: 'Easy-to-read text', metric: 'WCAG AA contrast', icon: Keyboard },
-  { id: 'seo', label: 'Ready for Google', metric: 'Search basics set', icon: Search },
-  { id: 'domain', label: 'Domain & security', metric: 'HTTPS active', icon: Globe },
-  { id: 'care', label: '15-day support', metric: 'Direct help', icon: Headphones },
+  { id: 'wcag', label: 'Easy-to-read text', metric: 'High contrast', icon: Keyboard },
+  { id: 'seo', label: 'Ready for Google', metric: 'Easy to find', icon: Search },
+  { id: 'domain', label: 'Domain & security', metric: 'Safe HTTPS link', icon: Globe },
+  { id: 'care', label: '15-day support', metric: 'Real human help', icon: Headphones },
 ] as const;
 
 export function Card04AccessibilityLaunch({
@@ -910,8 +910,8 @@ export function Card04AccessibilityLaunch({
 const SCOPE_OPTIONS = [
   { id: 'starter', name: 'Starter', rate: '$249', timeline: '1–2 weeks', note: 'One clear, focused page' },
   { id: 'business', name: 'Business', rate: '$599', timeline: '2–3 weeks', note: 'Up to 5 custom pages' },
-  { id: 'signature', name: 'Signature', rate: '$1,199', timeline: '3–5 weeks', note: 'Custom animations & style' },
-  { id: 'bespoke', name: 'Bespoke', rate: '$2,000+', timeline: 'Custom timeline', note: 'Online stores & custom builds' },
+  { id: 'signature', name: 'Signature', rate: '$1,199', timeline: '3–5 weeks', note: 'Custom style & smooth motion' },
+  { id: 'bespoke', name: 'Bespoke', rate: '$2,000+', timeline: 'Custom timeline', note: 'Online shops & custom builds' },
 ] as const;
 
 export function Card05Investment({
@@ -1023,7 +1023,7 @@ export function Card05Investment({
             e.stopPropagation();
             onSelectPricing(current.id);
           }}
-          className="group relative inline-flex min-h-[38px] shrink-0 items-center gap-1 overflow-hidden rounded-full bg-white px-3 py-1.5 text-[11.5px] font-medium text-black transition-colors hover:bg-white/90 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:min-h-[40px] sm:gap-1.5 sm:px-4 sm:text-[12.5px]"
+          className="group relative inline-flex min-h-[38px] shrink-0 items-center gap-1 overflow-hidden rounded-full bg-[#F7F2EA] px-3 py-1.5 text-[11.5px] font-medium text-[#11100E] transition-colors hover:bg-white cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:min-h-[40px] sm:gap-1.5 sm:px-4 sm:text-[12.5px]"
         >
           {activeAnim && (
             <motion.span

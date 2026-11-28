@@ -1,58 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 
 interface TesseloEntranceProps {
   onComplete: () => void;
 }
 
-const TARGET_CHARS = ['T', 'e', 's', 's', 'e', 'l', 'o'] as const;
-// Full alphabet letter pools for authentic cipher decoding (case-matched per glyph slot)
-const UPPER_POOL = Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ');
-const LOWER_POOL = Array.from('abcdefghijklmnopqrstuvwxyz');
-
-// Balanced slot widths while scrambling across all letters -> refined Instrument Serif kerning on lock
-const SCRAMBLE_WIDTHS = ['0.66em', '0.52em', '0.50em', '0.50em', '0.52em', '0.44em', '0.52em'] as const;
-const LOCKED_WIDTHS = ['0.53em', '0.37em', '0.32em', '0.32em', '0.37em', '0.23em', '0.41em'] as const;
-
-// Musical staggered lock cadence
-const LOCK_TIMES_MS = [780, 960, 1140, 1320, 1500, 1680, 1880] as const;
-
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-function pickNextCipherChar(prev: string, slotIdx: number): string {
-  const pool = slotIdx === 0 ? UPPER_POOL : LOWER_POOL;
-  const candidates = pool.filter((ch) => ch !== prev);
-  return candidates[Math.floor(Math.random() * candidates.length)] || TARGET_CHARS[slotIdx];
-}
+// Initial outward letter offsets so tracking breathes inward as each glyph draws in
+const GLYPH_START_X = [-24, -16, -8, 0, 8, 16, 24] as const;
 
 export function TesseloEntrance({ onComplete }: TesseloEntranceProps) {
   const prefersReducedMotion = !!useReducedMotion();
-  const [phase, setPhase] = useState<'ignition' | 'decoding' | 'locked' | 'exiting'>('ignition');
-  const [lockedCount, setLockedCount] = useState(0);
-  const [displayChars, setDisplayChars] = useState<string[]>([
-    'X',
-    'k',
-    'r',
-    'v',
-    'q',
-    'm',
-    'z',
-  ]);
-  const [justLockedIdx, setJustLockedIdx] = useState<number | null>(null);
-  const [isMobileViewport, setIsMobileViewport] = useState(() =>
-    typeof window !== 'undefined'
-      ? window.matchMedia('(max-width: 767px), (pointer: coarse)').matches
-      : false
-  );
+  const [phase, setPhase] = useState<'ignition' | 'assemble' | 'lock' | 'exiting'>('ignition');
   const finishedRef = useRef(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 767px), (pointer: coarse)');
-    const sync = () => setIsMobileViewport(mq.matches);
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
-  }, []);
 
   const finishEntrance = useCallback(() => {
     if (finishedRef.current) return;
@@ -61,10 +22,10 @@ export function TesseloEntrance({ onComplete }: TesseloEntranceProps) {
     setPhase('exiting');
     window.setTimeout(() => {
       onComplete();
-    }, prefersReducedMotion ? 160 : 780);
+    }, prefersReducedMotion ? 160 : 760);
   }, [onComplete, prefersReducedMotion]);
 
-  // Lock page scrolling during entrance so site always begins cleanly at Hero
+  // Lock page scrolling during entrance so site always begins cleanly at the Hero
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
     const htmlEl = document.documentElement;
@@ -89,73 +50,27 @@ export function TesseloEntrance({ onComplete }: TesseloEntranceProps) {
     };
   }, [finishEntrance]);
 
-  // Orchestrate ignition -> Tesselo-only cipher scramble -> optical wave lock -> luminous hold -> exit
+  // Orchestrate ignition -> vector assembly & stroke-draw -> luminous hold -> depth exit
   useEffect(() => {
     if (prefersReducedMotion) {
-      setDisplayChars([...TARGET_CHARS]);
-      setLockedCount(TARGET_CHARS.length);
-      setPhase('locked');
-      const quickTimer = window.setTimeout(finishEntrance, 380);
+      setPhase('lock');
+      const quickTimer = window.setTimeout(finishEntrance, 550);
       return () => window.clearTimeout(quickTimer);
     }
 
-    const startTime = performance.now();
-    let lastScrambleAt = 0;
-    let rafId = 0;
-    let currentLocked = 0;
-    let exitTimer: number | null = null;
-    let switchedToDecoding = false;
-
-    const frame = (now: number) => {
-      const elapsed = now - startTime;
-
-      if (!switchedToDecoding && elapsed >= 220) {
-        switchedToDecoding = true;
-        setPhase('decoding');
-      }
-
-      let nextLocked = 0;
-      for (let i = 0; i < TARGET_CHARS.length; i++) {
-        if (elapsed >= LOCK_TIMES_MS[i]) {
-          nextLocked = i + 1;
-        }
-      }
-
-      if (nextLocked > currentLocked) {
-        currentLocked = nextLocked;
-        setLockedCount(nextLocked);
-        setJustLockedIdx(nextLocked - 1);
-      }
-
-      if (elapsed - lastScrambleAt >= 42) {
-        lastScrambleAt = elapsed;
-        setDisplayChars((prev) =>
-          TARGET_CHARS.map((target, idx) =>
-            idx < currentLocked ? target : pickNextCipherChar(prev[idx] ?? 'X', idx)
-          )
-        );
-      }
-
-      if (currentLocked < TARGET_CHARS.length) {
-        rafId = window.requestAnimationFrame(frame);
-      } else {
-        setDisplayChars([...TARGET_CHARS]);
-        setPhase('locked');
-        exitTimer = window.setTimeout(() => {
-          finishEntrance();
-        }, 1250);
-      }
-    };
-
-    rafId = window.requestAnimationFrame(frame);
+    const assembleTimer = window.setTimeout(() => setPhase('assemble'), 140);
+    const lockTimer = window.setTimeout(() => setPhase('lock'), 1650);
+    const exitTimer = window.setTimeout(() => finishEntrance(), 2850);
 
     return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-      if (exitTimer !== null) window.clearTimeout(exitTimer);
+      window.clearTimeout(assembleTimer);
+      window.clearTimeout(lockTimer);
+      window.clearTimeout(exitTimer);
     };
   }, [finishEntrance, prefersReducedMotion]);
 
-  const isLocked = phase === 'locked' || phase === 'exiting';
+  const isAssembling = phase === 'assemble' || phase === 'lock' || phase === 'exiting';
+  const isLocked = phase === 'lock';
   const isExiting = phase === 'exiting';
 
   return (
@@ -165,150 +80,153 @@ export function TesseloEntrance({ onComplete }: TesseloEntranceProps) {
       aria-label="Tesselo studio entrance"
       initial={{ opacity: 1 }}
       animate={{ opacity: isExiting ? 0 : 1 }}
-      transition={{ duration: prefersReducedMotion ? 0.16 : 0.78, ease: EASE }}
+      transition={{ duration: prefersReducedMotion ? 0.16 : 0.76, ease: EASE }}
       className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-black select-none"
     >
-      {/* Heavy Multi-Layered Optical Atmosphere & Architectural Light Field */}
+      {/* Sculpted Dark Silk Curves & Warm Obsidian Atmosphere (pure SVG + CSS gradients) */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        {/* Whisper-light architectural micro-dot perspective canvas */}
+        {/* Radial Center Studio Spotlight */}
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: isExiting ? 0 : isLocked ? 0.35 : 0.2 }}
-          transition={{ duration: 0.9, ease: EASE }}
-          className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.14)_1px,transparent_1px)] [background-size:28px_28px] [mask-image:radial-gradient(ellipse_at_center,black_18%,transparent_70%)]"
+          initial={{ opacity: 0, scale: 0.65 }}
+          animate={{
+            opacity: isExiting ? 0 : isLocked ? 1 : isAssembling ? 0.75 : 0.3,
+            scale: isExiting ? 1.2 : 1,
+          }}
+          transition={{ duration: 1.1, ease: EASE }}
+          className="absolute left-1/2 top-1/2 h-[min(86vw,760px)] w-[min(96vw,920px)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(248,236,216,0.1)_0%,rgba(232,218,194,0.03)_40%,transparent_72%)]"
         />
 
-        {/* Central Vertical Meridian Ignition Spark */}
-        {!prefersReducedMotion && (
-          <motion.div
-            initial={{ scaleY: 0, opacity: 0 }}
-            animate={{
-              scaleY: phase === 'ignition' ? [0, 1] : isLocked ? 0 : 0.55,
-              opacity: phase === 'ignition' ? [0, 0.95] : isLocked ? 0 : 0.2,
-            }}
-            transition={{ duration: 0.55, ease: EASE }}
-            className="absolute left-1/2 top-[16%] bottom-[16%] w-px -translate-x-1/2 origin-center bg-gradient-to-b from-transparent via-white/85 to-transparent"
+        {/* Top-Left Sculpted Metallic Silk Curve (echoing the logo backdrop) */}
+        <motion.svg
+          viewBox="0 0 600 420"
+          initial={prefersReducedMotion ? false : { opacity: 0, x: -48, y: -36 }}
+          animate={{
+            opacity: isExiting ? 0 : isAssembling ? 0.92 : 0.35,
+            x: isExiting ? -60 : 0,
+            y: isExiting ? -42 : 0,
+          }}
+          transition={{ duration: 1.15, ease: EASE }}
+          className="absolute -left-16 -top-10 h-[38vh] w-[58vw] max-w-[640px] sm:-left-8 sm:-top-6 sm:h-[46vh]"
+          fill="none"
+        >
+          <defs>
+            <linearGradient id="silkTopLeftFill" x1="0%" y1="0%" x2="85%" y2="85%">
+              <stop offset="0%" stopColor="#1A1816" stopOpacity="0.95" />
+              <stop offset="62%" stopColor="#090909" stopOpacity="0.9" />
+              <stop offset="100%" stopColor="#000000" stopOpacity="0" />
+            </linearGradient>
+            <linearGradient id="silkTopLeftRim" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#E8DAC2" stopOpacity="0" />
+              <stop offset="48%" stopColor="#FBF9F5" stopOpacity="0.62" />
+              <stop offset="100%" stopColor="#E8DAC2" stopOpacity="0.08" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M 0 0 H 430 C 310 155, 175 265, 0 340 Z"
+            fill="url(#silkTopLeftFill)"
           />
-        )}
+          <motion.path
+            d="M -20 352 C 165 272, 315 158, 438 -10"
+            stroke="url(#silkTopLeftRim)"
+            strokeWidth="1.25"
+            initial={prefersReducedMotion ? false : { pathLength: 0 }}
+            animate={{ pathLength: isAssembling ? 1 : 0.2 }}
+            transition={{ duration: 1.25, ease: EASE }}
+          />
+          <path
+            d="M -10 265 C 115 210, 225 120, 315 -10"
+            stroke="rgba(255,255,255,0.09)"
+            strokeWidth="0.9"
+          />
+        </motion.svg>
 
-        {/* Rotating Architectural Orbital Rings & Precision Cardinal Ticks */}
+        {/* Bottom-Right Sculpted Metallic Silk Curve */}
+        <motion.svg
+          viewBox="0 0 600 420"
+          initial={prefersReducedMotion ? false : { opacity: 0, x: 48, y: 36 }}
+          animate={{
+            opacity: isExiting ? 0 : isAssembling ? 0.92 : 0.35,
+            x: isExiting ? 60 : 0,
+            y: isExiting ? 42 : 0,
+          }}
+          transition={{ duration: 1.15, ease: EASE }}
+          className="absolute -bottom-10 -right-16 h-[38vh] w-[58vw] max-w-[640px] sm:-bottom-6 sm:-right-8 sm:h-[46vh]"
+          fill="none"
+        >
+          <defs>
+            <linearGradient id="silkBottomRightFill" x1="100%" y1="100%" x2="15%" y2="15%">
+              <stop offset="0%" stopColor="#1B1917" stopOpacity="0.95" />
+              <stop offset="60%" stopColor="#090909" stopOpacity="0.9" />
+              <stop offset="100%" stopColor="#000000" stopOpacity="0" />
+            </linearGradient>
+            <linearGradient id="silkBottomRightRim" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#E8DAC2" stopOpacity="0.06" />
+              <stop offset="52%" stopColor="#FBF9F5" stopOpacity="0.65" />
+              <stop offset="100%" stopColor="#E8DAC2" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M 600 420 H 160 C 275 268, 415 152, 600 84 Z"
+            fill="url(#silkBottomRightFill)"
+          />
+          <motion.path
+            d="M 150 432 C 270 270, 412 150, 616 78"
+            stroke="url(#silkBottomRightRim)"
+            strokeWidth="1.25"
+            initial={prefersReducedMotion ? false : { pathLength: 0 }}
+            animate={{ pathLength: isAssembling ? 1 : 0.2 }}
+            transition={{ duration: 1.25, delay: 0.08, ease: EASE }}
+          />
+          <path
+            d="M 275 430 C 375 305, 485 215, 612 162"
+            stroke="rgba(255,255,255,0.09)"
+            strokeWidth="0.9"
+          />
+        </motion.svg>
+
+        {/* Precision Orbital Hairline & Optical Pulse Upon Lock */}
         {!prefersReducedMotion && (
           <>
             <motion.svg
-              viewBox="0 0 700 700"
-              initial={{ opacity: 0, scale: 0.72, rotate: -35 }}
+              viewBox="0 0 640 640"
+              initial={{ opacity: 0, scale: 0.84, rotate: -25 }}
               animate={{
-                opacity: isExiting ? 0 : isLocked ? 0.34 : 0.2,
-                scale: isExiting ? 1.24 : isLocked ? 1.04 : 0.98,
-                rotate: 135,
+                opacity: isExiting ? 0 : isLocked ? 0.2 : isAssembling ? 0.12 : 0.04,
+                scale: isExiting ? 1.18 : 1,
+                rotate: 42,
               }}
               transition={{
-                opacity: { duration: 0.7, ease: EASE },
+                opacity: { duration: 0.8, ease: EASE },
                 scale: { duration: 1.2, ease: EASE },
-                rotate: { duration: 4.2, ease: 'linear' },
+                rotate: { duration: 4.4, ease: 'linear' },
               }}
-              className="absolute left-1/2 top-1/2 h-[min(92vw,700px)] w-[min(92vw,700px)] -translate-x-1/2 -translate-y-1/2"
+              className="absolute left-1/2 top-1/2 h-[min(86vw,640px)] w-[min(86vw,640px)] -translate-x-1/2 -translate-y-1/2"
               fill="none"
             >
               <circle
-                cx="350"
-                cy="350"
-                r="298"
-                stroke="#FFFFFF"
-                strokeOpacity="0.85"
-                strokeWidth="0.9"
-                strokeDasharray="3 14"
+                cx="320"
+                cy="320"
+                r="276"
+                stroke="#E8DAC2"
+                strokeOpacity="0.55"
+                strokeWidth="0.75"
+                strokeDasharray="2 16"
               />
-              <circle
-                cx="350"
-                cy="350"
-                r="242"
-                stroke="#FFFFFF"
-                strokeOpacity="0.4"
-                strokeWidth="0.7"
-                strokeDasharray="1 18"
-              />
-              <line x1="350" y1="36" x2="350" y2="56" stroke="#FFFFFF" strokeWidth="1.2" />
-              <line x1="350" y1="644" x2="350" y2="664" stroke="#FFFFFF" strokeWidth="1.2" />
-              <line x1="36" y1="350" x2="56" y2="350" stroke="#FFFFFF" strokeWidth="1.2" />
-              <line x1="644" y1="350" x2="664" y2="350" stroke="#FFFFFF" strokeWidth="1.2" />
             </motion.svg>
 
-            <motion.svg
-              viewBox="0 0 800 800"
-              initial={{ opacity: 0, scale: 0.88, rotate: 45 }}
-              animate={{
-                opacity: isExiting ? 0 : isLocked ? 0.24 : 0.14,
-                scale: isExiting ? 1.3 : 1.05,
-                rotate: -105,
-              }}
-              transition={{
-                opacity: { duration: 0.7, ease: EASE },
-                scale: { duration: 1.2, ease: EASE },
-                rotate: { duration: 4.2, ease: 'linear' },
-              }}
-              className="absolute left-1/2 top-1/2 h-[min(104vw,840px)] w-[min(104vw,840px)] -translate-x-1/2 -translate-y-1/2"
-              fill="none"
-            >
-              <circle
-                cx="400"
-                cy="400"
-                r="348"
-                stroke="#FFFFFF"
-                strokeOpacity="0.5"
-                strokeWidth="0.85"
-                strokeDasharray="28 52"
+            {isLocked && (
+              <motion.div
+                initial={{ opacity: 0.5, scale: 0.62 }}
+                animate={{ opacity: 0, scale: 1.85 }}
+                transition={{ duration: 1.05, ease: EASE }}
+                className="absolute left-1/2 top-1/2 h-[260px] w-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#E8DAC2]/50"
               />
-            </motion.svg>
+            )}
           </>
         )}
-
-        {/* Dual Expanding Circular Shockwave Pulses Upon Full Decode */}
-        <AnimatePresence>
-          {isLocked && !isExiting && !prefersReducedMotion && (
-            <>
-              <motion.div
-                key="lock-wave-inner"
-                initial={{ opacity: 0.78, scale: 0.5 }}
-                animate={{ opacity: 0, scale: 1.78 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 1.05, ease: EASE }}
-                className="absolute left-1/2 top-1/2 h-[320px] w-[320px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/65"
-              />
-              <motion.div
-                key="lock-wave-outer"
-                initial={{ opacity: 0.48, scale: 0.58 }}
-                animate={{ opacity: 0, scale: 2.2 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 1.2, delay: 0.08, ease: EASE }}
-                className="absolute left-1/2 top-1/2 h-[320px] w-[320px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/35"
-              />
-            </>
-          )}
-        </AnimatePresence>
-
-        {/* Twin Expanding Horizon Light Rails */}
-        <motion.div
-          initial={{ scaleX: 0, opacity: 0 }}
-          animate={{
-            scaleX: isExiting ? 1.15 : 1,
-            opacity: isExiting ? 0 : isLocked ? 0.52 : 0.25,
-          }}
-          transition={{ duration: 0.9, ease: EASE }}
-          className="absolute left-1/2 top-[28%] h-px w-[min(88vw,960px)] -translate-x-1/2 origin-center bg-gradient-to-r from-transparent via-white/60 to-transparent"
-        />
-        <motion.div
-          initial={{ scaleX: 0, opacity: 0 }}
-          animate={{
-            scaleX: isExiting ? 1.15 : 1,
-            opacity: isExiting ? 0 : isLocked ? 0.52 : 0.25,
-          }}
-          transition={{ duration: 0.9, delay: 0.06, ease: EASE }}
-          className="absolute left-1/2 top-[72%] h-px w-[min(88vw,960px)] -translate-x-1/2 origin-center bg-gradient-to-r from-transparent via-white/60 to-transparent"
-        />
       </div>
 
-      {/* Precision Architectural Frame Brackets & Quiet Studio Top Corners */}
+      {/* Quiet Corner Brackets & Studio Header */}
       <motion.div
         aria-hidden="true"
         initial={{ opacity: 0 }}
@@ -316,204 +234,313 @@ export function TesseloEntrance({ onComplete }: TesseloEntranceProps) {
         transition={{ duration: 0.65, ease: EASE }}
         className="pointer-events-none absolute inset-4 z-10 sm:inset-7 lg:inset-10"
       >
-        {/* Corner hairlines */}
-        <span className="absolute left-0 top-0 h-4 w-4 border-l border-t border-white/25" />
-        <span className="absolute right-0 top-0 h-4 w-4 border-r border-t border-white/25" />
-        <span className="absolute bottom-0 left-0 h-4 w-4 border-b border-l border-white/25" />
-        <span className="absolute bottom-0 right-0 h-4 w-4 border-b border-r border-white/25" />
+        <span className="absolute left-0 top-0 h-4 w-4 border-l border-t border-[#E8DAC2]/25" />
+        <span className="absolute right-0 top-0 h-4 w-4 border-r border-t border-[#E8DAC2]/25" />
+        <span className="absolute bottom-0 left-0 h-4 w-4 border-b border-l border-[#E8DAC2]/25" />
+        <span className="absolute bottom-0 right-0 h-4 w-4 border-b border-r border-[#E8DAC2]/25" />
 
-        {/* Quiet unboxed top corner whispers */}
-        <div className="flex items-center justify-between px-4 pt-3 font-space-mono text-[10px] tracking-[0.2em] uppercase text-white/50 sm:px-5 sm:pt-3.5">
+        <div className="flex items-center justify-between px-4 pt-3 font-space-mono text-[10px] tracking-[0.2em] uppercase text-[#E8DAC2]/55 sm:px-5 sm:pt-3.5">
           <span>Tesselo Studio</span>
           <span className="hidden sm:inline">Ahmedabad · Worldwide</span>
         </div>
       </motion.div>
 
-      {/* Central Monumental Cipher-Decoded "Tesselo" Stage + Glass Floor Reflection */}
+      {/* Live Animated Vector Lockup: Folded Ribbon "T" + Geometric "T E S S E L O" */}
       <motion.div
-        initial={prefersReducedMotion ? false : { opacity: 0, y: 20, scale: 0.94 }}
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
         animate={{
           opacity: isExiting ? 0 : 1,
-          y: isExiting ? -28 : 0,
-          scale: isExiting ? 1.07 : 1,
+          scale: isExiting ? 1.06 : 1,
+          y: isExiting ? -16 : 0,
         }}
         transition={{ duration: 0.78, ease: EASE }}
-        className="relative z-10 flex flex-col items-center px-4 text-center sm:px-8"
+        className="relative z-10 flex w-full max-w-[680px] flex-col items-center px-6 text-center"
       >
-        <div className="relative py-2">
-          {/* Primary Monumental Headline */}
-          <h1
-            aria-label="Tesselo"
-            className="relative flex items-baseline justify-center font-heading text-[clamp(4.4rem,16.5vw,13.75rem)] font-normal leading-[0.86] tracking-[-0.03em]"
+        {/* 1. Sculpted Folded-Ribbon "T" Mark */}
+        <div className="relative flex items-center justify-center">
+          <svg
+            viewBox="0 0 180 136"
+            aria-hidden="true"
+            className="h-[88px] w-auto overflow-visible drop-shadow-[0_14px_34px_rgba(232,218,194,0.12)] sm:h-[112px] md:h-[126px]"
+            fill="none"
           >
-            {TARGET_CHARS.map((targetChar, idx) => {
-              const locked = idx < lockedCount;
-              const isDecodingCurrent = idx === lockedCount;
-              const justLocked = justLockedIdx === idx;
-              const char = displayChars[idx] ?? targetChar;
+            <defs>
+              {/* Left Ribbon Wing: Soft Brushed Pearl */}
+              <linearGradient id="tesseloLeftWingGrad" x1="12%" y1="15%" x2="92%" y2="85%">
+                <stop offset="0%" stopColor="#FAF7F0" />
+                <stop offset="58%" stopColor="#ECE5D9" />
+                <stop offset="100%" stopColor="#C8BFB1" />
+              </linearGradient>
 
-              return (
-                <motion.span
-                  key={idx}
-                  initial={prefersReducedMotion ? false : { opacity: 0, y: 30 }}
-                  animate={{
-                    opacity: 1,
-                    width: locked ? LOCKED_WIDTHS[idx] : SCRAMBLE_WIDTHS[idx],
-                    y: locked ? 0 : isDecodingCurrent ? -1.5 : 1.5,
-                    scale: justLocked ? [1.15, 1] : 1,
-                  }}
-                  transition={{
-                    opacity: { duration: 0.45, delay: 0.08 + idx * 0.045, ease: EASE },
-                    width: { duration: 0.42, ease: EASE },
-                    y: { duration: 0.36, ease: EASE },
-                    scale: { duration: 0.48, ease: EASE },
-                  }}
-                  style={{
-                    textShadow: isMobileViewport
-                      ? locked
-                        ? '0 0 18px rgba(255,255,255,0.5)'
-                        : isDecodingCurrent
-                          ? '0 0 18px rgba(255,255,255,0.55)'
-                          : 'none'
-                      : locked
-                        ? isLocked
-                          ? '0 0 28px rgba(255,255,255,0.72), 0 0 64px rgba(255,255,255,0.42), 0 0 116px rgba(245,236,222,0.22)'
-                          : '0 0 26px rgba(255,255,255,0.68), 0 0 60px rgba(255,255,255,0.3)'
-                        : isDecodingCurrent
-                          ? '0 0 26px rgba(255,255,255,0.82), 0 0 52px rgba(255,255,255,0.4)'
-                          : '0 0 14px rgba(255,255,255,0.25)',
-                  }}
-                  className={`relative inline-flex justify-center transition-colors duration-250 ${
-                    locked
-                      ? 'text-white'
-                      : isDecodingCurrent
-                        ? 'text-white/90'
-                        : 'text-white/45'
-                  }`}
-                >
-                  {char}
+              {/* Right Continuous Folded Ribbon + Stem */}
+              <linearGradient id="tesseloRightRibbonGrad" x1="92%" y1="10%" x2="22%" y2="95%">
+                <stop offset="0%" stopColor="#FBF9F4" />
+                <stop offset="36%" stopColor="#EFE9DE" />
+                <stop offset="68%" stopColor="#DDD4C6" />
+                <stop offset="100%" stopColor="#F5F0E6" />
+              </linearGradient>
 
-                  {/* Optical vertical light flare the instant each glyph locks */}
-                  {justLocked && !prefersReducedMotion && (
-                    <motion.span
-                      initial={{ opacity: 0.95, scaleY: 0.4 }}
-                      animate={{ opacity: 0, scaleY: 1.65 }}
-                      transition={{ duration: 0.55, ease: EASE }}
-                      aria-hidden="true"
-                      className="pointer-events-none absolute left-1/2 -top-5 -bottom-5 w-[2px] -translate-x-1/2 bg-gradient-to-b from-transparent via-white to-transparent"
-                    />
-                  )}
+              {/* Crease Shadow Overlay Where the Ribbon Folds Into the Stem */}
+              <linearGradient id="tesseloFoldShadow" x1="25%" y1="10%" x2="85%" y2="85%">
+                <stop offset="0%" stopColor="#141210" stopOpacity="0.62" />
+                <stop offset="48%" stopColor="#26221D" stopOpacity="0.22" />
+                <stop offset="100%" stopColor="#FAF7F0" stopOpacity="0" />
+              </linearGradient>
 
-                  {/* Active optical caliper tick tracking the glyph currently resolving */}
-                  {isDecodingCurrent && !prefersReducedMotion && (
-                    <motion.span
-                      layoutId="tesselo-decode-caliper"
-                      transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -bottom-2 inset-x-1.5 h-[2px] rounded-full bg-gradient-to-r from-white/35 via-white to-white/35 shadow-[0_0_14px_rgba(255,255,255,0.8)]"
-                    />
-                  )}
-                </motion.span>
-              );
-            })}
-          </h1>
+              {/* Diagonal Moving Specular Gleam Clip */}
+              <clipPath id="tesseloEmblemClip">
+                <path d="M 16 54 L 42 20 H 92 C 80 25, 72 37, 70 54 H 16 Z" />
+                <path d="M 110 20 H 162 L 136 54 H 114 C 109 54, 106 57, 106 64 V 82 C 106 102, 92 116, 74 124 V 58 C 74 36, 90 20, 110 20 Z" />
+              </clipPath>
+              <linearGradient id="emblemGleamGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />
+                <stop offset="50%" stopColor="#FFFFFF" stopOpacity="0.88" />
+                <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+              </linearGradient>
+            </defs>
 
-          {/* Inside-Glyph Luminous Specular Sweep Once "Tesselo" Fully Resolves */}
-          {isLocked && !isExiting && !prefersReducedMotion && (
-            <motion.span
-              aria-hidden="true"
-              initial={{ opacity: 0, backgroundPosition: '-60% 0%' }}
-              animate={{ opacity: [0, 1, 0], backgroundPosition: '180% 0%' }}
-              transition={{ duration: 0.95, ease: EASE }}
-              style={{
-                backgroundImage:
-                  'linear-gradient(108deg, transparent 34%, rgba(255,255,255,0.72) 47%, rgba(255,255,255,1) 50%, rgba(245,236,222,0.78) 53%, transparent 66%)',
-                backgroundSize: '220% 100%',
-                WebkitBackgroundClip: 'text',
-                backgroundClip: 'text',
-                color: 'transparent',
-              }}
-              className="pointer-events-none absolute inset-0 flex items-baseline justify-center py-2 font-heading text-[clamp(4.4rem,16.5vw,13.75rem)] font-normal leading-[0.86] tracking-[-0.03em]"
+            {/* Left Ribbon Wing sliding cleanly into place */}
+            <motion.path
+              d="M 16 54 L 42 20 H 92 C 80 25, 72 37, 70 54 H 16 Z"
+              fill="url(#tesseloLeftWingGrad)"
+              initial={prefersReducedMotion ? false : { opacity: 0, x: -24, y: -6, scale: 0.92 }}
+              animate={
+                isAssembling
+                  ? { opacity: 1, x: 0, y: 0, scale: 1 }
+                  : { opacity: 0, x: -24, y: -6, scale: 0.92 }
+              }
+              transition={{ duration: 0.78, delay: 0.08, ease: EASE }}
+            />
+
+            {/* Right Folded Ribbon + Vertical Stem unfolding down */}
+            <motion.g
+              initial={prefersReducedMotion ? false : { opacity: 0, x: 22, y: -14, scale: 0.92 }}
+              animate={
+                isAssembling
+                  ? { opacity: 1, x: 0, y: 0, scale: 1 }
+                  : { opacity: 0, x: 22, y: -14, scale: 0.92 }
+              }
+              transition={{ duration: 0.86, delay: 0.16, ease: EASE }}
             >
-              {TARGET_CHARS.map((ch, idx) => (
-                <span
-                  key={idx}
-                  style={{ width: LOCKED_WIDTHS[idx] }}
-                  className="inline-flex justify-center"
-                >
-                  {ch}
-                </span>
-              ))}
-            </motion.span>
-          )}
+              <path
+                d="M 110 20 H 162 L 136 54 H 114 C 109 54, 106 57, 106 64 V 82 C 106 102, 92 116, 74 124 V 58 C 74 36, 90 20, 110 20 Z"
+                fill="url(#tesseloRightRibbonGrad)"
+              />
+              {/* Subtle 3D ribbon fold shadow at the inner bend */}
+              <path
+                d="M 110 20 C 90 20, 74 36, 74 58 V 86 C 84 68, 96 58, 114 54 H 118 C 104 42, 102 28, 110 20 Z"
+                fill="url(#tesseloFoldShadow)"
+              />
+              {/* Crisp hairline inner highlight edge */}
+              <path
+                d="M 110 20.5 H 161 M 74.5 58 C 74.5 36.5, 90 20.5, 110 20.5"
+                stroke="rgba(255,255,255,0.45)"
+                strokeWidth="0.9"
+              />
+            </motion.g>
 
-          {/* Subtle Inverted Optical Floor Reflection Synced to Live Cipher State */}
-          {!prefersReducedMotion && (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none relative -mt-3 h-[0.42em] overflow-hidden opacity-25 [mask-image:linear-gradient(to_bottom,rgba(0,0,0,0.85)_0%,transparent_88%)]"
-              style={{
-                fontSize: 'clamp(4.4rem, 16.5vw, 13.75rem)',
-              }}
-            >
-              <div
-                className={`flex origin-top -scale-y-100 items-baseline justify-center font-heading font-normal leading-[0.86] tracking-[-0.03em] ${
-                  isMobileViewport ? 'opacity-65' : 'blur-[1.5px]'
-                }`}
-              >
-                {TARGET_CHARS.map((targetChar, idx) => {
-                  const locked = idx < lockedCount;
-                  const char = displayChars[idx] ?? targetChar;
-                  return (
-                    <span
-                      key={idx}
-                      style={{ width: locked ? LOCKED_WIDTHS[idx] : SCRAMBLE_WIDTHS[idx] }}
-                      className={`inline-flex justify-center ${
-                        locked ? 'text-white/75' : 'text-white/35'
-                      }`}
-                    >
-                      {char}
-                    </span>
-                  );
-                })}
-              </div>
-            </div>
-          )}
+            {/* Specular Light Gleam Traveling Across the Sculpted Ribbon */}
+            {!prefersReducedMotion && isAssembling && (
+              <g clipPath="url(#tesseloEmblemClip)">
+                <motion.rect
+                  x="-70"
+                  y="0"
+                  width="54"
+                  height="150"
+                  fill="url(#emblemGleamGrad)"
+                  transform="skewX(-20)"
+                  initial={{ x: -80, opacity: 0 }}
+                  animate={{ x: 250, opacity: [0, 1, 1, 0] }}
+                  transition={{ duration: 1.05, delay: 0.95, ease: EASE }}
+                />
+              </g>
+            )}
+          </svg>
         </div>
 
-        {/* Clean Illuminated Baseline Meter + Editorial Subtitle Lock */}
+        {/* 2. Wide-Tracked Geometric "T ☰ S S E L O" Vector Wordmark */}
+        <h1 className="sr-only">Tesselo</h1>
+        <div aria-hidden="true" className="relative mt-4 w-full max-w-[330px] sm:mt-5 sm:max-w-[460px] md:max-w-[540px]">
+          <svg viewBox="0 0 620 46" className="w-full overflow-visible" fill="none">
+            {/* 0: T */}
+            <motion.g
+              initial={prefersReducedMotion ? false : { opacity: 0, x: GLYPH_START_X[0], y: 10 }}
+              animate={isAssembling ? { opacity: 1, x: 0, y: 0 } : { opacity: 0, x: GLYPH_START_X[0], y: 10 }}
+              transition={{ duration: 0.72, delay: 0.44, ease: EASE }}
+              stroke="#FBF9F5"
+              strokeWidth="2.75"
+              strokeLinecap="square"
+            >
+              <motion.path
+                d="M 36 10 H 68"
+                initial={prefersReducedMotion ? false : { pathLength: 0 }}
+                animate={{ pathLength: isAssembling ? 1 : 0 }}
+                transition={{ duration: 0.55, delay: 0.46, ease: EASE }}
+              />
+              <motion.path
+                d="M 52 10 V 36"
+                initial={prefersReducedMotion ? false : { pathLength: 0 }}
+                animate={{ pathLength: isAssembling ? 1 : 0 }}
+                transition={{ duration: 0.55, delay: 0.5, ease: EASE }}
+              />
+            </motion.g>
+
+            {/* 1: ☰ (Three-bar minimalist geometric E matching the brand emblem) */}
+            <motion.g
+              initial={prefersReducedMotion ? false : { opacity: 0, x: GLYPH_START_X[1], y: 10 }}
+              animate={isAssembling ? { opacity: 1, x: 0, y: 0 } : { opacity: 0, x: GLYPH_START_X[1], y: 10 }}
+              transition={{ duration: 0.72, delay: 0.5, ease: EASE }}
+              stroke="#FBF9F5"
+              strokeWidth="2.75"
+              strokeLinecap="square"
+            >
+              <motion.path
+                d="M 124 10 H 152"
+                initial={prefersReducedMotion ? false : { pathLength: 0 }}
+                animate={{ pathLength: isAssembling ? 1 : 0 }}
+                transition={{ duration: 0.48, delay: 0.52, ease: EASE }}
+              />
+              <motion.path
+                d="M 124 23 H 152"
+                initial={prefersReducedMotion ? false : { pathLength: 0 }}
+                animate={{ pathLength: isAssembling ? 1 : 0 }}
+                transition={{ duration: 0.48, delay: 0.57, ease: EASE }}
+              />
+              <motion.path
+                d="M 124 36 H 152"
+                initial={prefersReducedMotion ? false : { pathLength: 0 }}
+                animate={{ pathLength: isAssembling ? 1 : 0 }}
+                transition={{ duration: 0.48, delay: 0.62, ease: EASE }}
+              />
+            </motion.g>
+
+            {/* 2: S */}
+            <motion.g
+              initial={prefersReducedMotion ? false : { opacity: 0, x: GLYPH_START_X[2], y: 10 }}
+              animate={isAssembling ? { opacity: 1, x: 0, y: 0 } : { opacity: 0, x: GLYPH_START_X[2], y: 10 }}
+              transition={{ duration: 0.72, delay: 0.56, ease: EASE }}
+            >
+              <motion.path
+                d="M 237 14.5 C 236 10.5, 230.5 9.2, 224 9.2 C 216.5 9.2, 211.5 12, 211.5 16 C 211.5 20.5, 217 21.8, 224.5 22.8 C 232.5 23.8, 238 25.5, 238 30.2 C 238 34.4, 232 36.8, 224 36.8 C 216.5 36.8, 211 34.2, 210 30.2"
+                stroke="#FBF9F5"
+                strokeWidth="2.75"
+                strokeLinecap="round"
+                initial={prefersReducedMotion ? false : { pathLength: 0 }}
+                animate={{ pathLength: isAssembling ? 1 : 0 }}
+                transition={{ duration: 0.68, delay: 0.58, ease: EASE }}
+              />
+            </motion.g>
+
+            {/* 3: S */}
+            <motion.g
+              initial={prefersReducedMotion ? false : { opacity: 0, x: GLYPH_START_X[3], y: 10 }}
+              animate={isAssembling ? { opacity: 1, x: 0, y: 0 } : { opacity: 0, x: GLYPH_START_X[3], y: 10 }}
+              transition={{ duration: 0.72, delay: 0.62, ease: EASE }}
+            >
+              <motion.path
+                d="M 323 14.5 C 322 10.5, 316.5 9.2, 310 9.2 C 302.5 9.2, 297.5 12, 297.5 16 C 297.5 20.5, 303 21.8, 310.5 22.8 C 318.5 23.8, 324 25.5, 324 30.2 C 324 34.4, 318 36.8, 310 36.8 C 302.5 36.8, 297 34.2, 296 30.2"
+                stroke="#FBF9F5"
+                strokeWidth="2.75"
+                strokeLinecap="round"
+                initial={prefersReducedMotion ? false : { pathLength: 0 }}
+                animate={{ pathLength: isAssembling ? 1 : 0 }}
+                transition={{ duration: 0.68, delay: 0.64, ease: EASE }}
+              />
+            </motion.g>
+
+            {/* 4: E */}
+            <motion.g
+              initial={prefersReducedMotion ? false : { opacity: 0, x: GLYPH_START_X[4], y: 10 }}
+              animate={isAssembling ? { opacity: 1, x: 0, y: 0 } : { opacity: 0, x: GLYPH_START_X[4], y: 10 }}
+              transition={{ duration: 0.72, delay: 0.68, ease: EASE }}
+              stroke="#FBF9F5"
+              strokeWidth="2.75"
+              strokeLinecap="square"
+            >
+              <motion.path
+                d="M 409 10 H 383 V 36 H 409"
+                initial={prefersReducedMotion ? false : { pathLength: 0 }}
+                animate={{ pathLength: isAssembling ? 1 : 0 }}
+                transition={{ duration: 0.62, delay: 0.7, ease: EASE }}
+              />
+              <motion.path
+                d="M 383 23 H 405"
+                initial={prefersReducedMotion ? false : { pathLength: 0 }}
+                animate={{ pathLength: isAssembling ? 1 : 0 }}
+                transition={{ duration: 0.45, delay: 0.78, ease: EASE }}
+              />
+            </motion.g>
+
+            {/* 5: L */}
+            <motion.g
+              initial={prefersReducedMotion ? false : { opacity: 0, x: GLYPH_START_X[5], y: 10 }}
+              animate={isAssembling ? { opacity: 1, x: 0, y: 0 } : { opacity: 0, x: GLYPH_START_X[5], y: 10 }}
+              transition={{ duration: 0.72, delay: 0.74, ease: EASE }}
+            >
+              <motion.path
+                d="M 470 9.5 V 36 H 495"
+                stroke="#FBF9F5"
+                strokeWidth="2.75"
+                strokeLinecap="square"
+                initial={prefersReducedMotion ? false : { pathLength: 0 }}
+                animate={{ pathLength: isAssembling ? 1 : 0 }}
+                transition={{ duration: 0.58, delay: 0.76, ease: EASE }}
+              />
+            </motion.g>
+
+            {/* 6: O */}
+            <motion.g
+              initial={prefersReducedMotion ? false : { opacity: 0, x: GLYPH_START_X[6], y: 10 }}
+              animate={isAssembling ? { opacity: 1, x: 0, y: 0 } : { opacity: 0, x: GLYPH_START_X[6], y: 10 }}
+              transition={{ duration: 0.72, delay: 0.8, ease: EASE }}
+            >
+              <motion.ellipse
+                cx="568"
+                cy="23"
+                rx="16.5"
+                ry="13.8"
+                stroke="#FBF9F5"
+                strokeWidth="2.75"
+                initial={prefersReducedMotion ? false : { pathLength: 0 }}
+                animate={{ pathLength: isAssembling ? 1 : 0 }}
+                transition={{ duration: 0.68, delay: 0.82, ease: EASE }}
+              />
+            </motion.g>
+          </svg>
+        </div>
+
+        {/* 3. Illuminated Champagne Baseline & Editorial Tagline */}
         <div
           aria-hidden="true"
-          className="relative mt-2 h-px w-[min(64vw,380px)] overflow-hidden bg-white/12"
+          className="relative mt-7 h-px w-[min(56vw,310px)] overflow-hidden bg-white/12 sm:mt-8"
         >
           <motion.div
             initial={{ scaleX: 0 }}
-            animate={{ scaleX: lockedCount / TARGET_CHARS.length }}
-            transition={{ duration: 0.28, ease: EASE }}
-            className="h-full w-full origin-left bg-gradient-to-r from-white/60 via-white to-white shadow-[0_0_16px_rgba(255,255,255,0.75)]"
+            animate={{ scaleX: isLocked || isExiting ? 1 : isAssembling ? 0.62 : 0.08 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 1.05, ease: EASE }}
+            className="h-full w-full origin-center bg-gradient-to-r from-transparent via-[#E8DAC2] to-transparent shadow-[0_0_14px_rgba(232,218,194,0.65)]"
           />
         </div>
 
-        {/* Quiet Editorial Tagline Emerging Upon Full Decode */}
         <motion.p
           initial={{ opacity: 0, y: 6, letterSpacing: '0.32em' }}
           animate={{
-            opacity: isLocked && !isExiting ? 0.78 : 0,
-            y: isLocked && !isExiting ? 0 : 6,
-            letterSpacing: isLocked ? '0.2em' : '0.32em',
+            opacity: isAssembling && !isExiting ? 0.78 : 0,
+            y: isAssembling && !isExiting ? 0 : 6,
+            letterSpacing: isLocked ? '0.2em' : '0.3em',
           }}
-          transition={{ duration: 0.65, ease: EASE }}
-          className="mt-4 font-space-mono text-[10.5px] uppercase text-white/80 sm:text-[11px]"
+          transition={{ duration: 0.72, delay: 0.75, ease: EASE }}
+          className="mt-4 font-space-mono text-[10px] uppercase text-[#E8DAC2]/85 sm:text-[11px]"
         >
           Web Design &amp; Development
         </motion.p>
       </motion.div>
 
-      {/* Accessible Skip control neatly inset from frame corner */}
+      {/* Subtle Apple Liquid Glass Skip Control */}
       <button
         type="button"
         onClick={finishEntrance}
-        className="fixed bottom-7 right-7 z-20 inline-flex min-h-[44px] items-center rounded-full border border-white/15 bg-white/[0.03] px-4 font-space-mono text-[11px] tracking-[0.16em] uppercase text-white/75 transition-colors hover:border-white/55 hover:text-white cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:bottom-10 sm:right-11 lg:bottom-12 lg:right-14"
+        className="apple-liquid-pill fixed bottom-7 right-7 z-20 inline-flex min-h-[44px] items-center rounded-full px-5 font-space-mono text-[11px] tracking-[0.16em] uppercase text-[#FBF9F5]/85 transition-transform duration-150 hover:scale-[1.03] hover:text-white active:scale-[0.97] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:bottom-10 sm:right-11 lg:bottom-12 lg:right-14"
       >
         Skip
       </button>

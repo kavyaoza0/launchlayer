@@ -32,14 +32,14 @@ const plans: Plan[] = [
   {
     number: '01',
     name: 'Starter',
-    subtitle: 'A focused beginning',
+    subtitle: 'A clean place to begin',
     usd: '$249',
     inr: '₹19,999',
     description:
-      'A clean, thoughtfully designed single page for new ideas, individuals, and launches that want to make a strong first impression.',
+      'A crisp, thoughtfully made single page for new ideas, personal brands, or launches that want to make a strong first impression.',
     features: [
-      { text: 'Custom one-page design', included: true },
-      { text: 'Works on phone & desktop', included: true },
+      { text: 'Custom one-page site', included: true },
+      { text: 'Great on phones & desktops', included: true },
       { text: 'All your key sections', included: true },
       { text: 'Working contact form', included: true },
       { text: 'Basic Google search setup', included: true },
@@ -49,33 +49,33 @@ const plans: Plan[] = [
   {
     number: '02',
     name: 'Business',
-    subtitle: 'Built for growing teams',
+    subtitle: 'Made for growing teams',
     usd: '$599',
     inr: '₹44,999',
     description:
-      'A complete multi-page website that explains what you offer, earns trust, and makes it easy for customers to reach out.',
+      'A complete multi-page website that explains what you do clearly, builds trust, and makes it easy for people to reach out.',
     features: [
-      { text: 'Multi-page website', included: true },
-      { text: 'Custom look and feel', included: true },
-      { text: 'Works on phone & desktop', included: true },
-      { text: 'Contact and inquiry forms', included: true },
-      { text: 'Essential search setup', included: true },
+      { text: 'Multiple custom pages', included: true },
+      { text: 'Tailored look and feel', included: true },
+      { text: 'Great on phones & desktops', included: true },
+      { text: 'Contact & inquiry forms', included: true },
+      { text: 'Search engine basics', included: true },
     ],
     cta: 'Choose Business',
   },
   {
     number: '03',
     name: 'Signature',
-    subtitle: 'For brands that want to stand out',
+    subtitle: 'For brands ready to stand out',
     usd: '$1,199',
     inr: '₹89,999',
     description:
-      'A custom website with distinct personality, refined typography, and smooth, memorable interactions.',
+      'A standout custom website with real personality, refined lettering, and smooth details people actually remember.',
     features: [
-      { text: 'Completely custom design', included: true },
-      { text: 'Thoughtful interactions', included: true },
-      { text: 'Smooth custom animations', included: true },
-      { text: 'Works on phone & desktop', included: true },
+      { text: 'Designed from a blank page', included: true },
+      { text: 'Handcrafted interactions', included: true },
+      { text: 'Smooth custom motion', included: true },
+      { text: 'Great on phones & desktops', included: true },
       { text: 'Fast loading & search setup', included: true },
     ],
     featured: true,
@@ -89,13 +89,13 @@ const plans: Plan[] = [
     usd: '$2,000+',
     inr: '₹1,50,000+',
     description:
-      'A tailored website or online store built from scratch for complex features, custom tools, or ambitious launches.',
+      'A custom website or online shop built from scratch when you need extra features, custom tools, or a bigger launch.',
     features: [
-      { text: 'Custom site structure', included: true },
-      { text: 'Tailored features & tools', included: true },
-      { text: 'Custom interactions & motion', included: true },
-      { text: 'Third-party integrations', included: true },
-      { text: 'Built to your exact scope', included: true },
+      { text: 'Custom page structure', included: true },
+      { text: 'Special features & tools', included: true },
+      { text: 'Custom motion & polish', included: true },
+      { text: 'Connects with your tools', included: true },
+      { text: 'Built around your goals', included: true },
     ],
     cta: 'Talk about your project',
   },
@@ -177,9 +177,9 @@ function PricingCard({
             }
       }
       className={cn(
-        'group relative flex h-full flex-col overflow-hidden rounded-[26px] p-6 will-change-transform transition-[border-color,background-color,box-shadow] duration-300 sm:p-7',
+        'group relative flex h-full flex-col overflow-hidden rounded-[28px] p-6 will-change-transform transition-[border-color,background-color,box-shadow] duration-300 sm:p-7',
         plan.featured
-          ? 'apple-liquid-glass shadow-[0_24px_64px_rgba(0,0,0,0.9),0_0_40px_rgba(255,255,255,0.08)] hover:shadow-[0_32px_78px_rgba(0,0,0,0.95),0_0_52px_rgba(255,255,255,0.13)]'
+          ? 'apple-liquid-glass shadow-[0_26px_68px_rgba(0,0,0,0.9),0_0_44px_rgba(255,255,255,0.09)] hover:shadow-[0_34px_82px_rgba(0,0,0,0.95),0_0_56px_rgba(255,255,255,0.14)]'
           : 'border border-white/14 bg-white/[0.025] hover:border-white/32 hover:bg-white/[0.04] hover:shadow-[0_26px_64px_rgba(0,0,0,0.92)]'
       )}
     >
@@ -215,30 +215,28 @@ function PricingCard({
         }}
       />
 
-      {plan.featured && plan.badge && (
-        <div className="absolute top-0 right-0 z-10 rounded-bl-xl border-b border-l border-white/25 bg-white px-3.5 py-1.5 font-space-mono text-[11px] font-medium tracking-[0.14em] text-black transition-transform duration-300 group-hover:scale-[1.02]">
-          {plan.badge}
-        </div>
-      )}
-
       <div className="relative flex flex-1 flex-col">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <span
             className={cn(
-              'font-space-mono text-[11.5px] tracking-[0.16em] transition-colors duration-300',
-              plan.featured ? 'text-white/90' : 'text-white/70 group-hover:text-white/90'
+              'font-space-mono text-[11px] tracking-[0.16em] transition-colors duration-300',
+              plan.featured ? 'text-[#F3E7D2]' : 'text-white/70 group-hover:text-white/90'
             )}
           >
             Option {plan.number}
           </span>
-          <span
-            className={cn(
-              'h-px w-8 origin-right transition-all duration-300 ease-out group-hover:w-14',
-              plan.featured
-                ? 'bg-white/55 group-hover:bg-white/85'
-                : 'bg-white/25 group-hover:bg-white/60'
-            )}
-          />
+          {plan.featured && plan.badge ? (
+            <span className="rounded-full bg-[#F5EDE0] px-3 py-1 font-space-mono text-[10px] font-medium tracking-[0.12em] uppercase text-[#14120F] shadow-[0_4px_16px_rgba(245,237,224,0.22)]">
+              {plan.badge}
+            </span>
+          ) : (
+            <span
+              className={cn(
+                'h-px w-8 origin-right transition-all duration-300 ease-out group-hover:w-14',
+                'bg-white/25 group-hover:bg-[#E8DAC2]/60'
+              )}
+            />
+          )}
         </div>
 
         <div className="mt-6">
@@ -278,9 +276,9 @@ function PricingCard({
           onClick={() => onSelect?.(plan.name.toLowerCase())}
           aria-label={`${plan.cta} — ${plan.name} website starting at ${plan.usd} or ${plan.inr}`}
           className={cn(
-            'group/btn mt-6 flex min-h-[44px] w-full cursor-pointer items-center justify-between rounded-full px-5 font-body text-[13.5px] font-medium tracking-[0.01em] transition-all duration-300 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black',
+            'group/btn mt-6 flex min-h-[46px] w-full cursor-pointer items-center justify-between rounded-full px-5 font-body text-[13.5px] font-medium tracking-[0.01em] transition-all duration-300 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black',
             plan.featured
-              ? 'bg-white text-black hover:bg-white/95 group-hover:shadow-[0_8px_24px_rgba(255,255,255,0.16)]'
+              ? 'bg-[#F7F2EA] text-[#11100E] hover:bg-white group-hover:shadow-[0_10px_28px_rgba(247,242,234,0.2)]'
               : 'apple-liquid-pill text-white hover:scale-[1.015]'
           )}
         >
@@ -296,7 +294,7 @@ function PricingCard({
 
       <div className="relative mt-7 border-t border-white/15 pt-5 transition-colors duration-300 group-hover:border-white/25">
         <p className="mb-3.5 font-space-mono text-[11px] tracking-[0.15em] uppercase text-white/75">
-          What you get
+          What&apos;s included
         </p>
         <ul className="space-y-3">
           {plan.features.map((feature, idx) => (
@@ -340,41 +338,41 @@ export function PricingSection({ onSelectPackage }: PricingSectionProps) {
       aria-labelledby="pricing-heading"
       className="ll-section-seam relative w-full overflow-hidden bg-black py-14 text-white sm:py-20 md:py-24"
     >
-      {/* Subtle monochrome grid texture & radial atmosphere (pure gradient, zero blur pass) */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="absolute top-0 left-1/2 h-[540px] w-[880px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.055)_0%,rgba(255,255,255,0.015)_44%,transparent_72%)]" />
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.035)_1px,transparent_1px)] bg-[size:72px_72px] [mask-image:linear-gradient(to_bottom,black,transparent_92%)]" />
+      {/* Luminous warm-pearl studio canopy & subtle curved horizon (zero blur pass) */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute top-0 left-1/2 h-[560px] w-[960px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(248,236,216,0.075)_0%,rgba(255,255,255,0.018)_44%,transparent_72%)]" />
+        <div className="absolute -top-24 left-1/2 h-[420px] w-[1240px] -translate-x-1/2 rounded-[50%] border border-white/[0.045]" />
       </div>
 
       <div className="relative mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-14">
         <div className="mb-10 flex flex-col justify-between gap-5 sm:mb-12 md:mb-14 md:flex-row md:items-end">
           <div className="w-full max-w-2xl">
             <Reveal>
-              <div className="mb-4 flex items-center justify-between gap-3 font-space-mono text-[11.5px] tracking-[0.16em] text-white/75 md:justify-start">
+              <div className="mb-4 flex items-center justify-between gap-3 font-space-mono text-[11px] tracking-[0.18em] uppercase text-[#E8DAC2]/80 md:justify-start">
                 <span className="flex items-center gap-3">
-                  <span aria-hidden="true" className="hidden h-px w-6 bg-white/55 md:inline-block" />
+                  <span aria-hidden="true" className="hidden h-px w-8 bg-gradient-to-r from-[#E8DAC2]/65 to-transparent md:inline-block" />
                   Pricing · One-time projects
                 </span>
-                <span className="md:hidden text-white/75">Fixed price</span>
+                <span className="md:hidden text-[#E8DAC2]/75">Fixed price</span>
               </div>
             </Reveal>
 
             <Reveal delay={0.08}>
               <h2
                 id="pricing-heading"
-                className="font-heading text-[clamp(2.15rem,min(4.6vw,6.8dvh),4.25rem)] font-normal leading-[0.96] tracking-tight text-white"
+                className="font-heading text-[clamp(2.25rem,min(4.7vw,6.9dvh),4.4rem)] font-normal leading-[0.95] tracking-tight text-[#FBF9F5]"
               >
-                Good work.
+                Honest work.
                 <br />
-                <span className="italic text-white/90">Clear investment.</span>
+                <span className="italic text-[#F3E7D2]">Clear pricing.</span>
               </h2>
             </Reveal>
           </div>
 
           <Reveal delay={0.16} className="max-w-sm">
             <p className="font-body text-[14.5px] font-normal leading-7 text-white/85">
-              No confusing tiers or surprise add-ons—just clear starting prices for a website that
-              helps your business grow.
+              No hidden fees or confusing bundles—just straightforward starting prices for a website
+              people enjoy using.
             </p>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <div
@@ -391,7 +389,7 @@ export function PricingSection({ onSelectPackage }: PricingSectionProps) {
                     className={cn(
                       'min-h-[34px] rounded-full px-3.5 py-1 font-space-mono text-[11px] tracking-[0.14em] transition-all duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white',
                       primaryCurrency === curr
-                        ? 'bg-white text-black font-medium shadow-[0_2px_10px_rgba(255,255,255,0.22)]'
+                        ? 'bg-[#F7F2EA] text-[#11100E] font-medium shadow-[0_2px_10px_rgba(247,242,234,0.22)]'
                         : 'text-white/75 hover:text-white'
                     )}
                   >
@@ -400,7 +398,7 @@ export function PricingSection({ onSelectPackage }: PricingSectionProps) {
                 ))}
               </div>
               <p className="hidden font-space-mono text-[11px] tracking-[0.16em] text-white/75 md:block">
-                Four ways ↘
+                Four options ↘
               </p>
             </div>
           </Reveal>
@@ -420,12 +418,12 @@ export function PricingSection({ onSelectPackage }: PricingSectionProps) {
         <Reveal delay={0.18}>
           <div className="relative mt-9 border-t border-white/15 pt-6">
             <p className="font-body text-[13.5px] font-normal text-white/85">
-              Every project is quoted based on what you actually need.
+              Every quote is shaped around what you actually need.
             </p>
             <p className="mt-2.5 max-w-3xl font-body text-[12.5px] font-normal leading-relaxed text-white/75">
-              All prices above are starting points for one-time projects. Your final quote depends
-              on pages, features, and timeline. Domain names, hosting, and paid third-party tools
-              are billed separately.
+              Prices above are starting points for one-time projects. Your exact quote depends on
+              how many pages and features you need. Domain names, hosting, and paid third-party
+              tools are billed separately.
             </p>
           </div>
         </Reveal>

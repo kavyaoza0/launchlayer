@@ -840,7 +840,7 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
       ref={sectionRef}
       role="region"
       aria-roledescription="carousel"
-      aria-label="Tesselo recent websites showcase. Swipe sideways, drag, or use arrow keys to look through our work."
+      aria-label="Recent websites by Tesselo. Drag sideways to look through our work."
       onKeyDown={handleKeyDown}
       className="ll-section-seam relative w-full bg-black select-none"
       style={{ height: prefersReducedMotion ? '100dvh' : '150dvh' }}
@@ -850,6 +850,19 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
         ref={frameRef}
         className="sticky top-0 flex h-dvh w-full items-center justify-center overflow-hidden bg-transparent"
       >
+        {/* Subtle studio gallery spotlight + lateral depth vignettes (zero blur, pure radial/linear gradients) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_56%_44%_at_50%_52%,rgba(255,248,236,0.08)_0%,rgba(216,226,244,0.025)_46%,transparent_74%)]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 z-30 w-12 bg-gradient-to-r from-black/85 to-transparent sm:w-24"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 z-30 w-12 bg-gradient-to-l from-black/85 to-transparent sm:w-24"
+        />
         <span className="sr-only" aria-live={announceMode} aria-atomic="true">
           No. {activeSite.number} of {TOTAL_SLOTS}: {activeSite.title}, {activeSite.category}
         </span>
@@ -1147,11 +1160,13 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
           {introComplete && (
             <div
               aria-hidden="true"
-              className={`pointer-events-none absolute bottom-[max(4vh,calc(env(safe-area-inset-bottom)+16px))] left-1/2 z-40 -translate-x-1/2 font-space-mono text-[10.5px] tracking-[0.2em] uppercase transition-colors duration-200 sm:text-[11px] ${
-                isDraggingUI ? 'text-white' : 'text-white/60'
+              className={`apple-liquid-pill pointer-events-none absolute bottom-[max(3.6vh,calc(env(safe-area-inset-bottom)+14px))] left-1/2 z-40 inline-flex -translate-x-1/2 items-center gap-2.5 rounded-full px-4 py-1.5 font-space-mono text-[10px] tracking-[0.18em] uppercase transition-all duration-200 sm:text-[10.5px] ${
+                isDraggingUI ? 'scale-[0.98] text-white' : 'text-white/75'
               }`}
             >
-              Drag to scroll
+              <span className="text-white/40">&#8249;</span>
+              <span>Drag to scroll</span>
+              <span className="text-white/40">&#8250;</span>
             </div>
           )}
         </div>
