@@ -433,8 +433,8 @@ export function StudioEditorialCarousel({
                   }}
                   className={`apple-liquid-glass group/card relative flex min-h-[350px] w-[86vw] shrink-0 flex-col justify-between rounded-[32px] transition-shadow duration-300 ease-out sm:min-h-[395px] sm:w-[68vw] sm:rounded-[36px] md:w-[54vw] md:will-change-[transform,opacity] lg:w-[44vw] max-w-[560px] ${
                     isActive
-                      ? 'shadow-[0_32px_88px_rgba(0,0,0,0.9),0_0_44px_rgba(116,177,226,0.28)]'
-                      : 'shadow-[0_16px_42px_rgba(0,0,0,0.78),0_0_22px_rgba(116,177,226,0.12)] cursor-pointer'
+                      ? 'shadow-[0_24px_56px_rgba(0,0,0,0.92),0_0_20px_rgba(94,146,204,0.28)]'
+                      : 'shadow-[0_14px_32px_rgba(0,0,0,0.82),0_0_12px_rgba(94,146,204,0.12)] cursor-pointer'
                   }`}
                 >
                   {/* Apple Liquid Glass Convex Optical Sheen */}
@@ -450,7 +450,7 @@ export function StudioEditorialCarousel({
                     }}
                     aria-hidden="true"
                     style={{ opacity: idx === 0 ? 1 : 0 }}
-                    className="pointer-events-none absolute inset-x-10 top-0 z-30 h-[1.5px] rounded-full bg-gradient-to-r from-transparent via-[#74B1E2] to-transparent shadow-[0_0_14px_rgba(116,177,226,0.72)]"
+                    className="pointer-events-none absolute inset-x-10 top-0 z-30 h-[1.5px] rounded-full bg-gradient-to-r from-transparent via-[#74B1E2] to-transparent shadow-[0_0_8px_rgba(116,177,226,0.55)]"
                   />
 
                   {/* Interactive Liquid Specular Reflection Following Cursor (Desktop Active Card) */}

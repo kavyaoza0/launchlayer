@@ -112,7 +112,7 @@ export function Navbar({ onOpenEnquiry, onNavigatePresentation, entranceDone = t
       <div
         className={`apple-liquid-pill pointer-events-auto mx-auto flex max-w-[1280px] items-center justify-between gap-4 rounded-full px-5 py-2 transition-shadow duration-300 sm:px-6 md:gap-8 md:py-2.5 ${
           scrolled
-            ? 'shadow-[0_18px_48px_rgba(0,0,0,0.88),0_0_38px_rgba(116,177,226,0.34),inset_0_1px_1px_rgba(220,233,249,0.62)]'
+            ? 'shadow-[0_14px_32px_rgba(0,0,0,0.9),0_0_18px_rgba(94,146,204,0.28),inset_0_1px_0_rgba(116,177,226,0.45)]'
             : ''
         }`}
       >

@@ -135,7 +135,7 @@ export function HeroSection({ onOpenEnquiry, entranceDone = true }: HeroSectionP
             whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
             transition={{ type: 'spring', stiffness: 420, damping: 28 }}
             onClick={() => onOpenEnquiry('General')}
-            className="group relative flex min-h-[48px] items-center gap-2.5 overflow-hidden rounded-full bg-[#F0F6FF] px-7 py-2.5 font-body text-[14px] font-medium text-[#071122] ring-1 ring-[#DCE9F9]/75 shadow-[0_14px_40px_rgba(0,0,0,0.68),0_0_32px_rgba(116,177,226,0.44)] transition-colors duration-200 hover:bg-white whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+            className="group relative flex min-h-[48px] items-center gap-2.5 overflow-hidden rounded-full bg-[#F0F6FF] px-7 py-2.5 font-body text-[14px] font-medium text-[#071122] shadow-[0_10px_24px_rgba(0,0,0,0.82),0_0_18px_rgba(94,146,204,0.34)] transition-colors duration-200 hover:bg-white whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
           >
             {!prefersReducedMotion && ready && (
               <motion.span

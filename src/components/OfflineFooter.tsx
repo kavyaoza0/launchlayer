@@ -427,7 +427,7 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 p-4 backdrop-blur-sm sm:items-center"
+            className="fixed inset-0 z-50 flex items-end justify-center bg-black/88 p-4 md:bg-black/80 md:backdrop-blur-sm sm:items-center"
             onClick={() => setActivePolicy(null)}
           >
             <motion.div

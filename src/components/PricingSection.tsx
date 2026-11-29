@@ -128,8 +128,6 @@ function Reveal({
   );
 }
 
-const PRINT_GRAIN_BG = `url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.85'/%3E%3C/svg%3E")`;
-
 function PricingCard({
   plan,
   index,
@@ -180,18 +178,12 @@ function PricingCard({
             }
       }
       className={cn(
-        'apple-liquid-glass group relative flex h-full flex-col overflow-hidden rounded-[28px] p-6 will-change-transform transition-[background-color,box-shadow] duration-300 sm:p-7',
+        'apple-liquid-glass group relative flex h-full flex-col overflow-hidden rounded-[28px] p-6 transition-[background-color,box-shadow] duration-300 sm:p-7',
         plan.featured
-          ? 'shadow-[0_28px_72px_rgba(0,0,0,0.92),0_0_52px_rgba(116,177,226,0.36)] hover:shadow-[0_36px_86px_rgba(0,0,0,0.96),0_0_64px_rgba(116,177,226,0.46)]'
-          : 'shadow-[0_22px_56px_rgba(0,0,0,0.88),0_0_26px_rgba(116,177,226,0.16)] hover:shadow-[0_30px_72px_rgba(0,0,0,0.94),0_0_40px_rgba(116,177,226,0.28)]'
+          ? 'shadow-[0_22px_52px_rgba(0,0,0,0.92),0_0_22px_rgba(94,146,204,0.3)] hover:shadow-[0_28px_64px_rgba(0,0,0,0.96),0_0_32px_rgba(94,146,204,0.4)]'
+          : 'shadow-[0_18px_42px_rgba(0,0,0,0.9),0_0_14px_rgba(94,146,204,0.16)] hover:shadow-[0_24px_56px_rgba(0,0,0,0.94),0_0_24px_rgba(94,146,204,0.26)]'
       )}
     >
-      {/* Editorial Print Paper Micro-Grain */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.025] mix-blend-overlay transition-opacity duration-500 group-hover:opacity-[0.06]"
-        style={{ backgroundImage: PRINT_GRAIN_BG }}
-      />
 
       {/* Soft Editorial Light-Leak Wash */}
       <div
