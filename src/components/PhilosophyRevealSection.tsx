@@ -107,10 +107,6 @@ export function PhilosophyRevealSection() {
       aria-labelledby="philosophy-heading"
       className="ll-section-seam relative w-full bg-black py-20 text-white sm:py-28 md:py-36"
     >
-      <div
-        aria-hidden="true"
-        className="ll-ambient-bloom pointer-events-none absolute left-1/2 top-1/2 h-[72%] w-[min(94vw,1120px)] -translate-x-1/2 -translate-y-1/2 blur-3xl"
-      />
       <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-14">
         <div
           onPointerMove={handleGlassPointerMove}
@@ -167,7 +163,7 @@ export function PhilosophyRevealSection() {
           <div className="lg:col-span-9 lg:pl-2">
             <h2
               id="philosophy-heading"
-              className="font-heading text-[clamp(2rem,min(4.7vw,6.5dvh),4.35rem)] font-normal leading-[1.08] tracking-[-0.015em] text-[#F5F8FF] [text-wrap:balance]"
+              className="font-heading text-[clamp(2rem,min(4.7vw,6.5dvh),4.35rem)] font-normal leading-[1.08] tracking-[-0.015em] text-[#FBF9F5] [text-wrap:balance]"
             >
               <span className="sr-only">{STATEMENT}</span>
               <span aria-hidden="true">

@@ -153,7 +153,7 @@ export function ProjectEnquiryDrawer({
           >
             <div
               aria-hidden="true"
-              className="ll-ambient-bloom pointer-events-none absolute -top-20 right-0 -z-10 h-[340px] w-full blur-3xl"
+              className="ll-ambient-bloom pointer-events-none absolute -top-20 right-0 -z-10 h-[340px] w-full"
             />
             <span
               aria-hidden="true"

@@ -201,7 +201,7 @@ export function TesseloEntrance({ onComplete }: TesseloEntranceProps) {
       >
         <div
           aria-hidden="true"
-          className="ll-ambient-bloom pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[320px] w-[min(90vw,560px)] -translate-x-1/2 -translate-y-1/2 blur-3xl"
+          className="ll-ambient-bloom pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[320px] w-[min(90vw,560px)] -translate-x-1/2 -translate-y-1/2"
         />
         {/* 1. Sculpted Folded-Ribbon "T" Mark */}
         <div className="relative flex items-center justify-center">

@@ -96,11 +96,6 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
     >
       {/* Top Heroic Editorial Typography Stage */}
       <div className="relative flex w-full flex-col items-center justify-center px-5 pt-24 pb-20 sm:px-8 sm:pt-32 sm:pb-24 lg:pt-36 lg:pb-28">
-        <div
-          aria-hidden="true"
-          className="ll-ambient-bloom pointer-events-none absolute left-1/2 top-1/2 h-[340px] w-[min(92vw,780px)] -translate-x-1/2 -translate-y-1/2 blur-3xl"
-        />
-
         <div className="relative z-10 flex w-full max-w-[920px] flex-col items-center text-center">
           {/* Folded-Ribbon Studio Crest */}
           <motion.div
@@ -128,7 +123,7 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.8, delay: 0.08, ease: EASE }}
-              className="font-heading text-[clamp(1.75rem,3.4vw,2.75rem)] font-normal uppercase leading-[0.88] tracking-[-0.025em] text-[#F5F8FF]/95 translate-x-[9%] sm:translate-x-[11%]"
+              className="font-heading text-[clamp(1.75rem,3.4vw,2.75rem)] font-normal uppercase leading-[0.88] tracking-[-0.025em] text-[#FBF9F5]/95 translate-x-[9%] sm:translate-x-[11%]"
             >
               Make Your
             </motion.span>
@@ -137,7 +132,7 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.85, delay: 0.16, ease: EASE }}
-              className="-mt-0.5 font-heading text-[clamp(2.3rem,5vw,4.1rem)] font-normal uppercase leading-[0.84] tracking-[-0.03em] text-[#F5F8FF] -translate-x-[9%] sm:-translate-x-[11%]"
+              className="-mt-0.5 font-heading text-[clamp(2.3rem,5vw,4.1rem)] font-normal uppercase leading-[0.84] tracking-[-0.03em] text-[#FBF9F5] -translate-x-[9%] sm:-translate-x-[11%]"
             >
               Presence
             </motion.span>
@@ -160,7 +155,7 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.85, delay: 0.34, ease: EASE }}
-              className="font-heading text-[clamp(2rem,4.3vw,3.55rem)] font-normal uppercase leading-[0.84] tracking-[-0.03em] text-[#F5F8FF]/95 translate-x-[8%] sm:translate-x-[11%]"
+              className="font-heading text-[clamp(2rem,4.3vw,3.55rem)] font-normal uppercase leading-[0.84] tracking-[-0.03em] text-[#FBF9F5]/95 translate-x-[8%] sm:translate-x-[11%]"
             >
               Worldwide
             </motion.span>

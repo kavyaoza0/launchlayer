@@ -202,7 +202,7 @@ function PricingCard({
         )}
         style={{
           background:
-            'radial-gradient(125% 85% at 96% -8%, rgba(116, 177, 226, 0.18) 0%, rgba(116, 177, 226, 0.06) 38%, transparent 66%), radial-gradient(95% 75% at 6% 106%, rgba(220, 233, 249, 0.1) 0%, transparent 58%), linear-gradient(128deg, rgba(255,255,255,0.065) 0%, transparent 32%, transparent 72%, rgba(116,177,226,0.06) 100%)',
+            'radial-gradient(125% 85% at 96% -8%, rgba(116, 177, 226, 0.14) 0%, rgba(116, 177, 226, 0.04) 38%, transparent 66%), radial-gradient(95% 75% at 6% 106%, rgba(116, 177, 226, 0.06) 0%, transparent 58%)',
         }}
       />
 
@@ -237,7 +237,7 @@ function PricingCard({
             {plan.number}
           </span>
           {plan.featured && plan.badge ? (
-            <span className="ll-remarkable-text font-space-mono text-[10px] font-medium tracking-[0.16em] uppercase">
+            <span className="rounded-full bg-[#74B1E2] px-3 py-1 font-space-mono text-[10px] font-medium tracking-[0.12em] uppercase text-[#040B16] shadow-[0_4px_20px_rgba(116,177,226,0.44)]">
               {plan.badge}
             </span>
           ) : (
@@ -257,18 +257,14 @@ function PricingCard({
           <h3
             className={cn(
               'mt-1.5 font-heading text-3xl tracking-tight transition-transform duration-300 ease-out group-hover:translate-x-0.5 lg:text-[2.15rem] xl:text-[2.35rem]',
-              plan.featured ? 'll-remarkable-text' : 'text-[#F5F8FF]'
+              plan.featured ? 'll-remarkable-text' : 'text-white'
             )}
           >
             {plan.name}
           </h3>
         </div>
 
-        <div className="relative mt-6 pt-5">
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#74B1E2]/40 via-white/14 to-transparent transition-opacity duration-300 group-hover:from-[#74B1E2]/70"
-          />
+        <div className="mt-6 border-t border-white/15 pt-5 transition-colors duration-300 group-hover:border-white/25">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={primaryCurrency}
@@ -332,11 +328,7 @@ function PricingCard({
         </button>
       </div>
 
-      <div className="relative mt-7 pt-5">
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#74B1E2]/40 via-white/14 to-transparent transition-opacity duration-300 group-hover:from-[#74B1E2]/70"
-        />
+      <div className="relative mt-7 border-t border-white/15 pt-5 transition-colors duration-300 group-hover:border-white/25">
         <p className="mb-3.5 font-space-mono text-[11px] tracking-[0.15em] uppercase text-white/75">
           What&apos;s included
         </p>
@@ -398,7 +390,7 @@ export function PricingSection({ onSelectPackage }: PricingSectionProps) {
             <Reveal delay={0.08}>
               <h2
                 id="pricing-heading"
-                className="font-heading text-[clamp(2.25rem,min(4.7vw,6.9dvh),4.4rem)] font-normal leading-[0.95] tracking-tight text-[#F5F8FF]"
+                className="font-heading text-[clamp(2.25rem,min(4.7vw,6.9dvh),4.4rem)] font-normal leading-[0.95] tracking-tight text-[#FBF9F5]"
               >
                 Honest work.
                 <br />
@@ -417,7 +409,7 @@ export function PricingSection({ onSelectPackage }: PricingSectionProps) {
                 <div
                   role="group"
                   aria-label="Primary display currency"
-                  className="apple-liquid-pill inline-flex items-center p-1"
+                  className="apple-liquid-pill inline-flex items-center rounded-full p-1"
                 >
                   {(['USD', 'INR'] as const).map((curr) => {
                     const selected = primaryCurrency === curr;
@@ -455,10 +447,6 @@ export function PricingSection({ onSelectPackage }: PricingSectionProps) {
         </div>
 
         <div className="relative">
-          <div
-            aria-hidden="true"
-            className="ll-ambient-bloom pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[86%] w-[min(94vw,1180px)] -translate-x-1/2 -translate-y-1/2 blur-3xl"
-          />
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
             {plans.map((plan, index) => (
               <PricingCard

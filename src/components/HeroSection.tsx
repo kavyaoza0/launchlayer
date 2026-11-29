@@ -21,10 +21,6 @@ export function HeroSection({ onOpenEnquiry, entranceDone = true }: HeroSectionP
       className="relative z-10 mx-auto flex min-h-0 w-full max-w-[1440px] flex-1 flex-col items-center justify-center px-5 pt-6 pb-8 text-center sm:px-8 sm:py-10 lg:px-14 [@media(max-height:580px)]:py-3 focus:outline-none"
     >
       <div className="relative z-10 flex w-full max-w-[960px] flex-col items-center">
-        <div
-          aria-hidden="true"
-          className="ll-ambient-bloom pointer-events-none absolute -top-12 left-1/2 -z-10 h-[320px] w-[min(92vw,760px)] -translate-x-1/2 blur-2xl"
-        />
         {/* Quiet Architectural Studio Eyebrow with Expanding Hairlines */}
         <motion.p
           initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
@@ -50,7 +46,7 @@ export function HeroSection({ onOpenEnquiry, entranceDone = true }: HeroSectionP
         </motion.p>
 
         {/* Centered Editorial Headline with Calligraphic Script Focal Phrase */}
-        <h1 className="flex flex-col items-center font-heading text-[clamp(2.4rem,min(5vw,6.9dvh),4.9rem)] font-normal leading-[0.94] tracking-[-0.022em] text-[#F5F8FF] [text-wrap:balance]">
+        <h1 className="flex flex-col items-center font-heading text-[clamp(2.4rem,min(5vw,6.9dvh),4.9rem)] font-normal leading-[0.94] tracking-[-0.022em] text-[#FBF9F5] [text-wrap:balance]">
           <motion.span
             initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
             animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
@@ -71,7 +67,7 @@ export function HeroSection({ onOpenEnquiry, entranceDone = true }: HeroSectionP
             initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
             animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
             transition={{ duration: 0.8, delay: 0.32, ease: EASE }}
-            className="ll-hero-text-shadow text-[#F5F8FF]/92"
+            className="ll-hero-text-shadow text-[#FBF9F5]/92"
           >
             and quiet precision.
           </motion.span>

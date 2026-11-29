@@ -851,11 +851,6 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
         ref={frameRef}
         className="sticky top-0 flex h-dvh w-full items-center justify-center overflow-hidden bg-transparent"
       >
-        {/* Subtle sapphire-ice optical horizon halo behind the 3D showcase ring */}
-        <div
-          aria-hidden="true"
-          className="ll-ambient-bloom pointer-events-none absolute left-1/2 top-1/2 z-10 h-[56vh] w-[min(94vw,980px)] -translate-x-1/2 -translate-y-1/2 blur-3xl"
-        />
         {/* Lateral depth vignettes on pure black stage */}
         <div
           aria-hidden="true"
@@ -1161,37 +1156,17 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
             </div>
           )}
 
-          {/* Interactive Liquid-Glass Drag & Step Control */}
+          {/* Minimal Drag-Only Hint */}
           {introComplete && (
             <div
-              onPointerDown={(e) => e.stopPropagation()}
-              className={`apple-liquid-pill pointer-events-auto absolute bottom-[max(3.6vh,calc(env(safe-area-inset-bottom)+14px))] left-1/2 z-40 inline-flex min-h-[42px] -translate-x-1/2 items-center gap-1 rounded-full px-2 py-1 font-space-mono text-[10px] tracking-[0.18em] uppercase transition-all duration-200 sm:text-[10.5px] ${
-                isDraggingUI ? 'scale-[0.98] text-white' : 'text-white/80'
+              aria-hidden="true"
+              className={`apple-liquid-pill pointer-events-none absolute bottom-[max(3.6vh,calc(env(safe-area-inset-bottom)+14px))] left-1/2 z-40 inline-flex -translate-x-1/2 items-center gap-2.5 rounded-full px-4 py-1.5 font-space-mono text-[10px] tracking-[0.18em] uppercase transition-all duration-200 sm:text-[10.5px] ${
+                isDraggingUI ? 'scale-[0.98] text-white' : 'text-white/75'
               }`}
             >
-              <button
-                type="button"
-                aria-label="Previous showcase project"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  rotateToSlot((focusedIndex - 1 + TOTAL_SLOTS) % TOTAL_SLOTS, true);
-                }}
-                className="flex h-8 w-8 items-center justify-center rounded-full text-[#74B1E2] transition-colors hover:bg-[#74B1E2]/15 hover:text-white cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
-              >
-                <span aria-hidden="true" className="text-[14px] leading-none">&#8249;</span>
-              </button>
-              <span className="px-2 select-none">Drag or tap</span>
-              <button
-                type="button"
-                aria-label="Next showcase project"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  rotateToSlot((focusedIndex + 1) % TOTAL_SLOTS, true);
-                }}
-                className="flex h-8 w-8 items-center justify-center rounded-full text-[#74B1E2] transition-colors hover:bg-[#74B1E2]/15 hover:text-white cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
-              >
-                <span aria-hidden="true" className="text-[14px] leading-none">&#8250;</span>
-              </button>
+              <span className="text-[#74B1E2]">&#8249;</span>
+              <span>Drag to scroll</span>
+              <span className="text-[#74B1E2]">&#8250;</span>
             </div>
           )}
         </div>
