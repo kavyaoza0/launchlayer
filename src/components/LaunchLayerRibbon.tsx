@@ -827,6 +827,8 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
   };
 
   const activeSite = siteForSlot(focusedIndex);
+  const displaySite =
+    hoveredIndex !== null && !isDraggingUI ? siteForSlot(hoveredIndex) : activeSite;
   const hundreds = Math.floor(displayPercent / 100);
   const tens = Math.floor((displayPercent % 100) / 10);
   const ones = displayPercent % 10;
@@ -1157,17 +1159,31 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
             </div>
           )}
 
-          {/* Minimal Drag-Only Hint */}
+          {/* Active / Hovered Project Indicator Pill */}
           {introComplete && (
             <div
               aria-hidden="true"
-              className={`apple-liquid-pill pointer-events-none absolute bottom-[max(3.6vh,calc(env(safe-area-inset-bottom)+14px))] left-1/2 z-40 inline-flex -translate-x-1/2 items-center gap-2.5 rounded-full px-4 py-1.5 font-space-mono text-[10px] tracking-[0.18em] uppercase transition-all duration-200 sm:text-[10.5px] ${
-                isDraggingUI ? 'scale-[0.98] text-white' : 'text-white/75'
+              className={`apple-liquid-pill pointer-events-none absolute bottom-[max(3.6vh,calc(env(safe-area-inset-bottom)+14px))] left-1/2 z-40 inline-flex max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-2.5 rounded-full px-4 py-1.5 font-space-mono text-[10px] tracking-[0.16em] uppercase transition-all duration-200 sm:gap-3 sm:px-5 sm:text-[10.5px] ${
+                isDraggingUI ? 'scale-[0.98] text-white' : 'text-white/90'
               }`}
             >
-              <span className="text-[#74B1E2]">&#8249;</span>
-              <span>Drag to scroll</span>
-              <span className="text-[#74B1E2]">&#8250;</span>
+              <span className="shrink-0 text-[#74B1E2]">&#8249;</span>
+              <span className="shrink-0 tabular-nums text-[#74B1E2]">
+                {displaySite.number} / {TOTAL_SLOTS}
+              </span>
+              <span aria-hidden="true" className="shrink-0 text-white/30">
+                ·
+              </span>
+              <span className="truncate font-body text-[12px] font-medium tracking-[0.02em] normal-case text-[#FBF9F5] sm:text-[12.5px]">
+                {displaySite.title}
+              </span>
+              <span aria-hidden="true" className="hidden shrink-0 text-white/30 sm:inline">
+                ·
+              </span>
+              <span className="hidden shrink-0 text-white/60 sm:inline">
+                {displaySite.category}
+              </span>
+              <span className="shrink-0 text-[#74B1E2]">&#8250;</span>
             </div>
           )}
         </div>

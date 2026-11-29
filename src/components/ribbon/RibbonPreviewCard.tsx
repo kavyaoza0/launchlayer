@@ -712,31 +712,21 @@ export function RibbonPreviewCard({
         <LaunchLayerSiteSurface project={project} onReady={onAssetReady} />
       </div>
 
-      {/* Hover Dark Scrim + Corner Action Pill (no website name text) */}
-      <div
+      {/* Corner World-Color Action Badge on Hover */}
+      <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-end p-2.5"
+        className="pointer-events-none absolute bottom-2.5 right-2.5 flex h-7 w-7 items-center justify-center rounded-full shadow-md"
         style={{
-          background:
-            'linear-gradient(to top, rgba(6, 10, 16, 0.72) 0%, rgba(6, 10, 16, 0.24) 55%, transparent 100%)',
+          backgroundColor: world.color,
+          color: world.onColor,
+          transform: isHovered ? 'scale(1) translate3d(0, 0, 0)' : 'scale(0.78) translate3d(0, 4px, 0)',
           opacity: isHovered ? 1 : 0,
-          transition: 'opacity 320ms ease',
+          transition:
+            'transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1) 60ms, opacity 280ms ease 40ms',
         }}
       >
-        <span
-          className="flex h-7 w-7 items-center justify-center rounded-full shadow-md"
-          style={{
-            backgroundColor: world.color,
-            color: world.onColor,
-            transform: isHovered ? 'scale(1) translate3d(0, 0, 0)' : 'scale(0.78) translate3d(0, 4px, 0)',
-            opacity: isHovered ? 1 : 0,
-            transition:
-              'transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1) 60ms, opacity 280ms ease 40ms',
-          }}
-        >
-          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </span>
-      </div>
+        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+      </span>
     </div>
   );
 }
