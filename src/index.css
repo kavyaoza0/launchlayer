@@ -79,53 +79,62 @@
 
 @layer components {
   .apple-liquid-glass {
+    isolation: isolate;
     background: linear-gradient(
-      150deg,
-      rgba(22, 48, 86, 0.44) 0%,
-      rgba(4, 8, 17, 0.94) 48%,
-      rgba(16, 33, 68, 0.46) 100%
+      148deg,
+      rgba(116, 177, 226, 0.16) 0%,
+      rgba(6, 11, 22, 0.76) 44%,
+      rgba(54, 78, 150, 0.16) 100%
     );
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
     border: 1px solid rgba(116, 177, 226, 0.34);
     box-shadow:
-      0 18px 40px rgba(0, 0, 0, 0.92),
-      0 0 16px rgba(94, 146, 204, 0.22),
-      inset 0 1px 0 rgba(116, 177, 226, 0.44),
-      inset 0 0 18px rgba(116, 177, 226, 0.09),
-      inset 0 -1px 0 rgba(116, 177, 226, 0.16);
+      0 26px 64px rgba(0, 0, 0, 0.88),
+      0 0 38px rgba(116, 177, 226, 0.22),
+      inset 0 1.5px 1px rgba(220, 233, 249, 0.44),
+      inset 0 0 28px rgba(116, 177, 226, 0.12),
+      inset 0 -1px 1px rgba(116, 177, 226, 0.22);
     position: relative;
     overflow: hidden;
   }
 
   .apple-liquid-pill {
+    isolation: isolate;
     background: linear-gradient(
-      148deg,
-      rgba(24, 52, 92, 0.48) 0%,
-      rgba(5, 10, 20, 0.92) 52%,
-      rgba(18, 36, 74, 0.46) 100%
+      146deg,
+      rgba(116, 177, 226, 0.19) 0%,
+      rgba(8, 14, 28, 0.76) 52%,
+      rgba(54, 78, 150, 0.18) 100%
     );
+    backdrop-filter: blur(18px) saturate(185%);
+    -webkit-backdrop-filter: blur(18px) saturate(185%);
     border: 1px solid rgba(116, 177, 226, 0.38);
     box-shadow:
-      0 10px 26px rgba(0, 0, 0, 0.84),
-      0 0 14px rgba(94, 146, 204, 0.24),
-      inset 0 1px 0 rgba(116, 177, 226, 0.46),
-      inset 0 0 14px rgba(116, 177, 226, 0.1),
-      inset 0 -1px 0 rgba(116, 177, 226, 0.18);
+      0 14px 36px rgba(0, 0, 0, 0.74),
+      0 0 26px rgba(116, 177, 226, 0.24),
+      inset 0 1px 1px rgba(220, 233, 249, 0.48),
+      inset 0 0 18px rgba(116, 177, 226, 0.14),
+      inset 0 -1px 1px rgba(116, 177, 226, 0.22);
     position: relative;
     overflow: hidden;
   }
 
   .liquid-glass-strong {
+    isolation: isolate;
     background: linear-gradient(
       155deg,
-      rgba(22, 46, 82, 0.44) 0%,
-      rgba(5, 10, 20, 0.9) 55%,
-      rgba(16, 32, 66, 0.42) 100%
+      rgba(116, 177, 226, 0.15) 0%,
+      rgba(8, 13, 24, 0.76) 55%,
+      rgba(54, 78, 150, 0.12) 100%
     );
+    backdrop-filter: blur(14px) saturate(170%);
+    -webkit-backdrop-filter: blur(14px) saturate(170%);
     border: 1px solid rgba(116, 177, 226, 0.32);
     box-shadow:
-      0 8px 22px rgba(0, 0, 0, 0.72),
-      0 0 12px rgba(94, 146, 204, 0.2),
-      inset 0 1px 0 rgba(116, 177, 226, 0.38);
+      0 10px 28px rgba(0, 0, 0, 0.58),
+      0 0 24px rgba(116, 177, 226, 0.2),
+      inset 0 1px 1px rgba(220, 233, 249, 0.36);
     position: relative;
     overflow: hidden;
   }
@@ -133,18 +142,24 @@
   .ll-glass-chamber {
     background: linear-gradient(
       180deg,
-      rgba(4, 9, 18, 0.84) 0%,
-      rgba(2, 5, 11, 0.95) 100%
+      rgba(5, 10, 20, 0.72) 0%,
+      rgba(3, 6, 14, 0.88) 100%
     );
+    backdrop-filter: blur(16px) saturate(155%);
+    -webkit-backdrop-filter: blur(16px) saturate(155%);
     box-shadow:
-      inset 0 1px 0 rgba(116, 177, 226, 0.26),
-      inset 0 -1px 0 rgba(116, 177, 226, 0.1);
+      0 0 24px rgba(116, 177, 226, 0.09),
+      inset 0 1px 0 rgba(116, 177, 226, 0.3),
+      inset 0 -1px 0 rgba(116, 177, 226, 0.12);
   }
 
   .ll-glass-control {
-    background: rgba(116, 177, 226, 0.08);
+    background: rgba(116, 177, 226, 0.085);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     box-shadow:
-      inset 0 1px 0 rgba(116, 177, 226, 0.2);
+      0 0 14px rgba(116, 177, 226, 0.09),
+      inset 0 1px 0 rgba(116, 177, 226, 0.22);
   }
 
   @media (min-width: 768px) and (hover: hover) {
@@ -152,61 +167,61 @@
       isolation: isolate;
       background: linear-gradient(
         152deg,
-        rgba(116, 177, 226, 0.17) 0%,
-        rgba(7, 13, 26, 0.62) 44%,
-        rgba(54, 78, 150, 0.15) 100%
+        rgba(116, 177, 226, 0.19) 0%,
+        rgba(8, 14, 28, 0.56) 44%,
+        rgba(54, 78, 150, 0.16) 100%
       );
-      backdrop-filter: blur(44px) saturate(185%);
-      -webkit-backdrop-filter: blur(44px) saturate(185%);
-      border: 1px solid rgba(116, 177, 226, 0.36);
+      backdrop-filter: blur(44px) saturate(198%);
+      -webkit-backdrop-filter: blur(44px) saturate(198%);
+      border: 1px solid rgba(116, 177, 226, 0.38);
       box-shadow:
-        0 30px 78px rgba(0, 0, 0, 0.86),
-        0 0 44px rgba(116, 177, 226, 0.24),
-        inset 0 1px 0 rgba(116, 177, 226, 0.52),
-        inset 0 0 28px rgba(116, 177, 226, 0.12),
-        inset 0 -1px 0 rgba(116, 177, 226, 0.22);
+        0 30px 78px rgba(0, 0, 0, 0.84),
+        0 0 46px rgba(116, 177, 226, 0.26),
+        inset 0 1.5px 1px rgba(220, 233, 249, 0.52),
+        inset 0 0 32px rgba(116, 177, 226, 0.14),
+        inset 0 -1px 1px rgba(116, 177, 226, 0.22);
     }
 
     .apple-liquid-pill {
       background: linear-gradient(
         150deg,
-        rgba(116, 177, 226, 0.19) 0%,
-        rgba(7, 13, 26, 0.64) 52%,
-        rgba(54, 78, 150, 0.16) 100%
+        rgba(116, 177, 226, 0.21) 0%,
+        rgba(8, 14, 28, 0.6) 52%,
+        rgba(54, 78, 150, 0.18) 100%
       );
-      backdrop-filter: blur(34px) saturate(185%);
-      -webkit-backdrop-filter: blur(34px) saturate(185%);
-      border: 1px solid rgba(116, 177, 226, 0.4);
+      backdrop-filter: blur(34px) saturate(198%);
+      -webkit-backdrop-filter: blur(34px) saturate(198%);
+      border: 1px solid rgba(116, 177, 226, 0.42);
       box-shadow:
-        0 18px 46px rgba(0, 0, 0, 0.78),
-        0 0 28px rgba(116, 177, 226, 0.26),
-        inset 0 1px 0 rgba(116, 177, 226, 0.54),
-        inset 0 0 18px rgba(116, 177, 226, 0.13),
-        inset 0 -1px 0 rgba(116, 177, 226, 0.22);
+        0 18px 46px rgba(0, 0, 0, 0.74),
+        0 0 30px rgba(116, 177, 226, 0.28),
+        inset 0 1px 1px rgba(220, 233, 249, 0.54),
+        inset 0 0 20px rgba(116, 177, 226, 0.15),
+        inset 0 -1px 1px rgba(116, 177, 226, 0.24);
     }
 
     .liquid-glass-strong {
       background: rgba(116, 177, 226, 0.09);
-      backdrop-filter: blur(44px) saturate(180%);
-      -webkit-backdrop-filter: blur(44px) saturate(180%);
+      backdrop-filter: blur(44px) saturate(188%);
+      -webkit-backdrop-filter: blur(44px) saturate(188%);
       border: 1px solid rgba(116, 177, 226, 0.34);
       box-shadow:
-        0 12px 34px rgba(0, 0, 0, 0.52),
-        0 0 24px rgba(116, 177, 226, 0.2),
-        inset 0 1px 0 rgba(116, 177, 226, 0.42);
+        0 12px 34px rgba(0, 0, 0, 0.46),
+        0 0 26px rgba(116, 177, 226, 0.22),
+        inset 0 1px 1px rgba(220, 233, 249, 0.38);
     }
 
     .ll-glass-chamber {
       background: linear-gradient(
         180deg,
-        rgba(6, 11, 22, 0.56) 0%,
-        rgba(3, 6, 14, 0.72) 100%
+        rgba(6, 11, 22, 0.52) 0%,
+        rgba(4, 7, 15, 0.68) 100%
       );
-      backdrop-filter: blur(22px) saturate(160%);
-      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
       box-shadow:
-        0 0 24px rgba(116, 177, 226, 0.1),
-        inset 0 1px 0 rgba(116, 177, 226, 0.32),
+        0 0 26px rgba(116, 177, 226, 0.11),
+        inset 0 1px 0 rgba(116, 177, 226, 0.34),
         inset 0 -1px 0 rgba(116, 177, 226, 0.12);
     }
 

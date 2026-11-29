@@ -1,7 +1,7 @@
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { RIBBON_PROJECTS } from './ribbon/ribbonProjects';
+import { RIBBON_PROJECTS, WORLD_META } from './ribbon/ribbonProjects';
 import { RibbonPreviewCard } from './ribbon/RibbonPreviewCard';
 
 interface LaunchLayerRibbonProps {
@@ -1040,6 +1040,7 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
             >
               {RIBBON_PROJECTS.map((_, slotIdx) => {
                 const site = siteForSlot(slotIdx);
+                const world = WORLD_META[site.world];
                 const cardWidth = Math.round(160 * site.ratio);
                 const isHovered = hoveredIndex === slotIdx && !isDraggingUI && introComplete;
 
@@ -1101,14 +1102,14 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
                               }
                         }
                       >
-                        {/* Outer Sapphire-Ice Hover Rim (inset -9px, 2.5px border, clip-path sweep in .55s on hover) */}
+                        {/* Outer World-Color Hover Rim (inset -9px, 2.5px border, clip-path sweep in .55s on hover) */}
                         <span
                           aria-hidden="true"
                           className="pointer-events-none absolute -inset-[9px] rounded-[24px] border-[2.5px]"
                           style={{
-                            borderColor: 'rgba(116, 177, 226, 0.85)',
+                            borderColor: world.color,
                             boxShadow: isHovered
-                              ? '0 32px 72px -18px rgba(116, 177, 226, 0.48), 0 0 26px rgba(116, 177, 226, 0.24)'
+                              ? '0 32px 72px -18px rgba(14,42,59,0.55)'
                               : 'none',
                             clipPath: isHovered
                               ? 'inset(0% 0% 0% 0% round 24px)'

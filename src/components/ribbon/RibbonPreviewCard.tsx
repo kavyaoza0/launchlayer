@@ -1,6 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import type { RibbonProject } from './ribbonProjects';
+import { WORLD_META, type RibbonProject } from './ribbonProjects';
 
 interface RibbonPreviewCardProps {
   project: RibbonProject;
@@ -697,9 +697,11 @@ export function RibbonPreviewCard({
   isHovered,
   onAssetReady,
 }: RibbonPreviewCardProps) {
+  const world = WORLD_META[project.world];
+
   return (
     <div
-      className="relative h-full w-full overflow-hidden rounded-[16px] border border-[#74B1E2]/25 bg-[#081222] ring-1 ring-inset ring-white/12"
+      className="relative h-full w-full overflow-hidden rounded-[16px] bg-[#14171D] ring-1 ring-inset ring-white/10"
       style={{
         backfaceVisibility: 'hidden',
         WebkitBackfaceVisibility: 'hidden',
@@ -710,29 +712,31 @@ export function RibbonPreviewCard({
         <LaunchLayerSiteSurface project={project} onReady={onAssetReady} />
       </div>
 
-      {/* Subtle glass specular top-edge sheen + optical hairline */}
+      {/* Hover Dark Scrim + Corner Action Pill (no website name text) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(140deg,rgba(220,233,249,0.12)_0%,rgba(116,177,226,0)_44%,rgba(0,0,0,0.22)_100%)]"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-[#74B1E2]/65 to-transparent"
-      />
-
-      {/* Minimal Liquid-Glass Corner Arrow Affordance on Hover (zero text/name overlay) */}
-      <span
-        aria-hidden="true"
-        className="apple-liquid-pill pointer-events-none absolute bottom-2.5 right-2.5 flex h-7 w-7 items-center justify-center rounded-full text-[#F0F6FF]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-end p-2.5"
         style={{
-          transform: isHovered ? 'scale(1) translate3d(0, 0, 0)' : 'scale(0.78) translate3d(0, 4px, 0)',
+          background:
+            'linear-gradient(to top, rgba(6, 10, 16, 0.72) 0%, rgba(6, 10, 16, 0.24) 55%, transparent 100%)',
           opacity: isHovered ? 1 : 0,
-          transition:
-            'transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1) 60ms, opacity 280ms ease 40ms',
+          transition: 'opacity 320ms ease',
         }}
       >
-        <ArrowUpRight className="h-3.5 w-3.5 text-[#74B1E2]" aria-hidden="true" />
-      </span>
+        <span
+          className="flex h-7 w-7 items-center justify-center rounded-full shadow-md"
+          style={{
+            backgroundColor: world.color,
+            color: world.onColor,
+            transform: isHovered ? 'scale(1) translate3d(0, 0, 0)' : 'scale(0.78) translate3d(0, 4px, 0)',
+            opacity: isHovered ? 1 : 0,
+            transition:
+              'transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1) 60ms, opacity 280ms ease 40ms',
+          }}
+        >
+          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </span>
+      </div>
     </div>
   );
 }

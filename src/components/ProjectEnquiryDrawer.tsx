@@ -139,7 +139,7 @@ export function ProjectEnquiryDrawer({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={resetAndClose}
-            className="fixed inset-0 bg-black/86 md:bg-black/80 md:backdrop-blur-xs"
+            className="fixed inset-0 bg-black/80 backdrop-blur-xs"
           />
 
           {/* Panel */}
@@ -149,7 +149,7 @@ export function ProjectEnquiryDrawer({
             animate={{ x: 0 }}
             exit={shouldReduceMotion ? { opacity: 0 } : { x: '100%' }}
             transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 flex h-full w-full max-w-lg flex-col justify-between overflow-y-auto border-l border-[#74B1E2]/35 bg-[#050A14]/96 p-6 font-body text-white md:bg-[#060B16]/90 md:backdrop-blur-2xl shadow-[-24px_0_80px_rgba(0,0,0,0.95),-6px_0_24px_rgba(94,146,204,0.22)] md:p-10"
+            className="relative z-10 flex h-full w-full max-w-lg flex-col justify-between overflow-y-auto border-l border-[#74B1E2]/35 bg-[#060B16]/90 p-6 font-body text-white backdrop-blur-2xl shadow-[-24px_0_80px_rgba(0,0,0,0.95),-6px_0_46px_rgba(116,177,226,0.24)] md:p-10"
           >
             <span
               aria-hidden="true"
