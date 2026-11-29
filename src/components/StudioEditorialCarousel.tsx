@@ -340,58 +340,11 @@ export function StudioEditorialCarousel({
 
       {/* Spacious Full-Viewport Sticky Showcase */}
       <div className="sticky top-0 flex min-h-dvh w-full flex-col justify-between overflow-x-clip bg-black">
-        {/* Luminous Studio Backdrop for Apple Liquid Glass Refraction (zero blur passes, pure feathered gradients) */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-          {/* Soft upper pearl canopy */}
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_78%_48%_at_50%_14%,rgba(255,250,242,0.09)_0%,rgba(255,255,255,0.02)_46%,transparent_76%)]" />
 
-          {/* Refracted warm champagne & silver-blue studio light ribbons passing behind the glass deck */}
-          <div
-            className="absolute left-[10%] top-[24%] h-[62vh] w-[54vw] rounded-full opacity-90"
-            style={{
-              background:
-                'radial-gradient(ellipse at center, rgba(226, 236, 250, 0.17) 0%, rgba(204, 216, 238, 0.06) 38%, transparent 72%)',
-            }}
-          />
-          <div
-            className="absolute right-[8%] bottom-[14%] h-[58vh] w-[50vw] rounded-full opacity-85"
-            style={{
-              background:
-                'radial-gradient(ellipse at center, rgba(248, 232, 208, 0.16) 0%, rgba(232, 214, 190, 0.05) 40%, transparent 72%)',
-            }}
-          />
-
-          {/* Subtle Horizon Specular Ribbon Behind Cards */}
-          <div className="absolute inset-x-0 top-[54%] h-px bg-gradient-to-r from-transparent via-[#F5EBD8]/28 to-transparent" />
-
-          {/* Subtle Slow-Rotating Studio Geometric Horizon Ring (desktop visible only) */}
-          {!prefersReducedMotion && !isMobileViewport && isSectionVisible && (
-            <motion.svg
-              viewBox="0 0 800 800"
-              animate={{ rotate: 360 }}
-              transition={{ duration: 64, repeat: Infinity, ease: 'linear' }}
-              className="absolute left-1/2 top-[54%] hidden h-[920px] w-[920px] -translate-x-1/2 -translate-y-1/2 opacity-[0.05] will-change-transform md:block"
-              fill="none"
-            >
-              <circle cx="400" cy="400" r="340" stroke="#FFFFFF" strokeWidth="1" strokeDasharray="6 14" />
-              <circle cx="400" cy="400" r="240" stroke="#FFFFFF" strokeOpacity="0.6" strokeWidth="1" strokeDasharray="3 18" />
-            </motion.svg>
-          )}
-
-          {/* Subtle Continuous Light Pulse Traveling Along Top Border Seam */}
-          {!prefersReducedMotion && !isMobileViewport && isSectionVisible && (
-            <motion.div
-              animate={{ x: ['-30%', '130%'] }}
-              transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut', repeatDelay: 1.5 }}
-              className="absolute top-0 left-0 h-[1px] w-[26vw] bg-gradient-to-r from-transparent via-white/55 to-transparent will-change-transform"
-            />
-          )}
-        </div>
-
-        {/* Generous Top Editorial Header */}
+        {/* Generous Top Editorial Header (with sticky header clearance) */}
         <div
           ref={headerInnerRef}
-          className="relative z-10 mx-auto w-full max-w-[1440px] shrink-0 px-5 pt-4 pb-2 sm:px-8 sm:pt-6 sm:pb-3 lg:px-14 lg:pt-7 lg:pb-4 [@media(max-height:600px)]:pt-2.5 [@media(max-height:600px)]:pb-1.5"
+          className="relative z-10 mx-auto w-full max-w-[1440px] shrink-0 px-5 pt-20 pb-2 sm:px-8 sm:pt-24 sm:pb-3 lg:px-14 lg:pt-24 lg:pb-3 [@media(max-height:660px)]:pt-16 [@media(max-height:600px)]:pb-1.5"
         >
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
@@ -401,21 +354,21 @@ export function StudioEditorialCarousel({
             className="flex flex-wrap items-end justify-between gap-4"
           >
             <div>
-              <p className="mb-1.5 flex items-center gap-2 font-space-mono text-[10px] tracking-[0.2em] uppercase text-[#E8DAC2]/80 sm:text-[10.5px] [@media(max-height:600px)]:mb-1">
+              <p className="mb-1.5 flex items-center gap-2 font-space-mono text-[10px] tracking-[0.2em] uppercase text-[#74B1E2] sm:text-[10.5px] [@media(max-height:600px)]:mb-1">
                 <span>From first hello to launch day</span>
               </p>
 
               <div className="flex items-baseline gap-2.5 sm:gap-3">
                 <h2
                   id="better-seen-heading"
-                  className="font-heading text-[clamp(1.85rem,min(4.1vw,5.9dvh),3.6rem)] font-normal leading-[0.95] tracking-tight text-[#FBF9F5]"
+                  className="font-heading text-[clamp(1.85rem,min(4.1vw,5.9dvh),3.6rem)] font-normal leading-[0.95] tracking-tight text-[#F5F8FF]"
                 >
-                  A better way <span className="italic text-[#F3E7D2]">to be seen</span>.
+                  A better way <span className="ll-remarkable-text italic">to be seen</span>.
                 </h2>
 
                 <div
                   aria-hidden="true"
-                  className="relative inline-flex h-[1.2em] items-center overflow-hidden font-space-mono text-[12.5px] font-medium text-white/85 tabular-nums sm:text-[13px]"
+                  className="relative inline-flex h-[1.2em] items-center overflow-hidden font-space-mono text-[12.5px] font-medium text-[#74B1E2] tabular-nums sm:text-[13px]"
                 >
                   <span>(</span>
                   <AnimatePresence mode="popLayout" initial={false}>
@@ -455,6 +408,10 @@ export function StudioEditorialCarousel({
           className="relative z-10 flex w-full flex-1 cursor-grab active:cursor-grabbing items-center overflow-x-clip overflow-y-visible py-2 sm:py-3 touch-pan-y select-none [perspective:1600px] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/75"
         >
           <div
+            aria-hidden="true"
+            className="ll-ambient-bloom pointer-events-none absolute left-1/2 top-1/2 z-0 h-[78%] w-[min(92vw,960px)] -translate-x-1/2 -translate-y-1/2 blur-3xl"
+          />
+          <div
             ref={(el) => {
               trackRef.current = el;
               localTrackRef.current = el;
@@ -478,16 +435,16 @@ export function StudioEditorialCarousel({
                   onClick={() => {
                     if (!isActive) scrollToSlide(idx);
                   }}
-                  className={`apple-liquid-glass group/card relative flex min-h-[350px] w-[86vw] shrink-0 flex-col justify-between rounded-[30px] transition-shadow duration-300 ease-out sm:min-h-[395px] sm:w-[68vw] sm:rounded-[34px] md:w-[54vw] md:will-change-[transform,opacity] lg:w-[44vw] max-w-[560px] ${
+                  className={`apple-liquid-glass group/card relative flex min-h-[350px] w-[86vw] shrink-0 flex-col justify-between rounded-[32px] transition-shadow duration-300 ease-out sm:min-h-[395px] sm:w-[68vw] sm:rounded-[36px] md:w-[54vw] md:will-change-[transform,opacity] lg:w-[44vw] max-w-[560px] ${
                     isActive
-                      ? 'shadow-[0_30px_84px_rgba(0,0,0,0.82),inset_0_1.5px_1px_rgba(255,255,255,0.48)]'
-                      : 'shadow-[0_16px_42px_rgba(0,0,0,0.68)] cursor-pointer'
+                      ? 'shadow-[0_32px_88px_rgba(0,0,0,0.88),0_0_48px_rgba(116,177,226,0.32),inset_0_1.5px_1px_rgba(220,233,249,0.56)]'
+                      : 'shadow-[0_16px_42px_rgba(0,0,0,0.72),0_0_24px_rgba(116,177,226,0.14)] cursor-pointer'
                   }`}
                 >
                   {/* Apple Liquid Glass Convex Optical Sheen */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 z-10 rounded-[inherit] bg-[linear-gradient(166deg,rgba(255,255,255,0.16)_0%,rgba(255,255,255,0.035)_26%,transparent_54%,rgba(255,255,255,0.045)_100%)]"
+                    className="pointer-events-none absolute inset-0 z-10 rounded-[inherit] bg-[linear-gradient(166deg,rgba(220,233,249,0.15)_0%,rgba(116,177,226,0.05)_26%,transparent_54%,rgba(116,177,226,0.07)_100%)]"
                   />
 
                   {/* Top Curved Specular Glass Catchlight */}
@@ -497,7 +454,7 @@ export function StudioEditorialCarousel({
                     }}
                     aria-hidden="true"
                     style={{ opacity: idx === 0 ? 1 : 0 }}
-                    className="pointer-events-none absolute inset-x-10 top-0 z-30 h-[1.5px] rounded-full bg-gradient-to-r from-transparent via-white/95 to-transparent"
+                    className="pointer-events-none absolute inset-x-10 top-0 z-30 h-[1.5px] rounded-full bg-gradient-to-r from-transparent via-[#74B1E2] to-transparent shadow-[0_0_14px_rgba(116,177,226,0.72)]"
                   />
 
                   {/* Interactive Liquid Specular Reflection Following Cursor (Desktop Active Card) */}
@@ -507,31 +464,23 @@ export function StudioEditorialCarousel({
                       className="pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-300 group-hover/card:opacity-100"
                       style={{
                         background:
-                          'radial-gradient(360px circle at var(--mx, 50%) var(--my, 35%), rgba(255,255,255,0.13), transparent 68%)',
+                          'radial-gradient(360px circle at var(--mx, 50%) var(--my, 35%), rgba(116,177,226,0.18), transparent 68%)',
                       }}
                     />
                   )}
 
-                  {/* Subtle Oversized Watermark Index */}
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute right-5 top-2 select-none font-heading text-[6.5rem] leading-none tracking-tighter text-white/[0.04] sm:right-7 sm:text-[7.75rem]"
-                  >
-                    {stage.num}
-                  </span>
-
                   {/* Top Editorial Copy Chamber */}
                   <div className="relative z-20 flex shrink-0 flex-col gap-2 px-4 pt-4 pb-3 sm:gap-2.5 sm:px-6 sm:pt-5 sm:pb-3.5 [@media(max-height:540px)]:gap-1 [@media(max-height:540px)]:py-2.5">
-                    <div className="flex items-center justify-between gap-4">
+                    <div className="flex items-baseline justify-between gap-4 border-b border-white/[0.08] pb-2">
                       <span
-                        className={`inline-flex items-center gap-2 font-heading text-[18px] italic leading-none transition-colors duration-300 sm:text-[20px] ${
-                          isActive ? 'text-[#F3E7D2]' : 'text-white/55'
+                        className={`inline-flex items-center gap-2 font-heading text-[20px] italic leading-none transition-colors duration-300 sm:text-[22px] ${
+                          isActive ? 'll-remarkable-text' : 'text-white/50'
                         }`}
                       >
                         <span>{stage.num}</span>
                       </span>
 
-                      <span className="ll-glass-control rounded-full border border-white/15 px-2.5 py-0.5 font-space-mono text-[9.5px] tracking-[0.14em] uppercase text-[#E8DAC2]/85">
+                      <span className="font-space-mono text-[10px] tracking-[0.16em] uppercase text-[#74B1E2]">
                         {stage.badge}
                       </span>
                     </div>
@@ -547,7 +496,7 @@ export function StudioEditorialCarousel({
                   </div>
 
                   {/* Bottom Inset Concentric Glass Chamber (r_inner = r_outer - padding) */}
-                  <div className="ll-glass-chamber relative z-20 mx-2.5 mb-2.5 min-h-0 flex-1 overflow-hidden rounded-[20px] border border-white/16 px-3.5 py-3 sm:mx-3 sm:mb-3 sm:rounded-[22px] sm:px-5 sm:py-3.5 [@media(max-height:540px)]:py-2">
+                  <div className="ll-glass-chamber relative z-20 mx-2.5 mb-2.5 min-h-0 flex-1 overflow-hidden rounded-[22px] px-3.5 py-3 sm:mx-3 sm:mb-3 sm:rounded-[24px] sm:px-5 sm:py-3.5 [@media(max-height:540px)]:py-2">
                     <div className="relative z-10 h-full">
                       {idx === 0 && (
                         <Card01Discovery
@@ -610,18 +559,42 @@ export function StudioEditorialCarousel({
 
         {/* Floating Apple Liquid-Glass Progress Dock */}
         <div className="relative z-10 mx-auto flex w-full max-w-[1440px] shrink-0 flex-col items-center px-5 pt-2 pb-[max(1.25rem,calc(env(safe-area-inset-bottom)+14px))] sm:px-8 sm:pt-2.5 sm:pb-6 lg:px-14">
-          <div className="apple-liquid-pill flex w-full max-w-[740px] items-center gap-3.5 rounded-full px-4 py-2.5 sm:gap-5 sm:px-5 sm:py-3">
-            <span className="shrink-0 font-space-mono text-[11px] tracking-[0.12em] text-white tabular-nums sm:text-[11.5px]">
+          <div className="apple-liquid-pill flex w-full max-w-[780px] items-center gap-3.5 rounded-full px-4 py-2 sm:gap-5 sm:px-5 sm:py-2.5">
+            <span className="shrink-0 font-space-mono text-[11px] tracking-[0.12em] text-[#74B1E2] tabular-nums sm:text-[11.5px]">
               {STAGES[activeSlide].num} <span className="text-white/50">/ 0{TOTAL_STAGES}</span>
             </span>
 
             {/* Continuous Recessed Progress Groove */}
-            <div className="relative h-[2.5px] flex-1 overflow-hidden rounded-full bg-white/16">
+            <div className="relative h-[2.5px] flex-1 overflow-hidden rounded-full bg-white/14">
               <div
                 ref={progressBarRef}
-                className="h-full w-full origin-left rounded-full bg-white shadow-[0_0_12px_rgba(255,255,255,0.55)] will-change-transform"
+                className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[#74B1E2] to-[#F0F6FF] shadow-[0_0_14px_rgba(116,177,226,0.68)] will-change-transform"
                 style={{ transform: `scaleX(${(1 / TOTAL_STAGES).toFixed(4)})` }}
               />
+            </div>
+
+            {/* Interactive Stage Quick-Jump Dots */}
+            <div className="hidden items-center gap-1 sm:flex" role="tablist" aria-label="Jump to stage">
+              {STAGES.map((stage, sIdx) => {
+                const selected = activeSlide === sIdx;
+                return (
+                  <button
+                    key={stage.num}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    aria-label={`Stage ${stage.num}: ${stage.title}`}
+                    onClick={() => scrollToSlide(sIdx)}
+                    className={`flex h-7 w-7 items-center justify-center rounded-full font-space-mono text-[10px] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                      selected
+                        ? 'bg-[#F0F6FF] text-[#071122] font-medium shadow-[0_0_14px_rgba(116,177,226,0.45)]'
+                        : 'text-white/60 hover:bg-white/10 hover:text-white'
+                    }`}
+                  >
+                    {sIdx + 1}
+                  </button>
+                );
+              })}
             </div>
 
             <AnimatePresence mode="popLayout" initial={false}>
@@ -631,7 +604,7 @@ export function StudioEditorialCarousel({
                 animate={{ opacity: 1, y: 0 }}
                 exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
                 transition={{ duration: 0.18, ease: EASE }}
-                className="inline max-w-[140px] truncate pr-1 font-body text-[12px] font-medium text-white/95 sm:max-w-none sm:pr-2 sm:text-[13px]"
+                className="inline max-w-[140px] truncate pr-1 font-body text-[12px] font-medium text-white/95 sm:max-w-[190px] sm:pr-1 sm:text-[13px]"
               >
                 {STAGES[activeSlide].title}
               </motion.span>

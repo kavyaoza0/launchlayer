@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { motion, useReducedMotion, useScroll, useSpring } from 'motion/react';
 import { HeroSection } from './components/HeroSection';
 import { HeroVideoBackground } from './components/HeroVideoBackground';
 import { LaunchLayerRibbon } from './components/LaunchLayerRibbon';
@@ -11,6 +12,14 @@ import { StudioEditorialCarousel } from './components/StudioEditorialCarousel';
 import { TesseloEntrance } from './components/TesseloEntrance';
 
 export default function App() {
+  const prefersReducedMotion = !!useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 30,
+    restDelta: 0.001,
+  });
+
   const [entranceDone, setEntranceDone] = useState(false);
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [enquiryTopic, setEnquiryTopic] = useState<EnquiryTopic>('General');
@@ -33,6 +42,15 @@ export default function App() {
     <div className="w-full bg-black font-body text-white">
       {!entranceDone && <TesseloEntrance onComplete={() => setEntranceDone(true)} />}
 
+      {/* Subtle top sapphire-ice scroll horizon filament */}
+      {entranceDone && !prefersReducedMotion && (
+        <motion.div
+          aria-hidden="true"
+          style={{ scaleX }}
+          className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-gradient-to-r from-[#5E92CC] via-[#74B1E2] to-[#F0F6FF] shadow-[0_0_12px_rgba(116,177,226,0.78)]"
+        />
+      )}
+
       {/* Skip-to-content link for keyboard & screen reader users */}
       <a
         href="#top"
@@ -41,15 +59,15 @@ export default function App() {
         Skip to main content
       </a>
 
-      {/* Hero Wrapper with video background */}
-      <div className="relative flex min-h-dvh w-full flex-col overflow-x-clip bg-black">
-        <HeroVideoBackground entranceDone={entranceDone} />
+      <Navbar
+        onOpenEnquiry={handleOpenEnquiry}
+        onNavigatePresentation={handleNavigatePresentation}
+        entranceDone={entranceDone}
+      />
 
-        <Navbar
-          onOpenEnquiry={handleOpenEnquiry}
-          onNavigatePresentation={handleNavigatePresentation}
-          entranceDone={entranceDone}
-        />
+      {/* Hero Wrapper with video background */}
+      <div className="relative -mt-[78px] flex min-h-dvh w-full flex-col overflow-x-clip bg-black pt-[78px] sm:-mt-[84px] sm:pt-[84px]">
+        <HeroVideoBackground entranceDone={entranceDone} />
 
         <HeroSection onOpenEnquiry={handleOpenEnquiry} entranceDone={entranceDone} />
       </div>

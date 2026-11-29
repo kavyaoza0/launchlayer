@@ -1,6 +1,7 @@
 import type { PointerEvent, ReactNode } from 'react';
 import { useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { ArrowDownRight, ArrowUpRight, Check } from 'lucide-react';
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import { cn } from '@/lib/utils';
 import type { EnquiryTopic } from './Navbar';
 
@@ -131,10 +132,12 @@ const PRINT_GRAIN_BG = `url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xml
 
 function PricingCard({
   plan,
+  index,
   primaryCurrency,
   onSelect,
 }: {
   plan: Plan;
+  index: number;
   primaryCurrency: Currency;
   onSelect?: (tierId: string) => void;
 }) {
@@ -158,7 +161,7 @@ function PricingCard({
       initial={shouldReduceMotion ? false : { opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.1 }}
-      transition={{ duration: shouldReduceMotion ? 0 : 0.8, ease }}
+      transition={{ duration: shouldReduceMotion ? 0 : 0.78, delay: shouldReduceMotion ? 0 : index * 0.08, ease }}
       whileHover={
         shouldReduceMotion
           ? undefined
@@ -177,10 +180,10 @@ function PricingCard({
             }
       }
       className={cn(
-        'group relative flex h-full flex-col overflow-hidden rounded-[28px] p-6 will-change-transform transition-[border-color,background-color,box-shadow] duration-300 sm:p-7',
+        'apple-liquid-glass group relative flex h-full flex-col overflow-hidden rounded-[28px] p-6 will-change-transform transition-[background-color,box-shadow] duration-300 sm:p-7',
         plan.featured
-          ? 'apple-liquid-glass shadow-[0_26px_68px_rgba(0,0,0,0.9),0_0_44px_rgba(255,255,255,0.09)] hover:shadow-[0_34px_82px_rgba(0,0,0,0.95),0_0_56px_rgba(255,255,255,0.14)]'
-          : 'border border-white/14 bg-white/[0.025] hover:border-white/32 hover:bg-white/[0.04] hover:shadow-[0_26px_64px_rgba(0,0,0,0.92)]'
+          ? 'shadow-[0_28px_72px_rgba(0,0,0,0.92),0_0_52px_rgba(116,177,226,0.36)] hover:shadow-[0_36px_86px_rgba(0,0,0,0.96),0_0_64px_rgba(116,177,226,0.46)]'
+          : 'shadow-[0_22px_56px_rgba(0,0,0,0.88),0_0_26px_rgba(116,177,226,0.16)] hover:shadow-[0_30px_72px_rgba(0,0,0,0.94),0_0_40px_rgba(116,177,226,0.28)]'
       )}
     >
       {/* Editorial Print Paper Micro-Grain */}
@@ -190,20 +193,28 @@ function PricingCard({
         style={{ backgroundImage: PRINT_GRAIN_BG }}
       />
 
-      {/* Soft Editorial Light-Leak Wash (warm pearl + cool ice-blue bleed along card edges) */}
+      {/* Soft Editorial Light-Leak Wash */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-100"
+        className={cn(
+          'pointer-events-none absolute inset-0 transition-opacity duration-500 ease-out',
+          plan.featured ? 'opacity-45 group-hover:opacity-100' : 'opacity-20 group-hover:opacity-100'
+        )}
         style={{
           background:
-            'radial-gradient(125% 85% at 96% -8%, rgba(255, 240, 222, 0.14) 0%, rgba(255, 224, 196, 0.045) 36%, transparent 66%), radial-gradient(95% 75% at 6% 106%, rgba(235, 238, 245, 0.09) 0%, transparent 58%), linear-gradient(128deg, rgba(255,255,255,0.065) 0%, transparent 32%, transparent 72%, rgba(255,244,232,0.04) 100%)',
+            'radial-gradient(125% 85% at 96% -8%, rgba(116, 177, 226, 0.18) 0%, rgba(116, 177, 226, 0.06) 38%, transparent 66%), radial-gradient(95% 75% at 6% 106%, rgba(220, 233, 249, 0.1) 0%, transparent 58%), linear-gradient(128deg, rgba(255,255,255,0.065) 0%, transparent 32%, transparent 72%, rgba(116,177,226,0.06) 100%)',
         }}
       />
 
       {/* Top Foil Edge Hairline Illumination */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/45 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+        className={cn(
+          'pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent to-transparent transition-opacity duration-500',
+          plan.featured
+            ? 'via-[#74B1E2] opacity-90 group-hover:opacity-100'
+            : 'via-[#74B1E2]/55 opacity-50 group-hover:via-[#74B1E2]/90 group-hover:opacity-100'
+        )}
       />
 
       {/* Pointer-Follow Local Light Wash */}
@@ -211,7 +222,7 @@ function PricingCard({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-400 group-hover:opacity-100"
         style={{
-          background: `radial-gradient(360px circle at ${spot.x}px ${spot.y}px, rgba(255,255,255,0.085), transparent 64%)`,
+          background: `radial-gradient(360px circle at ${spot.x}px ${spot.y}px, rgba(116,177,226,0.14), transparent 64%)`,
         }}
       />
 
@@ -219,21 +230,21 @@ function PricingCard({
         <div className="flex items-center justify-between gap-2">
           <span
             className={cn(
-              'font-space-mono text-[11px] tracking-[0.16em] transition-colors duration-300',
-              plan.featured ? 'text-[#F3E7D2]' : 'text-white/70 group-hover:text-white/90'
+              'font-heading text-[1.25rem] italic leading-none tabular-nums transition-colors duration-300',
+              plan.featured ? 'll-remarkable-text' : 'text-white/60 group-hover:text-[#74B1E2]'
             )}
           >
-            Option {plan.number}
+            {plan.number}
           </span>
           {plan.featured && plan.badge ? (
-            <span className="rounded-full bg-[#F5EDE0] px-3 py-1 font-space-mono text-[10px] font-medium tracking-[0.12em] uppercase text-[#14120F] shadow-[0_4px_16px_rgba(245,237,224,0.22)]">
+            <span className="ll-remarkable-text font-space-mono text-[10px] font-medium tracking-[0.16em] uppercase">
               {plan.badge}
             </span>
           ) : (
             <span
               className={cn(
                 'h-px w-8 origin-right transition-all duration-300 ease-out group-hover:w-14',
-                'bg-white/25 group-hover:bg-[#E8DAC2]/60'
+                'bg-gradient-to-l from-[#74B1E2]/45 to-transparent group-hover:from-[#74B1E2]/90'
               )}
             />
           )}
@@ -243,25 +254,48 @@ function PricingCard({
           <p className="font-body text-[13px] font-normal tracking-[0.01em] text-white/75 transition-colors duration-300 group-hover:text-white/90">
             {plan.subtitle}
           </p>
-          <h3 className="mt-1.5 font-heading text-3xl tracking-tight text-white transition-transform duration-300 ease-out group-hover:translate-x-0.5 lg:text-[2.15rem] xl:text-[2.35rem]">
+          <h3
+            className={cn(
+              'mt-1.5 font-heading text-3xl tracking-tight transition-transform duration-300 ease-out group-hover:translate-x-0.5 lg:text-[2.15rem] xl:text-[2.35rem]',
+              plan.featured ? 'll-remarkable-text' : 'text-[#F5F8FF]'
+            )}
+          >
             {plan.name}
           </h3>
         </div>
 
-        <div className="mt-6 border-t border-white/15 pt-5 transition-colors duration-300 group-hover:border-white/25">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span className="font-body text-[2.25rem] font-light leading-none tracking-[-0.04em] text-white tabular-nums xl:text-[2.55rem]">
-              {primaryCurrency === 'USD' ? plan.usd : plan.inr}
-            </span>
-            <span
-              className={cn(
-                'font-body text-sm font-medium tabular-nums transition-colors duration-300',
-                plan.featured ? 'text-white/90' : 'text-white/75 group-hover:text-white/90'
-              )}
+        <div className="relative mt-6 pt-5">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#74B1E2]/40 via-white/14 to-transparent transition-opacity duration-300 group-hover:from-[#74B1E2]/70"
+          />
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={primaryCurrency}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
+              transition={{ duration: 0.2, ease }}
+              className="flex flex-wrap items-baseline gap-x-3 gap-y-1"
             >
-              {primaryCurrency === 'USD' ? plan.inr : plan.usd}
-            </span>
-          </div>
+              <span
+                className={cn(
+                  'font-body text-[2.25rem] font-light leading-none tracking-[-0.04em] tabular-nums xl:text-[2.55rem]',
+                  plan.featured ? 'll-remarkable-text' : 'text-white'
+                )}
+              >
+                {primaryCurrency === 'USD' ? plan.usd : plan.inr}
+              </span>
+              <span
+                className={cn(
+                  'font-body text-sm font-medium tabular-nums transition-colors duration-300',
+                  plan.featured ? 'text-white/90' : 'text-white/75 group-hover:text-white/90'
+                )}
+              >
+                {primaryCurrency === 'USD' ? plan.inr : plan.usd}
+              </span>
+            </motion.div>
+          </AnimatePresence>
           <p className="mt-2 font-space-mono text-[11px] tracking-[0.12em] uppercase text-white/75">
             Starting price · One-time fee
           </p>
@@ -276,23 +310,33 @@ function PricingCard({
           onClick={() => onSelect?.(plan.name.toLowerCase())}
           aria-label={`${plan.cta} — ${plan.name} website starting at ${plan.usd} or ${plan.inr}`}
           className={cn(
-            'group/btn mt-6 flex min-h-[46px] w-full cursor-pointer items-center justify-between rounded-full px-5 font-body text-[13.5px] font-medium tracking-[0.01em] transition-all duration-300 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black',
+            'group/btn relative mt-6 flex min-h-[46px] w-full cursor-pointer items-center justify-between overflow-hidden rounded-full px-5 font-body text-[13.5px] font-medium tracking-[0.01em] transition-all duration-300 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black',
             plan.featured
-              ? 'bg-[#F7F2EA] text-[#11100E] hover:bg-white group-hover:shadow-[0_10px_28px_rgba(247,242,234,0.2)]'
+              ? 'bg-[#F0F6FF] text-[#071122] hover:bg-white shadow-[0_10px_30px_rgba(116,177,226,0.34)] group-hover:shadow-[0_12px_36px_rgba(116,177,226,0.48)]'
               : 'apple-liquid-pill text-white hover:scale-[1.015]'
           )}
         >
-          <span>{plan.cta}</span>
-          <span
+          {plan.featured && !shouldReduceMotion && (
+            <motion.span
+              aria-hidden="true"
+              animate={{ x: ['-150%', '260%'] }}
+              transition={{ duration: 2.8, repeat: Infinity, repeatDelay: 2.4, ease }}
+              className="pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-[#74B1E2]/20 to-transparent"
+            />
+          )}
+          <span className="relative z-10">{plan.cta}</span>
+          <ArrowUpRight
             aria-hidden="true"
-            className="text-base transition-transform duration-300 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1"
-          >
-            ↗
-          </span>
+            className="relative z-10 h-4 w-4 transition-transform duration-300 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1"
+          />
         </button>
       </div>
 
-      <div className="relative mt-7 border-t border-white/15 pt-5 transition-colors duration-300 group-hover:border-white/25">
+      <div className="relative mt-7 pt-5">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#74B1E2]/40 via-white/14 to-transparent transition-opacity duration-300 group-hover:from-[#74B1E2]/70"
+        />
         <p className="mb-3.5 font-space-mono text-[11px] tracking-[0.15em] uppercase text-white/75">
           What&apos;s included
         </p>
@@ -310,15 +354,15 @@ function PricingCard({
                 aria-hidden="true"
                 style={shouldReduceMotion ? undefined : { transitionDelay: `${idx * 28}ms` }}
                 className={cn(
-                  'mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border text-[10px] transition-colors duration-300',
+                  'mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors duration-300',
                   feature.included
                     ? plan.featured
-                      ? 'border-white/75 text-white group-hover:border-white group-hover:bg-white/10'
-                      : 'border-white/45 text-white group-hover:border-white/80 group-hover:bg-white/[0.06]'
+                      ? 'border-[#74B1E2]/85 text-[#74B1E2] group-hover:border-[#74B1E2] group-hover:bg-[#74B1E2]/14'
+                      : 'border-[#74B1E2]/50 text-[#74B1E2] group-hover:border-[#74B1E2]/90 group-hover:bg-[#74B1E2]/12'
                     : 'border-white/25 text-white/60'
                 )}
               >
-                {feature.included ? '✓' : '–'}
+                {feature.included ? <Check className="h-2.5 w-2.5 stroke-[2.5]" /> : '–'}
               </span>
               <span>{feature.text}</span>
             </li>
@@ -338,33 +382,27 @@ export function PricingSection({ onSelectPackage }: PricingSectionProps) {
       aria-labelledby="pricing-heading"
       className="ll-section-seam relative w-full overflow-hidden bg-black py-14 text-white sm:py-20 md:py-24"
     >
-      {/* Luminous warm-pearl studio canopy & subtle curved horizon (zero blur pass) */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute top-0 left-1/2 h-[560px] w-[960px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(248,236,216,0.075)_0%,rgba(255,255,255,0.018)_44%,transparent_72%)]" />
-        <div className="absolute -top-24 left-1/2 h-[420px] w-[1240px] -translate-x-1/2 rounded-[50%] border border-white/[0.045]" />
-      </div>
-
       <div className="relative mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-14">
         <div className="mb-10 flex flex-col justify-between gap-5 sm:mb-12 md:mb-14 md:flex-row md:items-end">
           <div className="w-full max-w-2xl">
             <Reveal>
-              <div className="mb-4 flex items-center justify-between gap-3 font-space-mono text-[11px] tracking-[0.18em] uppercase text-[#E8DAC2]/80 md:justify-start">
+              <div className="mb-4 flex items-center justify-between gap-3 font-space-mono text-[11px] tracking-[0.18em] uppercase text-[#74B1E2] md:justify-start">
                 <span className="flex items-center gap-3">
-                  <span aria-hidden="true" className="hidden h-px w-8 bg-gradient-to-r from-[#E8DAC2]/65 to-transparent md:inline-block" />
+                  <span aria-hidden="true" className="hidden h-px w-8 bg-gradient-to-r from-[#74B1E2]/85 to-transparent md:inline-block" />
                   Pricing · One-time projects
                 </span>
-                <span className="md:hidden text-[#E8DAC2]/75">Fixed price</span>
+                <span className="md:hidden text-[#74B1E2]">Fixed price</span>
               </div>
             </Reveal>
 
             <Reveal delay={0.08}>
               <h2
                 id="pricing-heading"
-                className="font-heading text-[clamp(2.25rem,min(4.7vw,6.9dvh),4.4rem)] font-normal leading-[0.95] tracking-tight text-[#FBF9F5]"
+                className="font-heading text-[clamp(2.25rem,min(4.7vw,6.9dvh),4.4rem)] font-normal leading-[0.95] tracking-tight text-[#F5F8FF]"
               >
                 Honest work.
                 <br />
-                <span className="italic text-[#F3E7D2]">Clear pricing.</span>
+                <span className="ll-remarkable-text italic">Clear pricing.</span>
               </h2>
             </Reveal>
           </div>
@@ -375,56 +413,92 @@ export function PricingSection({ onSelectPackage }: PricingSectionProps) {
               people enjoy using.
             </p>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-              <div
-                role="group"
-                aria-label="Primary display currency"
-                className="apple-liquid-pill inline-flex items-center p-1"
-              >
-                {(['USD', 'INR'] as const).map((curr) => (
-                  <button
-                    key={curr}
-                    type="button"
-                    aria-pressed={primaryCurrency === curr}
-                    onClick={() => setPrimaryCurrency(curr)}
-                    className={cn(
-                      'min-h-[34px] rounded-full px-3.5 py-1 font-space-mono text-[11px] tracking-[0.14em] transition-all duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white',
-                      primaryCurrency === curr
-                        ? 'bg-[#F7F2EA] text-[#11100E] font-medium shadow-[0_2px_10px_rgba(247,242,234,0.22)]'
-                        : 'text-white/75 hover:text-white'
-                    )}
-                  >
-                    {curr}
-                  </button>
-                ))}
-              </div>
-              <p className="hidden font-space-mono text-[11px] tracking-[0.16em] text-white/75 md:block">
-                Four options ↘
+              <LayoutGroup id="pricing-currency">
+                <div
+                  role="group"
+                  aria-label="Primary display currency"
+                  className="apple-liquid-pill inline-flex items-center p-1"
+                >
+                  {(['USD', 'INR'] as const).map((curr) => {
+                    const selected = primaryCurrency === curr;
+                    return (
+                      <button
+                        key={curr}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => setPrimaryCurrency(curr)}
+                        className={cn(
+                          'relative z-10 min-h-[34px] rounded-full px-3.5 py-1 font-space-mono text-[11px] tracking-[0.14em] transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white',
+                          selected ? 'text-[#071122] font-medium' : 'text-white/75 hover:text-white'
+                        )}
+                      >
+                        {selected && (
+                          <motion.span
+                            layoutId="pricing-currency-pill"
+                            transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                            aria-hidden="true"
+                            className="absolute inset-0 -z-10 rounded-full bg-[#F0F6FF] shadow-[0_2px_14px_rgba(116,177,226,0.4)]"
+                          />
+                        )}
+                        {curr}
+                      </button>
+                    );
+                  })}
+                </div>
+              </LayoutGroup>
+              <p className="hidden items-center gap-1 font-space-mono text-[11px] tracking-[0.16em] text-[#74B1E2] md:inline-flex">
+                <span>Four options</span>
+                <ArrowDownRight className="h-3.5 w-3.5" aria-hidden="true" />
               </p>
             </div>
           </Reveal>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
-          {plans.map((plan) => (
-            <PricingCard
-              key={plan.name}
-              plan={plan}
-              primaryCurrency={primaryCurrency}
-              onSelect={(tierId) => onSelectPackage?.('Pricing', tierId)}
-            />
-          ))}
+        <div className="relative">
+          <div
+            aria-hidden="true"
+            className="ll-ambient-bloom pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[86%] w-[min(94vw,1180px)] -translate-x-1/2 -translate-y-1/2 blur-3xl"
+          />
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
+            {plans.map((plan, index) => (
+              <PricingCard
+                key={plan.name}
+                plan={plan}
+                index={index}
+                primaryCurrency={primaryCurrency}
+                onSelect={(tierId) => onSelectPackage?.('Pricing', tierId)}
+              />
+            ))}
+          </div>
         </div>
 
         <Reveal delay={0.18}>
-          <div className="relative mt-9 border-t border-white/15 pt-6">
-            <p className="font-body text-[13.5px] font-normal text-white/85">
-              Every quote is shaped around what you actually need.
-            </p>
-            <p className="mt-2.5 max-w-3xl font-body text-[12.5px] font-normal leading-relaxed text-white/75">
-              Prices above are starting points for one-time projects. Your exact quote depends on
-              how many pages and features you need. Domain names, hosting, and paid third-party
-              tools are billed separately.
-            </p>
+          <div className="relative mt-9 flex flex-col justify-between gap-4 pt-6 sm:flex-row sm:items-end">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#74B1E2]/40 via-white/12 to-transparent"
+            />
+            <div>
+              <p className="font-body text-[13.5px] font-normal text-white/85">
+                Every quote is shaped around what you actually need.
+              </p>
+              <p className="mt-2 max-w-3xl font-body text-[12.5px] font-normal leading-relaxed text-white/75">
+                Prices above are starting points for one-time projects. Your exact quote depends on
+                how many pages and features you need. Domain names, hosting, and paid third-party
+                tools are billed separately.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onSelectPackage?.('Pricing')}
+              className="group inline-flex min-h-[44px] shrink-0 items-center gap-1.5 font-space-mono text-[11px] tracking-[0.14em] uppercase text-[#74B1E2] transition-colors hover:text-white cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <span>Not sure which fits? Ask us</span>
+              <ArrowUpRight
+                className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
+            </button>
           </div>
         </Reveal>
       </div>

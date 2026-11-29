@@ -1,6 +1,7 @@
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { RIBBON_PROJECTS, WORLD_META } from './ribbon/ribbonProjects';
+import { ArrowUpRight } from 'lucide-react';
+import { RIBBON_PROJECTS } from './ribbon/ribbonProjects';
 import { RibbonPreviewCard } from './ribbon/RibbonPreviewCard';
 
 interface LaunchLayerRibbonProps {
@@ -850,11 +851,12 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
         ref={frameRef}
         className="sticky top-0 flex h-dvh w-full items-center justify-center overflow-hidden bg-transparent"
       >
-        {/* Subtle studio gallery spotlight + lateral depth vignettes (zero blur, pure radial/linear gradients) */}
+        {/* Subtle sapphire-ice optical horizon halo behind the 3D showcase ring */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_56%_44%_at_50%_52%,rgba(255,248,236,0.08)_0%,rgba(216,226,244,0.025)_46%,transparent_74%)]"
+          className="ll-ambient-bloom pointer-events-none absolute left-1/2 top-1/2 z-10 h-[56vh] w-[min(94vw,980px)] -translate-x-1/2 -translate-y-1/2 blur-3xl"
         />
+        {/* Lateral depth vignettes on pure black stage */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 left-0 z-30 w-12 bg-gradient-to-r from-black/85 to-transparent sm:w-24"
@@ -879,7 +881,7 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
           >
             {/* Top-left "Tesselo." masked letter-by-letter reveal */}
             <div
-              className="absolute left-[4vw] top-[max(3.2vh,calc(env(safe-area-inset-top)+14px))] max-w-[92vw] font-heading font-normal text-[#EEF4F6]"
+              className="absolute left-[4vw] top-[max(3.2vh,calc(env(safe-area-inset-top)+14px))] max-w-[92vw] font-heading font-normal text-[#FBF9F5]"
               style={{
                 fontSize: 'clamp(36px, 6.8vw, 120px)',
                 lineHeight: 0.95,
@@ -895,7 +897,9 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
                   className="inline-block overflow-hidden align-bottom py-[0.08em] -my-[0.08em]"
                 >
                   <span
-                    className="inline-block will-change-transform"
+                    className={`inline-block will-change-transform ${
+                      char === '.' ? 'll-remarkable-text italic' : ''
+                    }`}
                     style={{
                       transform: introStarted
                         ? 'translate3d(0, 0%, 0) rotate(0deg)'
@@ -913,13 +917,13 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
 
             {/* Bottom-right "LOADING SITES" + 3-digit sliding odometer */}
             <div className="absolute bottom-[max(4vh,calc(env(safe-area-inset-bottom)+16px))] right-[5vw] flex flex-col items-end">
-              <div className="min-h-[16px] font-space-mono text-[11px] tracking-[0.14em] uppercase text-[#B9CBD4] sm:text-[12px]">
+              <div className="min-h-[16px] font-space-mono text-[11px] tracking-[0.16em] uppercase text-[#74B1E2] sm:text-[12px]">
                 {typedCaption}
               </div>
 
               <div className="mt-2 overflow-hidden">
                 <div
-                  className="flex items-baseline font-space-mono leading-none tracking-[-0.09em] text-[#EEF4F6] tabular-nums"
+                  className="flex items-baseline font-space-mono leading-none tracking-[-0.09em] text-[#FBF9F5] tabular-nums"
                   style={{
                     fontSize: 'clamp(48px, 11vw, 160px)',
                     transform: isRevealing
@@ -982,7 +986,7 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
                     </span>
                   </span>
 
-                  <span className="ml-1 text-[0.34em] tracking-normal text-[#B9CBD4]">%</span>
+                  <span className="ml-1 text-[0.34em] tracking-normal text-[#74B1E2]">%</span>
                 </div>
               </div>
             </div>
@@ -1002,10 +1006,10 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
               opacity: isRevealing ? 0 : 1,
               transition: 'opacity 500ms ease, border-color 200ms ease',
             }}
-            className="pointer-events-auto touch-manipulation absolute bottom-[max(4vh,calc(env(safe-area-inset-bottom)+16px))] left-[4vw] z-40 inline-flex h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-full border border-[#EEF4F6]/25 bg-black/80 px-4 font-space-mono text-[11px] tracking-[0.12em] uppercase text-[#EEF4F6] hover:border-[#EEF4F6]/65 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="apple-liquid-pill pointer-events-auto touch-manipulation absolute bottom-[max(4vh,calc(env(safe-area-inset-bottom)+16px))] left-[4vw] z-40 inline-flex h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-full px-4 font-space-mono text-[11px] tracking-[0.14em] uppercase text-[#FBF9F5] transition-transform duration-150 hover:scale-[1.03] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <span>Skip</span>
-            <span aria-hidden="true">&#8599;</span>
+            <ArrowUpRight className="h-3.5 w-3.5 text-[#74B1E2]" aria-hidden="true" />
           </button>
         )}
 
@@ -1041,7 +1045,6 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
             >
               {RIBBON_PROJECTS.map((_, slotIdx) => {
                 const site = siteForSlot(slotIdx);
-                const world = WORLD_META[site.world];
                 const cardWidth = Math.round(160 * site.ratio);
                 const isHovered = hoveredIndex === slotIdx && !isDraggingUI && introComplete;
 
@@ -1103,13 +1106,15 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
                               }
                         }
                       >
-                        {/* Outer World-Colored Frame (inset -9px, 3px border, clip-path sweep in .55s on hover) */}
+                        {/* Outer Sapphire-Ice Hover Rim (inset -9px, 2.5px border, clip-path sweep in .55s on hover) */}
                         <span
                           aria-hidden="true"
-                          className="pointer-events-none absolute -inset-[9px] rounded-[24px] border-[3px]"
+                          className="pointer-events-none absolute -inset-[9px] rounded-[24px] border-[2.5px]"
                           style={{
-                            borderColor: world.color,
-                            boxShadow: isHovered ? `0 40px 80px -30px ${world.color}` : 'none',
+                            borderColor: 'rgba(116, 177, 226, 0.85)',
+                            boxShadow: isHovered
+                              ? '0 32px 72px -18px rgba(116, 177, 226, 0.48), 0 0 26px rgba(116, 177, 226, 0.24)'
+                              : 'none',
                             clipPath: isHovered
                               ? 'inset(0% 0% 0% 0% round 24px)'
                               : 'inset(0% 100% 0% 0% round 24px)',
@@ -1156,17 +1161,37 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
             </div>
           )}
 
-          {/* Minimal Drag-Only Hint */}
+          {/* Interactive Liquid-Glass Drag & Step Control */}
           {introComplete && (
             <div
-              aria-hidden="true"
-              className={`apple-liquid-pill pointer-events-none absolute bottom-[max(3.6vh,calc(env(safe-area-inset-bottom)+14px))] left-1/2 z-40 inline-flex -translate-x-1/2 items-center gap-2.5 rounded-full px-4 py-1.5 font-space-mono text-[10px] tracking-[0.18em] uppercase transition-all duration-200 sm:text-[10.5px] ${
-                isDraggingUI ? 'scale-[0.98] text-white' : 'text-white/75'
+              onPointerDown={(e) => e.stopPropagation()}
+              className={`apple-liquid-pill pointer-events-auto absolute bottom-[max(3.6vh,calc(env(safe-area-inset-bottom)+14px))] left-1/2 z-40 inline-flex min-h-[42px] -translate-x-1/2 items-center gap-1 rounded-full px-2 py-1 font-space-mono text-[10px] tracking-[0.18em] uppercase transition-all duration-200 sm:text-[10.5px] ${
+                isDraggingUI ? 'scale-[0.98] text-white' : 'text-white/80'
               }`}
             >
-              <span className="text-white/40">&#8249;</span>
-              <span>Drag to scroll</span>
-              <span className="text-white/40">&#8250;</span>
+              <button
+                type="button"
+                aria-label="Previous showcase project"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  rotateToSlot((focusedIndex - 1 + TOTAL_SLOTS) % TOTAL_SLOTS, true);
+                }}
+                className="flex h-8 w-8 items-center justify-center rounded-full text-[#74B1E2] transition-colors hover:bg-[#74B1E2]/15 hover:text-white cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                <span aria-hidden="true" className="text-[14px] leading-none">&#8249;</span>
+              </button>
+              <span className="px-2 select-none">Drag or tap</span>
+              <button
+                type="button"
+                aria-label="Next showcase project"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  rotateToSlot((focusedIndex + 1) % TOTAL_SLOTS, true);
+                }}
+                className="flex h-8 w-8 items-center justify-center rounded-full text-[#74B1E2] transition-colors hover:bg-[#74B1E2]/15 hover:text-white cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                <span aria-hidden="true" className="text-[14px] leading-none">&#8250;</span>
+              </button>
             </div>
           )}
         </div>

@@ -83,19 +83,8 @@ export function TesseloEntrance({ onComplete }: TesseloEntranceProps) {
       transition={{ duration: prefersReducedMotion ? 0.16 : 0.76, ease: EASE }}
       className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-black select-none"
     >
-      {/* Sculpted Dark Silk Curves & Warm Obsidian Atmosphere (pure SVG + CSS gradients) */}
+      {/* Sculpted Dark Silk Curves on Pure Obsidian Background */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        {/* Radial Center Studio Spotlight */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.65 }}
-          animate={{
-            opacity: isExiting ? 0 : isLocked ? 1 : isAssembling ? 0.75 : 0.3,
-            scale: isExiting ? 1.2 : 1,
-          }}
-          transition={{ duration: 1.1, ease: EASE }}
-          className="absolute left-1/2 top-1/2 h-[min(86vw,760px)] w-[min(96vw,920px)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(248,236,216,0.1)_0%,rgba(232,218,194,0.03)_40%,transparent_72%)]"
-        />
-
         {/* Top-Left Sculpted Metallic Silk Curve (echoing the logo backdrop) */}
         <motion.svg
           viewBox="0 0 600 420"
@@ -111,14 +100,14 @@ export function TesseloEntrance({ onComplete }: TesseloEntranceProps) {
         >
           <defs>
             <linearGradient id="silkTopLeftFill" x1="0%" y1="0%" x2="85%" y2="85%">
-              <stop offset="0%" stopColor="#1A1816" stopOpacity="0.95" />
-              <stop offset="62%" stopColor="#090909" stopOpacity="0.9" />
+              <stop offset="0%" stopColor="#0C172B" stopOpacity="0.95" />
+              <stop offset="62%" stopColor="#060B16" stopOpacity="0.9" />
               <stop offset="100%" stopColor="#000000" stopOpacity="0" />
             </linearGradient>
             <linearGradient id="silkTopLeftRim" x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#E8DAC2" stopOpacity="0" />
-              <stop offset="48%" stopColor="#FBF9F5" stopOpacity="0.62" />
-              <stop offset="100%" stopColor="#E8DAC2" stopOpacity="0.08" />
+              <stop offset="0%" stopColor="#74B1E2" stopOpacity="0" />
+              <stop offset="48%" stopColor="#F0F6FF" stopOpacity="0.68" />
+              <stop offset="100%" stopColor="#74B1E2" stopOpacity="0.24" />
             </linearGradient>
           </defs>
           <path
@@ -155,14 +144,14 @@ export function TesseloEntrance({ onComplete }: TesseloEntranceProps) {
         >
           <defs>
             <linearGradient id="silkBottomRightFill" x1="100%" y1="100%" x2="15%" y2="15%">
-              <stop offset="0%" stopColor="#1B1917" stopOpacity="0.95" />
-              <stop offset="60%" stopColor="#090909" stopOpacity="0.9" />
+              <stop offset="0%" stopColor="#0C172B" stopOpacity="0.95" />
+              <stop offset="60%" stopColor="#060B16" stopOpacity="0.9" />
               <stop offset="100%" stopColor="#000000" stopOpacity="0" />
             </linearGradient>
             <linearGradient id="silkBottomRightRim" x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#E8DAC2" stopOpacity="0.06" />
-              <stop offset="52%" stopColor="#FBF9F5" stopOpacity="0.65" />
-              <stop offset="100%" stopColor="#E8DAC2" stopOpacity="0" />
+              <stop offset="0%" stopColor="#74B1E2" stopOpacity="0.22" />
+              <stop offset="52%" stopColor="#F0F6FF" stopOpacity="0.7" />
+              <stop offset="100%" stopColor="#74B1E2" stopOpacity="0" />
             </linearGradient>
           </defs>
           <path
@@ -183,63 +172,17 @@ export function TesseloEntrance({ onComplete }: TesseloEntranceProps) {
             strokeWidth="0.9"
           />
         </motion.svg>
-
-        {/* Precision Orbital Hairline & Optical Pulse Upon Lock */}
-        {!prefersReducedMotion && (
-          <>
-            <motion.svg
-              viewBox="0 0 640 640"
-              initial={{ opacity: 0, scale: 0.84, rotate: -25 }}
-              animate={{
-                opacity: isExiting ? 0 : isLocked ? 0.2 : isAssembling ? 0.12 : 0.04,
-                scale: isExiting ? 1.18 : 1,
-                rotate: 42,
-              }}
-              transition={{
-                opacity: { duration: 0.8, ease: EASE },
-                scale: { duration: 1.2, ease: EASE },
-                rotate: { duration: 4.4, ease: 'linear' },
-              }}
-              className="absolute left-1/2 top-1/2 h-[min(86vw,640px)] w-[min(86vw,640px)] -translate-x-1/2 -translate-y-1/2"
-              fill="none"
-            >
-              <circle
-                cx="320"
-                cy="320"
-                r="276"
-                stroke="#E8DAC2"
-                strokeOpacity="0.55"
-                strokeWidth="0.75"
-                strokeDasharray="2 16"
-              />
-            </motion.svg>
-
-            {isLocked && (
-              <motion.div
-                initial={{ opacity: 0.5, scale: 0.62 }}
-                animate={{ opacity: 0, scale: 1.85 }}
-                transition={{ duration: 1.05, ease: EASE }}
-                className="absolute left-1/2 top-1/2 h-[260px] w-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#E8DAC2]/50"
-              />
-            )}
-          </>
-        )}
       </div>
 
-      {/* Quiet Corner Brackets & Studio Header */}
+      {/* Quiet Studio Header */}
       <motion.div
         aria-hidden="true"
         initial={{ opacity: 0 }}
         animate={{ opacity: isExiting ? 0 : 1 }}
         transition={{ duration: 0.65, ease: EASE }}
-        className="pointer-events-none absolute inset-4 z-10 sm:inset-7 lg:inset-10"
+        className="pointer-events-none absolute inset-x-4 top-4 z-10 sm:inset-x-8 sm:top-6 lg:inset-x-14 lg:top-8"
       >
-        <span className="absolute left-0 top-0 h-4 w-4 border-l border-t border-[#E8DAC2]/25" />
-        <span className="absolute right-0 top-0 h-4 w-4 border-r border-t border-[#E8DAC2]/25" />
-        <span className="absolute bottom-0 left-0 h-4 w-4 border-b border-l border-[#E8DAC2]/25" />
-        <span className="absolute bottom-0 right-0 h-4 w-4 border-b border-r border-[#E8DAC2]/25" />
-
-        <div className="flex items-center justify-between px-4 pt-3 font-space-mono text-[10px] tracking-[0.2em] uppercase text-[#E8DAC2]/55 sm:px-5 sm:pt-3.5">
+        <div className="flex items-center justify-between font-space-mono text-[10px] tracking-[0.22em] uppercase text-[#74B1E2]">
           <span>Tesselo Studio</span>
           <span className="hidden sm:inline">Ahmedabad · Worldwide</span>
         </div>
@@ -256,35 +199,39 @@ export function TesseloEntrance({ onComplete }: TesseloEntranceProps) {
         transition={{ duration: 0.78, ease: EASE }}
         className="relative z-10 flex w-full max-w-[680px] flex-col items-center px-6 text-center"
       >
+        <div
+          aria-hidden="true"
+          className="ll-ambient-bloom pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[320px] w-[min(90vw,560px)] -translate-x-1/2 -translate-y-1/2 blur-3xl"
+        />
         {/* 1. Sculpted Folded-Ribbon "T" Mark */}
         <div className="relative flex items-center justify-center">
           <svg
             viewBox="0 0 180 136"
             aria-hidden="true"
-            className="h-[88px] w-auto overflow-visible drop-shadow-[0_14px_34px_rgba(232,218,194,0.12)] sm:h-[112px] md:h-[126px]"
+            className="h-[88px] w-auto overflow-visible drop-shadow-[0_14px_38px_rgba(116,177,226,0.34)] sm:h-[112px] md:h-[126px]"
             fill="none"
           >
             <defs>
-              {/* Left Ribbon Wing: Soft Brushed Pearl */}
+              {/* Left Ribbon Wing: Brushed Liquid Silver */}
               <linearGradient id="tesseloLeftWingGrad" x1="12%" y1="15%" x2="92%" y2="85%">
-                <stop offset="0%" stopColor="#FAF7F0" />
-                <stop offset="58%" stopColor="#ECE5D9" />
-                <stop offset="100%" stopColor="#C8BFB1" />
+                <stop offset="0%" stopColor="#FFFFFF" />
+                <stop offset="56%" stopColor="#E4EEF9" />
+                <stop offset="100%" stopColor="#9ABCE2" />
               </linearGradient>
 
               {/* Right Continuous Folded Ribbon + Stem */}
               <linearGradient id="tesseloRightRibbonGrad" x1="92%" y1="10%" x2="22%" y2="95%">
-                <stop offset="0%" stopColor="#FBF9F4" />
-                <stop offset="36%" stopColor="#EFE9DE" />
-                <stop offset="68%" stopColor="#DDD4C6" />
-                <stop offset="100%" stopColor="#F5F0E6" />
+                <stop offset="0%" stopColor="#FFFFFF" />
+                <stop offset="36%" stopColor="#DCE9F9" />
+                <stop offset="70%" stopColor="#B8D2EF" />
+                <stop offset="100%" stopColor="#EEF5FF" />
               </linearGradient>
 
               {/* Crease Shadow Overlay Where the Ribbon Folds Into the Stem */}
               <linearGradient id="tesseloFoldShadow" x1="25%" y1="10%" x2="85%" y2="85%">
-                <stop offset="0%" stopColor="#141210" stopOpacity="0.62" />
-                <stop offset="48%" stopColor="#26221D" stopOpacity="0.22" />
-                <stop offset="100%" stopColor="#FAF7F0" stopOpacity="0" />
+                <stop offset="0%" stopColor="#071122" stopOpacity="0.64" />
+                <stop offset="48%" stopColor="#172A4A" stopOpacity="0.24" />
+                <stop offset="100%" stopColor="#F0F6FF" stopOpacity="0" />
               </linearGradient>
 
               {/* Diagonal Moving Specular Gleam Clip */}
@@ -367,7 +314,7 @@ export function TesseloEntrance({ onComplete }: TesseloEntranceProps) {
               initial={prefersReducedMotion ? false : { opacity: 0, x: GLYPH_START_X[0], y: 10 }}
               animate={isAssembling ? { opacity: 1, x: 0, y: 0 } : { opacity: 0, x: GLYPH_START_X[0], y: 10 }}
               transition={{ duration: 0.72, delay: 0.44, ease: EASE }}
-              stroke="#FBF9F5"
+              stroke="#F4F8FF"
               strokeWidth="2.75"
               strokeLinecap="square"
             >
@@ -390,7 +337,7 @@ export function TesseloEntrance({ onComplete }: TesseloEntranceProps) {
               initial={prefersReducedMotion ? false : { opacity: 0, x: GLYPH_START_X[1], y: 10 }}
               animate={isAssembling ? { opacity: 1, x: 0, y: 0 } : { opacity: 0, x: GLYPH_START_X[1], y: 10 }}
               transition={{ duration: 0.72, delay: 0.5, ease: EASE }}
-              stroke="#FBF9F5"
+              stroke="#F4F8FF"
               strokeWidth="2.75"
               strokeLinecap="square"
             >
@@ -422,7 +369,7 @@ export function TesseloEntrance({ onComplete }: TesseloEntranceProps) {
             >
               <motion.path
                 d="M 237 14.5 C 236 10.5, 230.5 9.2, 224 9.2 C 216.5 9.2, 211.5 12, 211.5 16 C 211.5 20.5, 217 21.8, 224.5 22.8 C 232.5 23.8, 238 25.5, 238 30.2 C 238 34.4, 232 36.8, 224 36.8 C 216.5 36.8, 211 34.2, 210 30.2"
-                stroke="#FBF9F5"
+                stroke="#F4F8FF"
                 strokeWidth="2.75"
                 strokeLinecap="round"
                 initial={prefersReducedMotion ? false : { pathLength: 0 }}
@@ -439,7 +386,7 @@ export function TesseloEntrance({ onComplete }: TesseloEntranceProps) {
             >
               <motion.path
                 d="M 323 14.5 C 322 10.5, 316.5 9.2, 310 9.2 C 302.5 9.2, 297.5 12, 297.5 16 C 297.5 20.5, 303 21.8, 310.5 22.8 C 318.5 23.8, 324 25.5, 324 30.2 C 324 34.4, 318 36.8, 310 36.8 C 302.5 36.8, 297 34.2, 296 30.2"
-                stroke="#FBF9F5"
+                stroke="#F4F8FF"
                 strokeWidth="2.75"
                 strokeLinecap="round"
                 initial={prefersReducedMotion ? false : { pathLength: 0 }}
@@ -453,7 +400,7 @@ export function TesseloEntrance({ onComplete }: TesseloEntranceProps) {
               initial={prefersReducedMotion ? false : { opacity: 0, x: GLYPH_START_X[4], y: 10 }}
               animate={isAssembling ? { opacity: 1, x: 0, y: 0 } : { opacity: 0, x: GLYPH_START_X[4], y: 10 }}
               transition={{ duration: 0.72, delay: 0.68, ease: EASE }}
-              stroke="#FBF9F5"
+              stroke="#F4F8FF"
               strokeWidth="2.75"
               strokeLinecap="square"
             >
@@ -479,7 +426,7 @@ export function TesseloEntrance({ onComplete }: TesseloEntranceProps) {
             >
               <motion.path
                 d="M 470 9.5 V 36 H 495"
-                stroke="#FBF9F5"
+                stroke="#F4F8FF"
                 strokeWidth="2.75"
                 strokeLinecap="square"
                 initial={prefersReducedMotion ? false : { pathLength: 0 }}
@@ -499,7 +446,7 @@ export function TesseloEntrance({ onComplete }: TesseloEntranceProps) {
                 cy="23"
                 rx="16.5"
                 ry="13.8"
-                stroke="#FBF9F5"
+                stroke="#F4F8FF"
                 strokeWidth="2.75"
                 initial={prefersReducedMotion ? false : { pathLength: 0 }}
                 animate={{ pathLength: isAssembling ? 1 : 0 }}
@@ -518,19 +465,19 @@ export function TesseloEntrance({ onComplete }: TesseloEntranceProps) {
             initial={{ scaleX: 0 }}
             animate={{ scaleX: isLocked || isExiting ? 1 : isAssembling ? 0.62 : 0.08 }}
             transition={{ duration: prefersReducedMotion ? 0 : 1.05, ease: EASE }}
-            className="h-full w-full origin-center bg-gradient-to-r from-transparent via-[#E8DAC2] to-transparent shadow-[0_0_14px_rgba(232,218,194,0.65)]"
+            className="h-full w-full origin-center bg-gradient-to-r from-transparent via-[#74B1E2] to-transparent shadow-[0_0_20px_rgba(116,177,226,0.8)]"
           />
         </div>
 
         <motion.p
           initial={{ opacity: 0, y: 6, letterSpacing: '0.32em' }}
           animate={{
-            opacity: isAssembling && !isExiting ? 0.78 : 0,
+            opacity: isAssembling && !isExiting ? 0.92 : 0,
             y: isAssembling && !isExiting ? 0 : 6,
             letterSpacing: isLocked ? '0.2em' : '0.3em',
           }}
           transition={{ duration: 0.72, delay: 0.75, ease: EASE }}
-          className="mt-4 font-space-mono text-[10px] uppercase text-[#E8DAC2]/85 sm:text-[11px]"
+          className="mt-4 font-space-mono text-[10px] uppercase text-[#74B1E2] sm:text-[11px]"
         >
           Web Design &amp; Development
         </motion.p>
@@ -540,7 +487,7 @@ export function TesseloEntrance({ onComplete }: TesseloEntranceProps) {
       <button
         type="button"
         onClick={finishEntrance}
-        className="apple-liquid-pill fixed bottom-7 right-7 z-20 inline-flex min-h-[44px] items-center rounded-full px-5 font-space-mono text-[11px] tracking-[0.16em] uppercase text-[#FBF9F5]/85 transition-transform duration-150 hover:scale-[1.03] hover:text-white active:scale-[0.97] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:bottom-10 sm:right-11 lg:bottom-12 lg:right-14"
+        className="apple-liquid-pill fixed bottom-7 right-7 z-20 inline-flex min-h-[44px] items-center rounded-full px-5 font-space-mono text-[11px] tracking-[0.16em] uppercase text-[#F4F8FF]/85 transition-transform duration-150 hover:scale-[1.03] hover:text-white active:scale-[0.97] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:bottom-10 sm:right-11 lg:bottom-12 lg:right-14"
       >
         Skip
       </button>

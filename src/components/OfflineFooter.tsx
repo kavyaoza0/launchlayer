@@ -1,8 +1,8 @@
-import type { PointerEvent as ReactPointerEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUp, ArrowUpRight, Check } from 'lucide-react';
-import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { EnquiryTopic } from './Navbar';
+import { TesseloMark } from './TesseloMark';
 
 interface OfflineFooterProps {
   onOpenEnquiry: (topic?: EnquiryTopic, tierId?: string) => void;
@@ -50,14 +50,6 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
   const policyCloseRef = useRef<HTMLButtonElement | null>(null);
   const lastPolicyTriggerRef = useRef<HTMLElement | null>(null);
 
-  // Subtle interactive ambient light following cursor inside the editorial stage
-  const stageRef = useRef<HTMLDivElement | null>(null);
-  const rawX = useMotionValue(50);
-  const rawY = useMotionValue(46);
-  const glowX = useSpring(rawX, { stiffness: 90, damping: 24, mass: 0.8 });
-  const glowY = useSpring(rawY, { stiffness: 90, damping: 24, mass: 0.8 });
-  const radialSpotlight = useMotionTemplate`radial-gradient(520px circle at ${glowX}% ${glowY}%, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.015) 36%, transparent 72%)`;
-
   useEffect(() => {
     if (!emailCopied) return;
     const t = window.setTimeout(() => setEmailCopied(false), 1800);
@@ -89,21 +81,6 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
     };
   }, [activePolicy]);
 
-  const handleStagePointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (shouldReduceMotion || e.pointerType === 'touch') return;
-    const rect = stageRef.current?.getBoundingClientRect();
-    if (!rect || !rect.width || !rect.height) return;
-    const xPct = Math.max(15, Math.min(85, ((e.clientX - rect.left) / rect.width) * 100));
-    const yPct = Math.max(15, Math.min(85, ((e.clientY - rect.top) / rect.height) * 100));
-    rawX.set(xPct);
-    rawY.set(yPct);
-  };
-
-  const handleStagePointerLeave = () => {
-    rawX.set(50);
-    rawY.set(46);
-  };
-
   const handleCopyEmail = () => {
     const email = 'hello@tesselo.in';
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -118,82 +95,107 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
       className="ll-section-seam relative w-full overflow-hidden bg-black font-body text-white"
     >
       {/* Top Heroic Editorial Typography Stage */}
-      <div
-        ref={stageRef}
-        onPointerMove={handleStagePointerMove}
-        onPointerLeave={handleStagePointerLeave}
-        className="relative flex w-full flex-col items-center justify-center px-5 pt-24 pb-20 sm:px-8 sm:pt-32 sm:pb-24 lg:pt-36 lg:pb-28"
-      >
-        {/* Ambient silver-pearl canopy & delicate proscenium arch behind Remarkable typography */}
+      <div className="relative flex w-full flex-col items-center justify-center px-5 pt-24 pb-20 sm:px-8 sm:pt-32 sm:pb-24 lg:pt-36 lg:pb-28">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden"
-        >
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_62%_50%_at_50%_46%,rgba(255,248,236,0.065)_0%,rgba(220,230,244,0.018)_48%,transparent_75%)]" />
-          <div className="absolute left-1/2 top-16 h-[560px] w-[1080px] -translate-x-1/2 rounded-[50%] border border-white/[0.045] [mask-image:linear-gradient(to_bottom,black,transparent_68%)]" />
-        </div>
-
-        {/* Interactive subtle cursor-tracked illumination (pure radial light, no imagery) */}
-        <motion.div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={
-            shouldReduceMotion
-              ? {
-                  background:
-                    'radial-gradient(520px circle at 50% 46%, rgba(255, 255, 255, 0.045) 0%, transparent 70%)',
-                }
-              : { backgroundImage: radialSpotlight }
-          }
+          className="ll-ambient-bloom pointer-events-none absolute left-1/2 top-1/2 h-[340px] w-[min(92vw,780px)] -translate-x-1/2 -translate-y-1/2 blur-3xl"
         />
 
-        <motion.div
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.85, ease: EASE }}
-          className="relative z-10 flex w-full max-w-[920px] flex-col items-center text-center"
-        >
+        <div className="relative z-10 flex w-full max-w-[920px] flex-col items-center text-center">
+          {/* Folded-Ribbon Studio Crest */}
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.75, ease: EASE }}
+            className="mb-8 flex flex-col items-center gap-3"
+          >
+            <TesseloMark className="h-7 w-auto opacity-90 sm:h-8" />
+            <motion.span
+              aria-hidden="true"
+              initial={shouldReduceMotion ? false : { scaleY: 0 }}
+              whileInView={{ scaleY: 1 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.85, delay: 0.14, ease: EASE }}
+              className="h-5 w-px origin-top bg-gradient-to-b from-[#74B1E2]/75 to-transparent"
+            />
+          </motion.div>
+
           {/* Mixed Condensed High-Contrast Serif + Prismatic Calligraphic Lockup */}
           <h2 className="flex flex-col items-center select-none">
-            <span className="font-heading text-[clamp(1.75rem,3.4vw,2.75rem)] font-normal uppercase leading-[0.88] tracking-[-0.025em] text-[#FBF9F5]/95 translate-x-[12%] sm:translate-x-[16%]">
+            <motion.span
+              initial={shouldReduceMotion ? false : { opacity: 0, x: 26 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.8, delay: 0.08, ease: EASE }}
+              className="font-heading text-[clamp(1.75rem,3.4vw,2.75rem)] font-normal uppercase leading-[0.88] tracking-[-0.025em] text-[#F5F8FF]/95 translate-x-[9%] sm:translate-x-[11%]"
+            >
               Make Your
-            </span>
-            <span className="-mt-0.5 font-heading text-[clamp(2.3rem,5vw,4.1rem)] font-normal uppercase leading-[0.84] tracking-[-0.03em] text-[#FBF9F5] -translate-x-[12%] sm:-translate-x-[15%]">
+            </motion.span>
+            <motion.span
+              initial={shouldReduceMotion ? false : { opacity: 0, x: -26 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.85, delay: 0.16, ease: EASE }}
+              className="-mt-0.5 font-heading text-[clamp(2.3rem,5vw,4.1rem)] font-normal uppercase leading-[0.84] tracking-[-0.03em] text-[#F5F8FF] -translate-x-[9%] sm:-translate-x-[11%]"
+            >
               Presence
-            </span>
+            </motion.span>
 
             {/* Flowing Calligraphic Focal Word with Holographic Liquid-Chrome Effect */}
-            <span className="relative -mt-3 -mb-2 px-6 py-2 sm:-mt-6 sm:-mb-3 sm:px-10 lg:-mt-7">
+            <motion.span
+              initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.94, y: 12 }}
+              whileInView={{ opacity: 1, scale: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.95, delay: 0.24, ease: EASE }}
+              className="relative -mt-3 -mb-2 px-6 py-2 sm:-mt-6 sm:-mb-3 sm:px-10 lg:-mt-7"
+            >
               <span className="ll-script-shimmer relative inline-block px-4 py-1 font-script text-[clamp(4.1rem,11.5vw,9.2rem)] font-normal leading-[0.86] tracking-[0.01em]">
                 Remarkable
               </span>
-            </span>
+            </motion.span>
 
-            <span className="font-heading text-[clamp(2rem,4.3vw,3.55rem)] font-normal uppercase leading-[0.84] tracking-[-0.03em] text-[#FBF9F5]/95 translate-x-[10%] sm:translate-x-[16%]">
+            <motion.span
+              initial={shouldReduceMotion ? false : { opacity: 0, x: 24 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.85, delay: 0.34, ease: EASE }}
+              className="font-heading text-[clamp(2rem,4.3vw,3.55rem)] font-normal uppercase leading-[0.84] tracking-[-0.03em] text-[#F5F8FF]/95 translate-x-[8%] sm:translate-x-[11%]"
+            >
               Worldwide
-            </span>
+            </motion.span>
           </h2>
 
           {/* Single Centered Obsidian Glass Pill CTA */}
           <motion.div
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.7, delay: 0.14, ease: EASE }}
+            transition={{ duration: 0.75, delay: 0.38, ease: EASE }}
             className="mt-9 flex flex-col items-center gap-4 sm:mt-11"
           >
-            <button
+            <motion.button
               type="button"
+              whileHover={shouldReduceMotion ? undefined : { scale: 1.03, y: -1 }}
+              whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 28 }}
               onClick={() => onOpenEnquiry('General')}
-              className="apple-liquid-pill group relative inline-flex min-h-[46px] items-center gap-3 rounded-full px-7 py-3 font-space-mono text-[12px] tracking-[0.16em] uppercase text-white transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+              className="apple-liquid-pill group relative inline-flex min-h-[46px] items-center gap-3 overflow-hidden rounded-full px-7 py-3 font-space-mono text-[12px] tracking-[0.16em] uppercase text-white whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
             >
-              <span>Let&apos;s Talk</span>
+              {!shouldReduceMotion && (
+                <motion.span
+                  aria-hidden="true"
+                  animate={{ x: ['-150%', '260%'] }}
+                  transition={{ duration: 2.8, repeat: Infinity, repeatDelay: 2.6, ease: EASE }}
+                  className="pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-[#74B1E2]/22 to-transparent"
+                />
+              )}
+              <span className="relative z-10">Let&apos;s Talk</span>
               <ArrowUpRight
-                className="h-3.5 w-3.5 text-white/80 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white"
+                className="relative z-10 h-3.5 w-3.5 text-[#74B1E2] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white"
                 aria-hidden="true"
               />
-            </button>
+            </motion.button>
 
             {/* Whisper-quiet unboxed studio line & inline copy email action */}
             <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-space-mono text-[11px] tracking-[0.08em] text-white/60">
@@ -205,12 +207,12 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
                 type="button"
                 onClick={handleCopyEmail}
                 aria-label="Copy hello@tesselo.in email address"
-                className="inline-flex min-h-[44px] items-center gap-1.5 text-white/75 underline decoration-white/25 underline-offset-4 transition-colors hover:text-white hover:decoration-white cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="inline-flex min-h-[44px] items-center gap-1.5 text-white/75 underline decoration-[#74B1E2]/45 underline-offset-4 transition-colors hover:text-[#74B1E2] hover:decoration-[#74B1E2] cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 {emailCopied ? (
                   <>
-                    <Check className="h-3 w-3 text-white" aria-hidden="true" />
-                    <span className="text-white">Copied hello@tesselo.in</span>
+                    <Check className="h-3 w-3 text-[#74B1E2]" aria-hidden="true" />
+                    <span className="text-[#74B1E2]">Copied hello@tesselo.in</span>
                   </>
                 ) : (
                   <span>hello@tesselo.in</span>
@@ -221,7 +223,7 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
               </span>
             </div>
           </motion.div>
-        </motion.div>
+        </div>
       </div>
 
       {/* Bottom 5-Column Architectural Directory */}
@@ -229,7 +231,7 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
         <div className="grid grid-cols-2 gap-x-6 gap-y-8 border-t border-white/[0.08] pt-12 sm:grid-cols-3 lg:grid-cols-5 lg:gap-x-10 lg:pt-14">
           {/* Column 1: Studio */}
           <div>
-            <h3 className="mb-3 font-space-mono text-[10.5px] font-normal tracking-[0.18em] uppercase text-white/45">
+            <h3 className="mb-3 font-space-mono text-[10.5px] font-normal tracking-[0.18em] uppercase text-[#74B1E2]/85">
               Studio
             </h3>
             <ul>
@@ -247,7 +249,7 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
                       {item.label}
                       <span
                         aria-hidden="true"
-                        className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-white transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:origin-left group-hover:scale-x-100"
+                        className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-[#74B1E2]/90 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:origin-left group-hover:scale-x-100"
                       />
                     </span>
                   </a>
@@ -258,7 +260,7 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
 
           {/* Column 2: How we work */}
           <div>
-            <h3 className="mb-3 font-space-mono text-[10.5px] font-normal tracking-[0.18em] uppercase text-white/45">
+            <h3 className="mb-3 font-space-mono text-[10.5px] font-normal tracking-[0.18em] uppercase text-[#74B1E2]/85">
               Guide
             </h3>
             <ul>
@@ -276,7 +278,7 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
                       {item.label}
                       <span
                         aria-hidden="true"
-                        className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-white transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:origin-left group-hover:scale-x-100"
+                        className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-[#74B1E2]/90 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:origin-left group-hover:scale-x-100"
                       />
                     </span>
                   </a>
@@ -287,7 +289,7 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
 
           {/* Column 3: Packages */}
           <div>
-            <h3 className="mb-3 font-space-mono text-[10.5px] font-normal tracking-[0.18em] uppercase text-white/45">
+            <h3 className="mb-3 font-space-mono text-[10.5px] font-normal tracking-[0.18em] uppercase text-[#74B1E2]/85">
               Options
             </h3>
             <ul>
@@ -302,7 +304,7 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
                       {tier.label}
                       <span
                         aria-hidden="true"
-                        className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-white transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:origin-left group-hover:scale-x-100"
+                        className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-[#74B1E2]/90 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:origin-left group-hover:scale-x-100"
                       />
                     </span>
                   </button>
@@ -313,7 +315,7 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
 
           {/* Column 4: Direct & Legal */}
           <div>
-            <h3 className="mb-3 font-space-mono text-[10.5px] font-normal tracking-[0.18em] uppercase text-white/45">
+            <h3 className="mb-3 font-space-mono text-[10.5px] font-normal tracking-[0.18em] uppercase text-[#74B1E2]/85">
               Contact
             </h3>
             <ul>
@@ -326,7 +328,7 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
                     Email us
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-white transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:origin-left group-hover:scale-x-100"
+                      className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-[#74B1E2]/90 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:origin-left group-hover:scale-x-100"
                     />
                   </span>
                 </a>
@@ -341,7 +343,7 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
                     Privacy
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-white transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:origin-left group-hover:scale-x-100"
+                      className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-[#74B1E2]/90 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:origin-left group-hover:scale-x-100"
                     />
                   </span>
                 </button>
@@ -356,7 +358,7 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
                     Cookies
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-white transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:origin-left group-hover:scale-x-100"
+                      className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-[#74B1E2]/90 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:origin-left group-hover:scale-x-100"
                     />
                   </span>
                 </button>
@@ -366,7 +368,7 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
 
           {/* Column 5: Social */}
           <div className="col-span-2 sm:col-span-1">
-            <h3 className="mb-3 font-space-mono text-[10.5px] font-normal tracking-[0.18em] uppercase text-white/45">
+            <h3 className="mb-3 font-space-mono text-[10.5px] font-normal tracking-[0.18em] uppercase text-[#74B1E2]/85">
               Social
             </h3>
             <ul className="flex flex-wrap gap-x-6 sm:block">
@@ -383,7 +385,7 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
                       {social.label}
                       <span
                         aria-hidden="true"
-                        className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-white transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:origin-left group-hover:scale-x-100"
+                        className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-[#74B1E2]/90 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:origin-left group-hover:scale-x-100"
                       />
                     </span>
                     <ArrowUpRight
@@ -399,9 +401,10 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
 
         {/* Minimal Ground Bar */}
         <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-white/[0.1] pt-6 sm:flex-row sm:items-center">
-          <p className="text-[13px] tracking-[0.01em] text-white/60">
-            © 2026 Tesselo. Designed and built with care.
-          </p>
+          <div className="flex items-center gap-3 text-[13px] tracking-[0.01em] text-white/60">
+            <TesseloMark className="h-3.5 w-auto opacity-85" />
+            <p>© 2026 Tesselo. Designed and built with care.</p>
+          </div>
 
           <button
             type="button"
@@ -418,40 +421,50 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
         </div>
       </div>
 
-      {/* Accessible Legal Info Modal */}
-      {activePolicy && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="policy-dialog-title"
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 p-4 backdrop-blur-sm sm:items-center"
-          onClick={() => setActivePolicy(null)}
-        >
-          <div
-            className="apple-liquid-glass w-full max-w-md rounded-[28px] p-6 text-white shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+      {/* Accessible Legal Info Modal with Smooth Motion Entrance */}
+      <AnimatePresence>
+        {activePolicy && (
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="policy-dialog-title"
+            initial={shouldReduceMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 p-4 backdrop-blur-sm sm:items-center"
+            onClick={() => setActivePolicy(null)}
           >
-            <div className="mb-3 flex items-center justify-between gap-4">
-              <h3 id="policy-dialog-title" className="font-heading text-2xl font-normal text-white">
-                {activePolicy === 'privacy' ? 'Privacy Policy' : 'Cookie Policy'}
-              </h3>
-              <button
-                ref={policyCloseRef}
-                type="button"
-                onClick={() => setActivePolicy(null)}
-                className="apple-liquid-pill min-h-[44px] rounded-full px-4 py-2 text-xs font-medium text-white transition hover:scale-[1.02] active:scale-[0.98] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
-              >
-                Close
-              </button>
-            </div>
-            <p className="text-sm leading-relaxed text-white/85">
-              {activePolicy === 'privacy'
-                ? 'We only collect the details you choose to share with us by email or through our project form. We never sell your information or track you across other websites.'
-                : 'This site only saves basic browser settings to keep animations smooth and respect your accessibility preferences. We do not use advertising cookies.'}
-            </p>
-          </div>
-        </div>
-      )}
+            <motion.div
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 18, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.97 }}
+              transition={{ duration: 0.28, ease: EASE }}
+              className="apple-liquid-glass w-full max-w-md rounded-[28px] p-6 text-white shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="mb-3 flex items-center justify-between gap-4">
+                <h3 id="policy-dialog-title" className="font-heading text-2xl font-normal text-white">
+                  {activePolicy === 'privacy' ? 'Privacy Policy' : 'Cookie Policy'}
+                </h3>
+                <button
+                  ref={policyCloseRef}
+                  type="button"
+                  onClick={() => setActivePolicy(null)}
+                  className="apple-liquid-pill min-h-[44px] rounded-full px-4 py-2 text-xs font-medium text-white transition hover:scale-[1.02] active:scale-[0.98] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                >
+                  Close
+                </button>
+              </div>
+              <p className="text-sm leading-relaxed text-white/85">
+                {activePolicy === 'privacy'
+                  ? 'We only collect the details you choose to share with us by email or through our project form. We never sell your information or track you across other websites.'
+                  : 'This site only saves basic browser settings to keep animations smooth and respect your accessibility preferences. We do not use advertising cookies.'}
+              </p>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </footer>
   );
 }

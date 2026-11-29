@@ -3,12 +3,12 @@ import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import {
   ArrowUpRight,
   Check,
+  Clock,
   Copy,
   Globe,
   Headphones,
   Keyboard,
   Search,
-  Sparkles,
 } from 'lucide-react';
 import { WebsiteMockup, type MockupDirection } from './WebsiteMockups';
 
@@ -123,9 +123,9 @@ export function Card01Discovery({
             <motion.span
               key={item}
               animate={{
-                backgroundColor: activeItems[idx] ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.12)',
+                backgroundColor: activeItems[idx] ? 'rgba(116,177,226,0.94)' : 'rgba(255,255,255,0.12)',
                 boxShadow: activeItems[idx]
-                  ? '0 0 8px rgba(255,255,255,0.35)'
+                  ? '0 0 10px rgba(116,177,226,0.42)'
                   : '0 0 0px rgba(0,0,0,0)',
               }}
               transition={{ duration: prefersReducedMotion ? 0 : 0.28, ease: EASE }}
@@ -144,7 +144,9 @@ export function Card01Discovery({
 
         <span
           aria-live="polite"
-          className="inline-flex shrink-0 items-center font-space-mono text-[10.5px] font-medium tracking-[0.06em] text-white/90 tabular-nums sm:text-[11px]"
+          className={`inline-flex shrink-0 items-center font-space-mono text-[10.5px] font-medium tracking-[0.06em] tabular-nums transition-colors sm:text-[11px] ${
+            doneCount === BRIEF_ITEMS.length ? 'text-[#74B1E2]' : 'text-white/90'
+          }`}
         >
           {doneCount} of {BRIEF_ITEMS.length} ready
         </span>
@@ -174,7 +176,7 @@ export function Card01Discovery({
                 }}
                 className={`group relative z-0 flex min-h-[40px] items-center gap-2 overflow-hidden rounded-xl border px-2.5 py-1.5 text-left text-[11px] leading-[1.2] transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090B] sm:min-h-[42px] sm:gap-2.5 sm:px-3 sm:text-[12.5px] ${
                   checked
-                    ? 'border-white/38 bg-white/[0.1] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]'
+                    ? 'border-[#74B1E2]/50 bg-[#74B1E2]/[0.1] text-[#F5F8FF] shadow-[inset_0_1px_0_rgba(116,177,226,0.26)]'
                     : 'll-glass-control border-white/12 text-white/80 hover:border-white/30 hover:bg-white/[0.08] hover:text-white'
                 }`}
               >
@@ -183,15 +185,15 @@ export function Card01Discovery({
                     layoutId="brief-active-glint"
                     transition={SPRING}
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-white/16 via-white/8 to-transparent"
+                    className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-[#74B1E2]/18 via-white/8 to-transparent"
                   />
                 )}
 
                 <span
                   aria-hidden="true"
-                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors duration-200 ${
+                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-all duration-200 ${
                     checked
-                      ? 'border-white bg-white text-black'
+                      ? 'border-[#DCE9F9] bg-[#F0F6FF] text-[#071122] shadow-[0_0_10px_rgba(116,177,226,0.48)]'
                       : 'border-white/28 bg-transparent group-hover:border-white/55'
                   }`}
                 >
@@ -309,7 +311,7 @@ export function Card02Direction({
                       layoutId="direction-mode-pill"
                       transition={prefersReducedMotion ? { duration: 0 } : SPRING}
                       aria-hidden="true"
-                      className="absolute inset-0 -z-10 rounded-full bg-[#F7F2EA] shadow-sm"
+                      className="absolute inset-0 -z-10 rounded-full bg-[#F0F6FF] shadow-sm"
                     />
                   )}
                   {tab === 'directions' ? 'Pick a style' : 'Page layout'}
@@ -405,7 +407,7 @@ export function Card02Direction({
                     }
                     className={`absolute aspect-[16/10] w-[148px] overflow-hidden rounded-xl border text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:w-[190px] ${
                       isFront
-                        ? 'border-white/75 shadow-[0_20px_44px_rgba(0,0,0,0.88),0_0_24px_rgba(255,255,255,0.12)]'
+                        ? 'border-[#74B1E2]/75 shadow-[0_20px_44px_rgba(0,0,0,0.88),0_0_26px_rgba(116,177,226,0.2)]'
                         : 'border-white/20 hover:border-white/45'
                     }`}
                   >
@@ -418,7 +420,7 @@ export function Card02Direction({
                         animate={{ scale: 1, opacity: 1 }}
                         transition={SPRING}
                         aria-hidden="true"
-                        className="absolute left-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-white text-black shadow"
+                        className="absolute left-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-[#74B1E2] text-[#040B16] shadow-[0_0_10px_rgba(116,177,226,0.55)]"
                       >
                         <Check className="h-2.5 w-2.5 stroke-[3]" />
                       </motion.span>
@@ -460,7 +462,7 @@ export function Card02Direction({
                   <>
                     <motion.path
                       d="M160 0 V9 H292 V20"
-                      stroke="rgba(255,255,255,0.85)"
+                      stroke="rgba(116,177,226,0.92)"
                       strokeWidth="1.6"
                       strokeDasharray="16 260"
                       animate={{ strokeDashoffset: [276, 0] }}
@@ -468,7 +470,7 @@ export function Card02Direction({
                     />
                     <motion.path
                       d="M160 0 V9 H28 V20"
-                      stroke="rgba(255,255,255,0.65)"
+                      stroke="rgba(116,177,226,0.72)"
                       strokeWidth="1.5"
                       strokeDasharray="14 260"
                       animate={{ strokeDashoffset: [274, 0] }}
@@ -497,7 +499,7 @@ export function Card02Direction({
                       }}
                       className={`flex min-h-[60px] flex-col justify-between rounded-xl border p-1.5 text-left transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:min-h-[66px] sm:p-2 ${
                         mapped
-                          ? 'border-white/40 bg-white/[0.1] text-white'
+                          ? 'border-[#74B1E2]/55 bg-[#74B1E2]/[0.1] text-[#F5F8FF] shadow-[inset_0_1px_0_rgba(116,177,226,0.22)]'
                           : 'll-glass-control border-white/12 text-white/70 hover:border-white/30'
                       }`}
                     >
@@ -508,7 +510,7 @@ export function Card02Direction({
                             key={lIdx}
                             animate={{
                               backgroundColor:
-                                mapped && lIdx === 0 ? 'rgba(255,255,255,0.88)' : 'rgba(255,255,255,0.22)',
+                                mapped && lIdx === 0 ? 'rgba(116,177,226,0.92)' : 'rgba(255,255,255,0.22)',
                               scaleX: mapped ? 1 : 0.72,
                             }}
                             transition={{ duration: 0.3, ease: EASE }}
@@ -628,7 +630,7 @@ export function Card03DesignBuild({
                       layoutId="build-vp-pill"
                       transition={prefersReducedMotion ? { duration: 0 } : SPRING}
                       aria-hidden="true"
-                      className="absolute inset-0 -z-10 rounded-full bg-[#F7F2EA] shadow-sm"
+                      className="absolute inset-0 -z-10 rounded-full bg-[#F0F6FF] shadow-sm"
                     />
                   )}
                   {vp.label}
@@ -652,7 +654,7 @@ export function Card03DesignBuild({
             className="flex h-4 shrink-0 items-center justify-between border-b border-white/10 bg-[#121216] px-2.5"
           >
             <div className="flex items-center gap-1">
-              <span className="h-1.5 w-1.5 rounded-full bg-white/30" />
+              <span className="h-1.5 w-1.5 rounded-full bg-[#74B1E2]/65" />
               <span className="h-1.5 w-1.5 rounded-full bg-white/30" />
               <span className="h-1.5 w-1.5 rounded-full bg-white/30" />
             </div>
@@ -669,7 +671,7 @@ export function Card03DesignBuild({
               <motion.div
                 animate={{ x: ['-120%', '240%'] }}
                 transition={{ duration: 2.6, repeat: Infinity, ease: EASE, repeatDelay: 0.8 }}
-                className="pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/16 to-transparent"
+                className="pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-[#DCE9F9]/20 to-transparent"
               />
             )}
 
@@ -681,13 +683,13 @@ export function Card03DesignBuild({
                   top: ['26%', '44%', '74%', '26%'],
                 }}
                 transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
-                className="pointer-events-none absolute z-20 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]"
+                className="pointer-events-none absolute z-20 drop-shadow-[0_2px_8px_rgba(116,177,226,0.45)]"
               >
                 <svg viewBox="0 0 18 18" className="h-3.5 w-3.5" fill="none">
                   <path
                     d="M2.5 2 L14.5 7.5 L8.8 9.4 L6.8 14.8 Z"
-                    fill="#FFFFFF"
-                    stroke="#0A0A0D"
+                    fill="#F0F6FF"
+                    stroke="#071122"
                     strokeWidth="1.2"
                     strokeLinejoin="round"
                   />
@@ -716,8 +718,8 @@ export function Card03DesignBuild({
         >
           {copied ? (
             <>
-              <Check className="h-3 w-3 text-white" aria-hidden="true" />
-              <span className="text-white">Copied</span>
+              <Check className="h-3 w-3 text-[#74B1E2]" aria-hidden="true" />
+              <span className="text-[#74B1E2]">Copied</span>
             </>
           ) : (
             <>
@@ -798,7 +800,11 @@ export function Card04AccessibilityLaunch({
       <div className="flex items-center justify-between gap-2 sm:gap-3">
         <div className="flex items-center gap-2">
           {/* Animated SVG Radial Completion Ring */}
-          <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 -rotate-90" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            className="h-5 w-5 shrink-0 -rotate-90 drop-shadow-[0_0_6px_rgba(116,177,226,0.52)]"
+            aria-hidden="true"
+          >
             <circle
               cx="12"
               cy="12"
@@ -812,7 +818,7 @@ export function Card04AccessibilityLaunch({
               cy="12"
               r="9"
               fill="none"
-              stroke="#FFFFFF"
+              stroke="#74B1E2"
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeDasharray="56.55"
@@ -827,7 +833,9 @@ export function Card04AccessibilityLaunch({
 
         <span
           aria-live="polite"
-          className="inline-flex shrink-0 items-center font-space-mono text-[10.5px] font-medium tracking-[0.04em] text-white/90 tabular-nums sm:text-[11px]"
+          className={`inline-flex shrink-0 items-center font-space-mono text-[10.5px] font-medium tracking-[0.04em] tabular-nums transition-colors sm:text-[11px] ${
+            totalVerified === LAUNCH_CHECKS.length ? 'text-[#74B1E2]' : 'text-white/90'
+          }`}
         >
           {totalVerified} of {LAUNCH_CHECKS.length} checked
         </span>
@@ -858,7 +866,7 @@ export function Card04AccessibilityLaunch({
                 }}
                 className={`relative z-0 flex min-h-[46px] items-center justify-between gap-1.5 rounded-xl border px-2.5 py-1.5 text-left text-[11px] leading-[1.2] transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090B] sm:min-h-[50px] sm:gap-2.5 sm:px-3 sm:py-2 sm:text-[12px] ${
                   passed
-                    ? 'border-white/38 bg-white/[0.1] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]'
+                    ? 'border-[#74B1E2]/50 bg-[#74B1E2]/[0.1] text-[#F5F8FF] shadow-[inset_0_1px_0_rgba(116,177,226,0.26)]'
                     : 'll-glass-control border-white/12 text-white/80 hover:border-white/30 hover:bg-white/[0.08] hover:text-white'
                 }`}
               >
@@ -867,7 +875,7 @@ export function Card04AccessibilityLaunch({
                     layoutId="wcag-focus-glint"
                     transition={SPRING}
                     aria-hidden="true"
-                    className="pointer-events-none absolute -inset-[2px] -z-10 rounded-[14px] border border-white/75 shadow-[0_0_16px_rgba(255,255,255,0.16)]"
+                    className="pointer-events-none absolute -inset-[2px] -z-10 rounded-[14px] border border-[#74B1E2]/80 shadow-[0_0_18px_rgba(116,177,226,0.24)]"
                   />
                 )}
 
@@ -875,7 +883,7 @@ export function Card04AccessibilityLaunch({
                   <Icon
                     aria-hidden="true"
                     className={`mt-0.5 h-3.5 w-3.5 shrink-0 transition-colors sm:mt-0 ${
-                      passed ? 'text-white' : 'text-white/60'
+                      passed ? 'text-[#74B1E2]' : 'text-white/60'
                     }`}
                   />
                   <span className="min-w-0">
@@ -887,9 +895,9 @@ export function Card04AccessibilityLaunch({
                 </span>
                 <span
                   aria-hidden="true"
-                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-all ${
                     passed
-                      ? 'border-white bg-white text-black'
+                      ? 'border-[#DCE9F9] bg-[#F0F6FF] text-[#071122] shadow-[0_0_10px_rgba(116,177,226,0.48)]'
                       : 'border-white/30 bg-transparent'
                   }`}
                 >
@@ -967,7 +975,7 @@ export function Card05Investment({
                 }}
                 className={`relative z-0 flex min-h-[44px] items-baseline justify-between gap-1.5 overflow-hidden rounded-xl border px-2.5 py-1.5 text-left transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:min-h-[48px] sm:gap-2 sm:px-3 sm:py-2 ${
                   active
-                    ? 'border-white/55 text-white shadow-[0_0_18px_rgba(255,255,255,0.08)]'
+                    ? 'border-[#74B1E2]/60 text-[#F5F8FF] shadow-[0_0_20px_rgba(116,177,226,0.18)]'
                     : 'll-glass-control border-white/12 text-white/80 hover:border-white/30 hover:bg-white/[0.08] hover:text-white'
                 }`}
               >
@@ -976,11 +984,11 @@ export function Card05Investment({
                     layoutId="investment-tier-highlight"
                     transition={prefersReducedMotion ? { duration: 0 } : SPRING}
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 -z-10 bg-white/[0.11]"
+                    className="pointer-events-none absolute inset-0 -z-10 bg-[#74B1E2]/[0.12]"
                   />
                 )}
                 <span className="text-[11.5px] font-medium leading-tight sm:text-[12.5px]">{tier.name}</span>
-                <span className={`shrink-0 font-space-mono text-[10.5px] tabular-nums sm:text-[11px] ${active ? 'text-white' : 'text-white/70'}`}>
+                <span className={`shrink-0 font-space-mono text-[10.5px] tabular-nums sm:text-[11px] ${active ? 'text-[#74B1E2]' : 'text-white/70'}`}>
                   {tier.rate}
                 </span>
               </motion.button>
@@ -1000,13 +1008,7 @@ export function Card05Investment({
             className="min-w-0 flex-1"
           >
             <div className="flex items-center gap-1.5 text-[10.5px] font-space-mono uppercase tracking-[0.08em] text-white/85 sm:text-[11px]">
-              <motion.span
-                animate={activeAnim ? { rotate: [0, 14, -14, 0] } : { rotate: 0 }}
-                transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-                className="inline-flex shrink-0"
-              >
-                <Sparkles className="h-3 w-3" aria-hidden="true" />
-              </motion.span>
+              <Clock className="h-3 w-3 shrink-0 text-[#74B1E2]" aria-hidden="true" />
               <span>{current.timeline}</span>
             </div>
             <p className="text-[11px] leading-[1.3] text-white/85 sm:text-[12.5px]">{current.note}</p>
@@ -1023,7 +1025,7 @@ export function Card05Investment({
             e.stopPropagation();
             onSelectPricing(current.id);
           }}
-          className="group relative inline-flex min-h-[38px] shrink-0 items-center gap-1 overflow-hidden rounded-full bg-[#F7F2EA] px-3 py-1.5 text-[11.5px] font-medium text-[#11100E] transition-colors hover:bg-white cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:min-h-[40px] sm:gap-1.5 sm:px-4 sm:text-[12.5px]"
+          className="group relative inline-flex min-h-[38px] shrink-0 items-center gap-1 overflow-hidden rounded-full bg-[#F0F6FF] px-3 py-1.5 text-[11.5px] font-medium text-[#071122] shadow-[0_6px_22px_rgba(116,177,226,0.34)] transition-colors hover:bg-white cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:min-h-[40px] sm:gap-1.5 sm:px-4 sm:text-[12.5px]"
         >
           {activeAnim && (
             <motion.span

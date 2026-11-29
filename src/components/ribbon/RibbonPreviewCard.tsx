@@ -1,5 +1,6 @@
+import { ArrowUpRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { WORLD_META, type RibbonProject } from './ribbonProjects';
+import type { RibbonProject } from './ribbonProjects';
 
 interface RibbonPreviewCardProps {
   project: RibbonProject;
@@ -696,11 +697,9 @@ export function RibbonPreviewCard({
   isHovered,
   onAssetReady,
 }: RibbonPreviewCardProps) {
-  const world = WORLD_META[project.world];
-
   return (
     <div
-      className="relative h-full w-full overflow-hidden rounded-[16px] bg-[#0E2A3B]"
+      className="relative h-full w-full overflow-hidden rounded-[16px] border border-[#74B1E2]/25 bg-[#081222] ring-1 ring-inset ring-white/12"
       style={{
         backfaceVisibility: 'hidden',
         WebkitBackfaceVisibility: 'hidden',
@@ -711,54 +710,29 @@ export function RibbonPreviewCard({
         <LaunchLayerSiteSurface project={project} onReady={onAssetReady} />
       </div>
 
-      {/* Subtle glass specular top-edge sheen */}
+      {/* Subtle glass specular top-edge sheen + optical hairline */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.08)_0%,rgba(255,255,255,0)_45%)]"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(140deg,rgba(220,233,249,0.12)_0%,rgba(116,177,226,0)_44%,rgba(0,0,0,0.22)_100%)]"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-[#74B1E2]/65 to-transparent"
       />
 
-      {/* Bottom-left Chip: 14px in, pill, rgba(0,0,0,.75), "No. 01".."No. 16" (fades out on hover) */}
-      <div
+      {/* Minimal Liquid-Glass Corner Arrow Affordance on Hover (zero text/name overlay) */}
+      <span
         aria-hidden="true"
-        className={`pointer-events-none absolute bottom-[14px] left-[14px] inline-flex items-center rounded-full bg-black/75 px-[10px] py-[5px] font-space-mono text-[12px] leading-none text-white transition-opacity duration-250 ease-out ${
-          isHovered ? 'opacity-0' : 'opacity-100'
-        }`}
-      >
-        <span className="tabular-nums">No. {project.number}</span>
-      </div>
-
-      {/* Hover Label Bar: 12px inset, radius 12px, world colour bg, --on text, clip-path left reveal */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-[12px] bottom-[12px] flex items-center justify-between gap-2.5 rounded-[12px] px-[14px] py-[10px]"
+        className="apple-liquid-pill pointer-events-none absolute bottom-2.5 right-2.5 flex h-7 w-7 items-center justify-center rounded-full text-[#F0F6FF]"
         style={{
-          backgroundColor: world.color,
-          color: world.onColor,
-          clipPath: isHovered ? 'inset(0% 0% 0% 0% round 12px)' : 'inset(0% 100% 0% 0% round 12px)',
-          transition: 'clip-path 500ms cubic-bezier(0.22, 1, 0.36, 1) 50ms',
+          transform: isHovered ? 'scale(1) translate3d(0, 0, 0)' : 'scale(0.78) translate3d(0, 4px, 0)',
+          opacity: isHovered ? 1 : 0,
+          transition:
+            'transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1) 60ms, opacity 280ms ease 40ms',
         }}
       >
-        <div className="min-w-0">
-          <div className="font-space-mono text-[10.5px] font-medium leading-none tracking-[0.12em] uppercase">
-            {world.label} · {project.category}
-          </div>
-          <div className="mt-1 truncate font-heading text-[21px] leading-[1.05]">
-            {project.title}
-          </div>
-        </div>
-
-        <span
-          className="shrink-0 font-sans text-[17px] leading-none"
-          style={{
-            transform: isHovered ? 'translate3d(0, 0, 0)' : 'translate3d(-6px, 6px, 0)',
-            opacity: isHovered ? 1 : 0,
-            transition:
-              'transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1) 150ms, opacity 350ms ease 150ms',
-          }}
-        >
-          &#8599;
-        </span>
-      </div>
+        <ArrowUpRight className="h-3.5 w-3.5 text-[#74B1E2]" aria-hidden="true" />
+      </span>
     </div>
   );
 }

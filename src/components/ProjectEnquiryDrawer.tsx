@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { X, Check } from 'lucide-react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { ArrowUpRight, Check, X } from 'lucide-react';
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import type { EnquiryTopic } from './Navbar';
 
 interface ProjectEnquiryDrawerProps {
@@ -149,19 +149,27 @@ export function ProjectEnquiryDrawer({
             animate={{ x: 0 }}
             exit={shouldReduceMotion ? { opacity: 0 } : { x: '100%' }}
             transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 flex h-full w-full max-w-lg flex-col justify-between overflow-y-auto border-l border-white/15 bg-black p-6 font-body text-white shadow-[-24px_0_70px_rgba(0,0,0,0.95)] md:p-10"
+            className="relative z-10 flex h-full w-full max-w-lg flex-col justify-between overflow-y-auto border-l border-[#74B1E2]/35 bg-[#060B16]/90 p-6 font-body text-white backdrop-blur-2xl shadow-[-24px_0_80px_rgba(0,0,0,0.95),-6px_0_46px_rgba(116,177,226,0.24)] md:p-10"
           >
+            <div
+              aria-hidden="true"
+              className="ll-ambient-bloom pointer-events-none absolute -top-20 right-0 -z-10 h-[340px] w-full blur-3xl"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#74B1E2]/85 to-transparent"
+            />
             <div>
-              <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-6">
+              <div className="flex items-start justify-between gap-4 border-b border-[#74B1E2]/24 pb-6">
                 <div>
-                  <p className="text-[12.5px] font-medium tracking-[0.02em] text-white/80">
+                  <p className="font-space-mono text-[10.5px] tracking-[0.18em] uppercase text-[#74B1E2]">
                     Tesselo · {initialTopic === 'General' ? 'New Project' : initialTopic}
                   </p>
                   <h2
                     id="enquiry-title"
-                    className="mt-2 font-heading text-4xl leading-none tracking-tight text-white"
+                    className="mt-2 font-heading text-4xl leading-none tracking-tight text-[#F5F8FF]"
                   >
-                    Start a <span className="italic text-[#F3E7D2]">conversation</span>
+                    Start a <span className="ll-remarkable-text italic">conversation</span>
                   </h2>
                 </div>
                 <button
@@ -208,27 +216,40 @@ export function ProjectEnquiryDrawer({
                       <span id="scope-label" className="text-[13px] font-medium text-white/95">
                         Which option fits best?
                       </span>
-                      <div
-                        role="group"
-                        aria-label="Currency selector"
-                        className="inline-flex rounded-full border border-white/20 bg-white/[0.03] p-0.5"
-                      >
-                        {(['USD', 'INR'] as const).map((curr) => (
-                          <button
-                            key={curr}
-                            type="button"
-                            aria-pressed={currency === curr}
-                            onClick={() => setCurrency(curr)}
-                            className={`min-h-[36px] rounded-full px-3.5 py-1 text-[12px] font-medium transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${
-                              currency === curr
-                                ? 'bg-[#F7F2EA] text-[#11100E]'
-                                : 'text-white/85 hover:text-white'
-                            }`}
-                          >
-                            {curr}
-                          </button>
-                        ))}
-                      </div>
+                      <LayoutGroup id="drawer-currency">
+                        <div
+                          role="group"
+                          aria-label="Currency selector"
+                          className="apple-liquid-pill inline-flex items-center p-1"
+                        >
+                          {(['USD', 'INR'] as const).map((curr) => {
+                            const selected = currency === curr;
+                            return (
+                              <button
+                                key={curr}
+                                type="button"
+                                aria-pressed={selected}
+                                onClick={() => setCurrency(curr)}
+                                className={`relative z-10 min-h-[34px] rounded-full px-3.5 py-1 font-space-mono text-[11px] tracking-[0.12em] transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                                  selected
+                                    ? 'font-medium text-[#071122]'
+                                    : 'text-white/80 hover:text-white'
+                                }`}
+                              >
+                                {selected && (
+                                  <motion.span
+                                    layoutId="drawer-currency-pill"
+                                    transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                                    aria-hidden="true"
+                                    className="absolute inset-0 -z-10 rounded-full bg-[#F0F6FF] shadow-[0_2px_14px_rgba(116,177,226,0.4)]"
+                                  />
+                                )}
+                                {curr}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </LayoutGroup>
                     </div>
 
                     <div role="radiogroup" aria-labelledby="scope-label" className="grid grid-cols-1 gap-2">
@@ -257,14 +278,18 @@ export function ProjectEnquiryDrawer({
                                 prevEl?.focus();
                               }
                             }}
-                            className={`flex min-h-[44px] items-center justify-between rounded-xl border px-4 py-3 text-left text-[13.5px] transition-all duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                            className={`flex min-h-[46px] items-center justify-between rounded-xl border px-4 py-3 text-left text-[13.5px] transition-all duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                               active
-                                ? 'border-white/65 bg-white/[0.1] text-white'
-                                : 'border-white/20 bg-transparent text-white/85 hover:border-white/45 hover:text-white'
+                                ? 'border-[#74B1E2]/60 bg-[#74B1E2]/[0.1] text-white shadow-[inset_0_1px_0_rgba(116,177,226,0.26)]'
+                                : 'border-white/14 bg-white/[0.02] text-white/80 hover:border-white/32 hover:bg-white/[0.04] hover:text-white'
                             }`}
                           >
                             <span className="font-medium">{tier.name}</span>
-                            <span className={`tabular-nums ${active ? 'text-white' : 'text-white/90'}`}>
+                            <span
+                              className={`font-space-mono text-[12px] tabular-nums ${
+                                active ? 'text-[#74B1E2]' : 'text-white/75'
+                              }`}
+                            >
                               {currency === 'USD' ? tier.usd : tier.inr}
                             </span>
                           </button>
@@ -289,8 +314,8 @@ export function ProjectEnquiryDrawer({
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Your name"
-                      className={`min-h-[44px] w-full rounded-xl border bg-white/[0.04] px-3.5 py-2.5 text-[14px] text-white placeholder-white/55 transition-colors focus:border-white/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${
-                        errorField === 'name' ? 'border-red-300/80' : 'border-white/25'
+                      className={`min-h-[44px] w-full rounded-xl border bg-[#0B0B0F] px-3.5 py-2.5 text-[14px] text-white placeholder-white/45 transition-colors focus:border-[#74B1E2]/75 focus:bg-[#0E0E13] focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                        errorField === 'name' ? 'border-red-300/80' : 'border-white/16'
                       }`}
                     />
                   </div>
@@ -311,8 +336,8 @@ export function ProjectEnquiryDrawer({
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@company.com"
-                      className={`min-h-[44px] w-full rounded-xl border bg-white/[0.04] px-3.5 py-2.5 text-[14px] text-white placeholder-white/60 transition-colors focus:border-white/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${
-                        errorField === 'email' ? 'border-red-300/80' : 'border-white/25'
+                      className={`min-h-[44px] w-full rounded-xl border bg-[#0B0B0F] px-3.5 py-2.5 text-[14px] text-white placeholder-white/45 transition-colors focus:border-[#74B1E2]/75 focus:bg-[#0E0E13] focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                        errorField === 'email' ? 'border-red-300/80' : 'border-white/16'
                       }`}
                     />
                   </div>
@@ -330,7 +355,7 @@ export function ProjectEnquiryDrawer({
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
                       placeholder="A few lines on what you are making, pages you need, and when you want to launch."
-                      className="w-full resize-none rounded-xl border border-white/25 bg-white/[0.04] px-3.5 py-2.5 text-[14px] text-white placeholder-white/55 transition-colors focus:border-white/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                      className="w-full resize-none rounded-xl border border-white/16 bg-[#0B0B0F] px-3.5 py-2.5 text-[14px] text-white placeholder-white/45 transition-colors focus:border-[#74B1E2]/75 focus:bg-[#0E0E13] focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                     />
                   </div>
 
@@ -342,9 +367,10 @@ export function ProjectEnquiryDrawer({
 
                   <button
                     type="submit"
-                    className="min-h-[44px] w-full rounded-full bg-[#F7F2EA] px-6 py-3 text-[13.5px] font-medium text-[#11100E] transition-colors duration-150 hover:bg-white cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                    className="group flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-[#F0F6FF] px-6 py-3 text-[13.5px] font-medium text-[#071122] shadow-[0_12px_32px_rgba(116,177,226,0.34)] transition-all duration-150 hover:bg-white cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                   >
-                    Send message
+                    <span>Send message</span>
+                    <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
                   </button>
                 </form>
               )}
