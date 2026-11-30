@@ -712,21 +712,37 @@ export function RibbonPreviewCard({
         <LaunchLayerSiteSurface project={project} onReady={onAssetReady} />
       </div>
 
-      {/* Corner World-Color Action Badge on Hover */}
-      <span
+      {/* World-Color Hover Label Bar (clip-path sweep from left 500ms +50ms delay, springing arrow 500ms +150ms delay) */}
+      <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-2.5 right-2.5 flex h-7 w-7 items-center justify-center rounded-full shadow-md"
+        className="pointer-events-none absolute inset-x-[12px] bottom-[12px] flex items-center justify-between gap-2 rounded-[12px] px-[14px] py-[11px]"
         style={{
           backgroundColor: world.color,
           color: world.onColor,
-          transform: isHovered ? 'scale(1) translate3d(0, 0, 0)' : 'scale(0.78) translate3d(0, 4px, 0)',
-          opacity: isHovered ? 1 : 0,
-          transition:
-            'transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1) 60ms, opacity 280ms ease 40ms',
+          clipPath: isHovered
+            ? 'inset(0% 0% 0% 0% round 12px)'
+            : 'inset(0% 100% 0% 0% round 12px)',
+          transition: 'clip-path 500ms cubic-bezier(0.22, 1, 0.36, 1) 50ms',
         }}
       >
-        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-      </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-space-mono text-[12px] font-medium leading-none tracking-[0.12em] uppercase opacity-75">
+            {world.label}
+          </p>
+          <p className="mt-1 truncate font-heading text-[22px] leading-[1.08] tracking-[-0.01em]">
+            {project.title}
+          </p>
+        </div>
+
+        <ArrowUpRight
+          className="h-5 w-5 shrink-0"
+          aria-hidden="true"
+          style={{
+            transform: isHovered ? 'translate3d(0, 0, 0)' : 'translate3d(-6px, 6px, 0)',
+            transition: 'transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1) 150ms',
+          }}
+        />
+      </div>
     </div>
   );
 }

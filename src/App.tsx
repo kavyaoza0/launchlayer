@@ -47,7 +47,7 @@ export default function App() {
         <motion.div
           aria-hidden="true"
           style={{ scaleX }}
-          className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-gradient-to-r from-[#5E92CC] via-[#74B1E2] to-[#F0F6FF] shadow-[0_0_12px_rgba(116,177,226,0.78)]"
+          className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-gradient-to-r from-[#5E92CC] via-[#74B1E2] to-[#F0F6FF]"
         />
       )}
 
@@ -66,7 +66,7 @@ export default function App() {
       />
 
       {/* Hero Wrapper with video background */}
-      <div className="relative -mt-[78px] flex min-h-dvh w-full flex-col overflow-x-clip bg-black pt-[78px] sm:-mt-[84px] sm:pt-[84px]">
+      <div className="relative -mt-[76px] flex min-h-dvh w-full flex-col overflow-x-clip bg-black pt-[76px] sm:-mt-[88px] sm:pt-[88px]">
         <HeroVideoBackground entranceDone={entranceDone} />
 
         <HeroSection onOpenEnquiry={handleOpenEnquiry} entranceDone={entranceDone} />

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUp, ArrowUpRight, Check } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, Check, Copy } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { EnquiryTopic } from './Navbar';
 import { TesseloMark } from './TesseloMark';
@@ -14,7 +14,7 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 
 const STUDIO_COLUMN = [
   { label: 'Our Work', target: 'work' },
-  { label: 'About Us', target: 'studio' },
+  { label: 'Studio Belief', target: 'studio' },
 ] as const;
 
 const PROCESS_COLUMN = [
@@ -94,16 +94,15 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
       aria-label="Tesselo Footer"
       className="ll-section-seam relative w-full overflow-hidden bg-black font-body text-white"
     >
-      {/* Top Heroic Editorial Typography Stage */}
-      <div className="relative flex w-full flex-col items-center justify-center px-5 pt-24 pb-20 sm:px-8 sm:pt-32 sm:pb-24 lg:pt-36 lg:pb-28">
-        <div className="relative z-10 flex w-full max-w-[920px] flex-col items-center text-center">
-          {/* Folded-Ribbon Studio Crest */}
+      {/* Top Heroic Closing Stage inside Unified Container */}
+      <div className="ll-container pt-20 pb-16 sm:pt-28 sm:pb-22 lg:pt-32 lg:pb-24">
+        <div className="relative flex flex-col items-center px-2 py-4 text-center">
           <motion.div
             initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 0.75, ease: EASE }}
-            className="mb-8 flex flex-col items-center gap-3"
+            className="mb-7 flex flex-col items-center gap-3 sm:mb-9"
           >
             <TesseloMark className="h-7 w-auto opacity-90 sm:h-8" />
             <motion.span
@@ -116,58 +115,56 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
             />
           </motion.div>
 
-          {/* Mixed Condensed High-Contrast Serif + Prismatic Calligraphic Lockup */}
           <h2 className="flex flex-col items-center select-none">
             <motion.span
-              initial={shouldReduceMotion ? false : { opacity: 0, x: 26 }}
+              initial={shouldReduceMotion ? false : { opacity: 0, x: 20 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.8, delay: 0.08, ease: EASE }}
-              className="font-heading text-[clamp(1.75rem,3.4vw,2.75rem)] font-normal uppercase leading-[0.88] tracking-[-0.025em] text-[#FBF9F5]/95 translate-x-[9%] sm:translate-x-[11%]"
+              className="font-heading text-[clamp(1.65rem,3.3vw,2.75rem)] font-normal uppercase leading-[0.88] tracking-[-0.025em] text-[#FBF9F5]/95 translate-x-[6%] sm:translate-x-[10%]"
             >
               Make Your
             </motion.span>
             <motion.span
-              initial={shouldReduceMotion ? false : { opacity: 0, x: -26 }}
+              initial={shouldReduceMotion ? false : { opacity: 0, x: -20 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.85, delay: 0.16, ease: EASE }}
-              className="-mt-0.5 font-heading text-[clamp(2.3rem,5vw,4.1rem)] font-normal uppercase leading-[0.84] tracking-[-0.03em] text-[#FBF9F5] -translate-x-[9%] sm:-translate-x-[11%]"
+              className="-mt-0.5 font-heading text-[clamp(2.2rem,5vw,4.1rem)] font-normal uppercase leading-[0.84] tracking-[-0.03em] text-[#FBF9F5] -translate-x-[6%] sm:-translate-x-[10%]"
             >
               Presence
             </motion.span>
 
-            {/* Flowing Calligraphic Focal Word with Holographic Liquid-Chrome Effect */}
             <motion.span
               initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.94, y: 12 }}
               whileInView={{ opacity: 1, scale: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.95, delay: 0.24, ease: EASE }}
-              className="relative -mt-3 -mb-2 px-6 py-2 sm:-mt-6 sm:-mb-3 sm:px-10 lg:-mt-7"
+              className="relative -mt-2 -mb-1 px-4 py-2 sm:-mt-5 sm:-mb-2 sm:px-10 lg:-mt-6"
             >
-              <span className="ll-script-shimmer relative inline-block px-4 py-1 font-script text-[clamp(4.1rem,11.5vw,9.2rem)] font-normal leading-[0.86] tracking-[0.01em]">
+              <span className="ll-script-shimmer relative inline-block px-3 py-1 font-script text-[clamp(3.85rem,11vw,8.8rem)] font-normal leading-[0.86] tracking-[0.01em]">
                 Remarkable
               </span>
             </motion.span>
 
             <motion.span
-              initial={shouldReduceMotion ? false : { opacity: 0, x: 24 }}
+              initial={shouldReduceMotion ? false : { opacity: 0, x: 20 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.85, delay: 0.34, ease: EASE }}
-              className="font-heading text-[clamp(2rem,4.3vw,3.55rem)] font-normal uppercase leading-[0.84] tracking-[-0.03em] text-[#FBF9F5]/95 translate-x-[8%] sm:translate-x-[11%]"
+              className="font-heading text-[clamp(1.9rem,4.2vw,3.5rem)] font-normal uppercase leading-[0.84] tracking-[-0.03em] text-[#FBF9F5]/95 translate-x-[6%] sm:translate-x-[10%]"
             >
               Worldwide
             </motion.span>
           </h2>
 
-          {/* Single Centered Obsidian Glass Pill CTA */}
+          {/* Balanced Action Pair */}
           <motion.div
             initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.75, delay: 0.38, ease: EASE }}
-            className="mt-9 flex flex-col items-center gap-4 sm:mt-11"
+            className="mt-9 flex w-full max-w-md flex-col items-stretch justify-center gap-3 sm:mt-11 sm:w-auto sm:max-w-none sm:flex-row sm:items-center sm:gap-4"
           >
             <motion.button
               type="button"
@@ -175,7 +172,7 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
               whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
               transition={{ type: 'spring', stiffness: 420, damping: 28 }}
               onClick={() => onOpenEnquiry('General')}
-              className="apple-liquid-pill group relative inline-flex min-h-[46px] items-center gap-3 overflow-hidden rounded-full px-7 py-3 font-space-mono text-[12px] tracking-[0.16em] uppercase text-white whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+              className="group relative inline-flex min-h-[48px] items-center justify-center gap-2.5 overflow-hidden rounded-full bg-[#F0F6FF] px-7 py-3 font-body text-[14px] font-medium text-[#071122] shadow-[0_10px_24px_rgba(0,0,0,0.85),inset_0_0_14px_rgba(116,177,226,0.3)] transition-colors hover:bg-white whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
             >
               {!shouldReduceMotion && (
                 <motion.span
@@ -185,47 +182,57 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
                   className="pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-[#74B1E2]/22 to-transparent"
                 />
               )}
-              <span className="relative z-10">Let&apos;s Talk</span>
+              <span className="relative z-10">Start a project</span>
               <ArrowUpRight
-                className="relative z-10 h-3.5 w-3.5 text-[#74B1E2] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white"
+                className="relative z-10 h-4 w-4 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                 aria-hidden="true"
               />
             </motion.button>
 
-            {/* Whisper-quiet unboxed studio line & inline copy email action */}
-            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-space-mono text-[11px] tracking-[0.08em] text-white/60">
-              <span>Ahmedabad, India · Working with clients worldwide</span>
-              <span aria-hidden="true" className="text-white/25">
-                ·
-              </span>
-              <button
-                type="button"
-                onClick={handleCopyEmail}
-                aria-label="Copy hello@tesselo.in email address"
-                className="inline-flex min-h-[44px] items-center gap-1.5 text-white/75 underline decoration-[#74B1E2]/45 underline-offset-4 transition-colors hover:text-[#74B1E2] hover:decoration-[#74B1E2] cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
-              >
-                {emailCopied ? (
-                  <>
-                    <Check className="h-3 w-3 text-[#74B1E2]" aria-hidden="true" />
-                    <span className="text-[#74B1E2]">Copied hello@tesselo.in</span>
-                  </>
-                ) : (
+            <button
+              type="button"
+              onClick={handleCopyEmail}
+              aria-label="Copy hello@tesselo.in email address"
+              className="apple-liquid-pill inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 py-3 font-space-mono text-[11.5px] tracking-[0.08em] text-white/90 transition-colors hover:text-white cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              {emailCopied ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-[#74B1E2]" aria-hidden="true" />
+                  <span className="text-[#74B1E2]">Copied hello@tesselo.in</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5 text-[#74B1E2]" aria-hidden="true" />
                   <span>hello@tesselo.in</span>
-                )}
-              </button>
-              <span className="sr-only" aria-live="polite">
-                {emailCopied ? 'Email hello@tesselo.in copied to clipboard' : ''}
-              </span>
-            </div>
+                </>
+              )}
+            </button>
+            <span className="sr-only" aria-live="polite">
+              {emailCopied ? 'Email hello@tesselo.in copied to clipboard' : ''}
+            </span>
           </motion.div>
         </div>
       </div>
 
-      {/* Bottom 5-Column Architectural Directory */}
-      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5 pt-4 pb-10 sm:px-8 sm:pb-12 lg:px-14">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-8 border-t border-white/[0.08] pt-12 sm:grid-cols-3 lg:grid-cols-5 lg:gap-x-10 lg:pt-14">
-          {/* Column 1: Studio */}
-          <div>
+      {/* Bottom 12-Column Architectural Directory */}
+      <div className="ll-container relative z-10 pb-10 sm:pb-12">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 border-t border-white/[0.1] pt-12 sm:grid-cols-4 lg:grid-cols-12 lg:gap-x-8 lg:pt-14">
+          {/* Studio Anchor Block */}
+          <div className="col-span-2 space-y-3 sm:col-span-4 lg:col-span-4 lg:pr-8">
+            <div className="flex items-center gap-2.5 font-heading text-[24px] leading-none text-[#F5F8FF]">
+              <TesseloMark className="h-5 w-auto" />
+              <span>
+                Tesselo<span className="ll-remarkable-text italic">.</span>
+              </span>
+            </div>
+            <p className="max-w-xs font-body text-[13.5px] leading-relaxed text-white/68">
+              Independent web design and engineering studio in Ahmedabad, crafting clear digital
+              experiences for clients worldwide.
+            </p>
+          </div>
+
+          {/* Studio */}
+          <div className="lg:col-span-2">
             <h3 className="mb-3 font-space-mono text-[10.5px] font-normal tracking-[0.18em] uppercase text-[#74B1E2]/85">
               Studio
             </h3>
@@ -238,7 +245,7 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
                       e.preventDefault();
                       scrollToTarget(item.target);
                     }}
-                    className="group inline-flex min-h-[44px] items-center font-space-mono text-[11px] tracking-[0.12em] uppercase text-white/85 transition-colors hover:text-white rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    className="group inline-flex min-h-[42px] items-center font-space-mono text-[11px] tracking-[0.12em] uppercase text-white/80 transition-colors hover:text-white rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                   >
                     <span className="relative py-0.5">
                       {item.label}
@@ -250,15 +257,6 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
                   </a>
                 </li>
               ))}
-            </ul>
-          </div>
-
-          {/* Column 2: How we work */}
-          <div>
-            <h3 className="mb-3 font-space-mono text-[10.5px] font-normal tracking-[0.18em] uppercase text-[#74B1E2]/85">
-              Guide
-            </h3>
-            <ul>
               {PROCESS_COLUMN.map((item) => (
                 <li key={item.target}>
                   <a
@@ -267,7 +265,7 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
                       e.preventDefault();
                       scrollToTarget(item.target);
                     }}
-                    className="group inline-flex min-h-[44px] items-center font-space-mono text-[11px] tracking-[0.12em] uppercase text-white/85 transition-colors hover:text-white rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    className="group inline-flex min-h-[42px] items-center font-space-mono text-[11px] tracking-[0.12em] uppercase text-white/80 transition-colors hover:text-white rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                   >
                     <span className="relative py-0.5">
                       {item.label}
@@ -282,8 +280,8 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
             </ul>
           </div>
 
-          {/* Column 3: Packages */}
-          <div>
+          {/* Options */}
+          <div className="lg:col-span-2">
             <h3 className="mb-3 font-space-mono text-[10.5px] font-normal tracking-[0.18em] uppercase text-[#74B1E2]/85">
               Options
             </h3>
@@ -293,7 +291,7 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
                   <button
                     type="button"
                     onClick={() => onOpenEnquiry('Pricing', tier.id)}
-                    className="group inline-flex min-h-[44px] items-center text-left font-space-mono text-[11px] tracking-[0.1em] uppercase text-white/85 transition-colors hover:text-white tabular-nums cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    className="group inline-flex min-h-[42px] items-center text-left font-space-mono text-[11px] tracking-[0.1em] uppercase text-white/80 transition-colors hover:text-white tabular-nums cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                   >
                     <span className="relative py-0.5">
                       {tier.label}
@@ -308,16 +306,16 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
             </ul>
           </div>
 
-          {/* Column 4: Direct & Legal */}
-          <div>
+          {/* Legal & Contact */}
+          <div className="lg:col-span-2">
             <h3 className="mb-3 font-space-mono text-[10.5px] font-normal tracking-[0.18em] uppercase text-[#74B1E2]/85">
-              Contact
+              Direct
             </h3>
             <ul>
               <li>
                 <a
                   href="mailto:hello@tesselo.in"
-                  className="group inline-flex min-h-[44px] items-center font-space-mono text-[11px] tracking-[0.12em] uppercase text-white/85 transition-colors hover:text-white rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  className="group inline-flex min-h-[42px] items-center font-space-mono text-[11px] tracking-[0.12em] uppercase text-white/80 transition-colors hover:text-white rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                   <span className="relative py-0.5">
                     Email us
@@ -332,7 +330,7 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
                 <button
                   type="button"
                   onClick={() => setActivePolicy('privacy')}
-                  className="group inline-flex min-h-[44px] items-center font-space-mono text-[11px] tracking-[0.12em] uppercase text-white/85 transition-colors hover:text-white cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  className="group inline-flex min-h-[42px] items-center font-space-mono text-[11px] tracking-[0.12em] uppercase text-white/80 transition-colors hover:text-white cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                   <span className="relative py-0.5">
                     Privacy
@@ -347,7 +345,7 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
                 <button
                   type="button"
                   onClick={() => setActivePolicy('cookies')}
-                  className="group inline-flex min-h-[44px] items-center font-space-mono text-[11px] tracking-[0.12em] uppercase text-white/85 transition-colors hover:text-white cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  className="group inline-flex min-h-[42px] items-center font-space-mono text-[11px] tracking-[0.12em] uppercase text-white/80 transition-colors hover:text-white cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                   <span className="relative py-0.5">
                     Cookies
@@ -361,12 +359,12 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
             </ul>
           </div>
 
-          {/* Column 5: Social */}
-          <div className="col-span-2 sm:col-span-1">
+          {/* Social */}
+          <div className="lg:col-span-2">
             <h3 className="mb-3 font-space-mono text-[10.5px] font-normal tracking-[0.18em] uppercase text-[#74B1E2]/85">
               Social
             </h3>
-            <ul className="flex flex-wrap gap-x-6 sm:block">
+            <ul>
               {SOCIAL_LINKS.map((social) => (
                 <li key={social.label}>
                   <a
@@ -374,7 +372,7 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={social.ariaLabel}
-                    className="group inline-flex min-h-[44px] items-center gap-1.5 font-space-mono text-[11px] tracking-[0.12em] uppercase text-white/85 transition-colors hover:text-white rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    className="group inline-flex min-h-[42px] items-center gap-1.5 font-space-mono text-[11px] tracking-[0.12em] uppercase text-white/80 transition-colors hover:text-white rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                   >
                     <span className="relative py-0.5">
                       {social.label}
@@ -394,29 +392,28 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
           </div>
         </div>
 
-        {/* Minimal Ground Bar */}
-        <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-white/[0.1] pt-6 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-3 text-[13px] tracking-[0.01em] text-white/60">
-            <TesseloMark className="h-3.5 w-auto opacity-85" />
-            <p>© 2026 Tesselo. Designed and built with care.</p>
-          </div>
+        {/* Bottom Copyright & Back-to-Top Row */}
+        <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-white/[0.1] pt-6 sm:flex-row sm:items-center">
+          <p className="text-[13px] text-white/55">
+            © 2026 Tesselo. Designed and built with care in Ahmedabad.
+          </p>
 
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             aria-label="Back to top"
-            className="group inline-flex min-h-[44px] items-center gap-1.5 text-[13px] font-medium tracking-[0.01em] text-white/85 transition-colors hover:text-white cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="apple-liquid-pill group inline-flex min-h-[40px] items-center gap-2 rounded-full px-4 py-1.5 text-[12.5px] font-medium text-white/85 transition-colors hover:text-white cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <span>Back to top</span>
             <ArrowUp
-              className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5"
+              className="h-3.5 w-3.5 text-[#74B1E2] transition-transform duration-200 group-hover:-translate-y-0.5"
               aria-hidden="true"
             />
           </button>
         </div>
       </div>
 
-      {/* Accessible Legal Info Modal with Smooth Motion Entrance */}
+      {/* Accessible Legal Info Modal */}
       <AnimatePresence>
         {activePolicy && (
           <motion.div

@@ -50,8 +50,8 @@ export function PhilosophyRevealSection() {
       if (rect.bottom < -80 || rect.top > vh + 80) return;
 
       // Illuminate smoothly as the section scrolls from lower viewport into reading center
-      const startTop = vh * 0.82;
-      const endTop = vh * 0.18;
+      const startTop = vh * 0.84;
+      const endTop = vh * 0.24;
       const rawProgress = (startTop - rect.top) / Math.max(startTop - endTop, 1);
       const progress = Math.max(0, Math.min(1, rawProgress));
 
@@ -105,12 +105,13 @@ export function PhilosophyRevealSection() {
       id="studio"
       ref={sectionRef}
       aria-labelledby="philosophy-heading"
-      className="ll-section-seam relative w-full bg-black py-20 text-white sm:py-28 md:py-36"
+      className="ll-section-seam ll-section-pad relative w-full bg-black text-white"
     >
-      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-14">
+      <div className="ll-container relative z-10">
+        {/* Primary Architectural Manifesto Card */}
         <div
           onPointerMove={handleGlassPointerMove}
-          className="apple-liquid-glass group/philo relative rounded-[32px] p-6 sm:p-10 lg:p-14"
+          className="apple-liquid-glass group/philo relative rounded-[28px] p-6 sm:rounded-[34px] sm:p-10 lg:p-14 xl:p-16"
         >
           {!prefersReducedMotion && (
             <div
@@ -122,8 +123,9 @@ export function PhilosophyRevealSection() {
               }}
             />
           )}
+
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
-            {/* Left Editorial Sidebar Index */}
+            {/* Left Editorial Index */}
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -132,7 +134,7 @@ export function PhilosophyRevealSection() {
               className="relative flex flex-col justify-between pb-6 lg:col-span-3 lg:pr-8 lg:pb-0"
             >
               <div>
-                <span className="ll-remarkable-text block font-heading text-[2.5rem] italic leading-none">
+                <span className="ll-remarkable-text block font-heading text-[2.5rem] italic leading-none sm:text-[3rem]">
                   01
                 </span>
                 <p className="mt-3 font-space-mono text-[10.5px] font-normal tracking-[0.22em] uppercase text-[#74B1E2]">
@@ -148,71 +150,73 @@ export function PhilosophyRevealSection() {
                 />
               </div>
 
-              <p className="mt-6 hidden font-body text-[13.5px] leading-relaxed text-white/65 lg:block">
-                Calm craft, clear language, and websites made to last.
+              <p className="mt-5 font-body text-[14px] leading-relaxed text-white/70 lg:mt-8">
+                Calm craft, honest words, and fast websites built to hold attention.
               </p>
 
-              {/* Subtle gradient edge instead of hard box rule */}
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-[#74B1E2]/35 via-white/10 to-transparent lg:inset-x-auto lg:inset-y-0 lg:right-0 lg:h-auto lg:w-px lg:bg-gradient-to-b lg:from-transparent lg:via-[#74B1E2]/30 lg:to-transparent"
               />
             </motion.div>
 
-          {/* Right Monumental Statement */}
-          <div className="lg:col-span-9 lg:pl-2">
-            <h2
-              id="philosophy-heading"
-              className="font-heading text-[clamp(2rem,min(4.7vw,6.5dvh),4.35rem)] font-normal leading-[1.08] tracking-[-0.015em] text-[#FBF9F5] [text-wrap:balance]"
-            >
-              <span className="sr-only">{STATEMENT}</span>
-              <span aria-hidden="true">
-                {STATEMENT_WORDS.map((word, index) => (
-                  <Fragment key={`${word}-${index}`}>
-                    <span
-                      ref={(el) => {
-                        wordRefs.current[index] = el;
-                      }}
-                      style={{
-                        opacity: BASE_OPACITY,
-                        transition: 'opacity 220ms cubic-bezier(0.16, 1, 0.3, 1)',
-                      }}
-                      className={`will-change-[opacity] ${
-                        EMPHASIS_INDICES.has(index) ? 'll-remarkable-text italic' : ''
-                      }`}
-                    >
-                      {word}
-                    </span>
-                    {index < STATEMENT_WORDS.length - 1 ? ' ' : null}
-                  </Fragment>
-                ))}
-              </span>
-            </h2>
+            {/* Right Monumental Statement */}
+            <div className="lg:col-span-9 lg:pl-2">
+              <h2
+                id="philosophy-heading"
+                className="font-heading text-[clamp(2rem,min(4.7vw,6.8dvh),4.45rem)] font-normal leading-[1.08] tracking-[-0.015em] text-[#FBF9F5] [text-wrap:balance]"
+              >
+                <span className="sr-only">{STATEMENT}</span>
+                <span aria-hidden="true">
+                  {STATEMENT_WORDS.map((word, index) => (
+                    <Fragment key={`${word}-${index}`}>
+                      <span
+                        ref={(el) => {
+                          wordRefs.current[index] = el;
+                        }}
+                        style={{
+                          opacity: BASE_OPACITY,
+                          transition: 'opacity 220ms cubic-bezier(0.16, 1, 0.3, 1)',
+                        }}
+                        className={`will-change-[opacity] ${
+                          EMPHASIS_INDICES.has(index) ? 'll-remarkable-text italic' : ''
+                        }`}
+                      >
+                        {word}
+                      </span>
+                      {index < STATEMENT_WORDS.length - 1 ? ' ' : null}
+                    </Fragment>
+                  ))}
+                </span>
+              </h2>
 
-            <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.75, delay: 0.12, ease: EASE }}
-              className="relative mt-10 flex w-full flex-wrap items-center justify-between gap-3 pt-5 md:mt-14 md:pt-6"
-            >
-              <motion.span
-                aria-hidden="true"
-                initial={prefersReducedMotion ? false : { scaleX: 0 }}
-                whileInView={{ scaleX: 1 }}
+              <motion.div
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.9, delay: 0.1, ease: EASE }}
-                className="pointer-events-none absolute inset-x-0 top-0 h-px origin-left bg-gradient-to-r from-[#74B1E2]/35 via-white/10 to-transparent"
-              />
-              <p className="font-space-mono text-[10.5px] font-normal tracking-[0.18em] uppercase text-white/65 sm:text-[11px]">
-                Tesselo <span className="mx-1.5 text-[#74B1E2]/85">·</span> Based in Ahmedabad{' '}
-                <span className="mx-1.5 text-[#74B1E2]/85">·</span> Working worldwide
-              </p>
-              <span aria-hidden="true" className="ll-remarkable-text hidden font-heading text-[20px] italic sm:inline">
-                Crafted for real people
-              </span>
-            </motion.div>
-          </div>
+                transition={{ duration: 0.75, delay: 0.12, ease: EASE }}
+                className="relative mt-8 flex w-full flex-wrap items-center justify-between gap-3 pt-5 sm:mt-12 sm:pt-6"
+              >
+                <motion.span
+                  aria-hidden="true"
+                  initial={prefersReducedMotion ? false : { scaleX: 0 }}
+                  whileInView={{ scaleX: 1 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.9, delay: 0.1, ease: EASE }}
+                  className="pointer-events-none absolute inset-x-0 top-0 h-px origin-left bg-gradient-to-r from-[#74B1E2]/35 via-white/10 to-transparent"
+                />
+                <p className="font-space-mono text-[10.5px] font-normal tracking-[0.16em] uppercase text-white/65 sm:text-[11px]">
+                  Tesselo <span className="mx-1.5 text-[#74B1E2]/85">·</span> Ahmedabad{' '}
+                  <span className="mx-1.5 text-[#74B1E2]/85">·</span> Serving teams globally
+                </p>
+                <span
+                  aria-hidden="true"
+                  className="ll-remarkable-text hidden font-heading text-[21px] italic sm:inline"
+                >
+                  Crafted for real people
+                </span>
+              </motion.div>
+            </div>
           </div>
         </div>
       </div>
