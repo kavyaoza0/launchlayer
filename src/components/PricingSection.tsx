@@ -1,5 +1,5 @@
 import type { PointerEvent, ReactNode } from 'react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowDownRight, ArrowUpRight, Check } from 'lucide-react';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import { cn } from '@/lib/utils';
@@ -163,16 +163,33 @@ function PricingCard({
   onSelect?: (tierId: string) => void;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
-  const [spot, setSpot] = useState({ x: -500, y: -500 });
+  const spotRafRef = useRef(0);
+  const spotPendingRef = useRef<{ x: number; y: number } | null>(null);
   const shouldReduceMotion = !!useReducedMotion();
+
+  useEffect(() => {
+    return () => {
+      if (spotRafRef.current) window.cancelAnimationFrame(spotRafRef.current);
+    };
+  }, []);
 
   const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
     if (shouldReduceMotion || e.pointerType === 'touch') return;
     const rect = e.currentTarget.getBoundingClientRect();
-    setSpot({
+    spotPendingRef.current = {
       x: e.clientX - rect.left,
       y: e.clientY - rect.top,
-    });
+    };
+    if (!spotRafRef.current) {
+      spotRafRef.current = window.requestAnimationFrame(() => {
+        spotRafRef.current = 0;
+        const p = spotPendingRef.current;
+        const el = cardRef.current;
+        if (!p || !el) return;
+        el.style.setProperty('--sx', `${p.x.toFixed(1)}px`);
+        el.style.setProperty('--sy', `${p.y.toFixed(1)}px`);
+      });
+    }
   };
 
   return (
@@ -204,17 +221,17 @@ function PricingCard({
             }
       }
       className={cn(
-        'apple-liquid-glass group relative flex h-full flex-col overflow-hidden rounded-[26px] p-6 transition-[background-color,box-shadow,border-color] duration-300 sm:rounded-[28px] sm:p-7',
+        'apple-liquid-glass group relative flex h-full flex-col overflow-hidden rounded-[26px] p-6 will-change-transform transition-[background-color,border-color] duration-200 sm:rounded-[28px] sm:p-7',
         plan.featured
-          ? 'border-[#74B1E2]/60 shadow-[0_22px_52px_rgba(0,0,0,0.92),inset_0_0_32px_rgba(116,177,226,0.26)] hover:shadow-[0_28px_64px_rgba(0,0,0,0.96),inset_0_0_40px_rgba(116,177,226,0.32)]'
-          : 'shadow-[0_18px_42px_rgba(0,0,0,0.9),inset_0_0_20px_rgba(116,177,226,0.14)] hover:shadow-[0_24px_56px_rgba(0,0,0,0.94),inset_0_0_28px_rgba(116,177,226,0.22)]'
+          ? 'border-[#74B1E2]/60 shadow-[0_22px_52px_rgba(0,0,0,0.92),inset_0_0_32px_rgba(116,177,226,0.26)]'
+          : 'shadow-[0_18px_42px_rgba(0,0,0,0.9),inset_0_0_20px_rgba(116,177,226,0.14)]'
       )}
     >
       {/* Editorial Light-Leak Wash */}
       <div
         aria-hidden="true"
         className={cn(
-          'pointer-events-none absolute inset-0 transition-opacity duration-500 ease-out',
+          'pointer-events-none absolute inset-0 transition-opacity duration-400 ease-out',
           plan.featured ? 'opacity-50 group-hover:opacity-100' : 'opacity-20 group-hover:opacity-100'
         )}
         style={{
@@ -227,19 +244,20 @@ function PricingCard({
       <span
         aria-hidden="true"
         className={cn(
-          'pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent to-transparent transition-opacity duration-500',
+          'pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent to-transparent transition-opacity duration-300',
           plan.featured
             ? 'via-[#74B1E2] opacity-95 group-hover:opacity-100'
             : 'via-[#74B1E2]/55 opacity-50 group-hover:via-[#74B1E2]/90 group-hover:opacity-100'
         )}
       />
 
-      {/* Pointer-Follow Local Light Wash */}
+      {/* Pointer-Follow Local Light Wash (zero-rerender CSS var driven) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-400 group-hover:opacity-100"
+        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
         style={{
-          background: `radial-gradient(360px circle at ${spot.x}px ${spot.y}px, rgba(116,177,226,0.14), transparent 64%)`,
+          background:
+            'radial-gradient(360px circle at var(--sx, -500px) var(--sy, -500px), rgba(116,177,226,0.14), transparent 64%)',
         }}
       />
 
@@ -359,9 +377,9 @@ function PricingCard({
             onClick={() => onSelect?.(plan.name.toLowerCase())}
             aria-label={`${plan.cta} — ${plan.name} website starting at ${plan.usd} or ${plan.inr}`}
             className={cn(
-              'group/btn relative flex min-h-[46px] w-full cursor-pointer items-center justify-between overflow-hidden rounded-full px-5 font-body text-[13.5px] font-medium tracking-[0.01em] transition-all duration-300 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black',
+              'group/btn relative flex min-h-[46px] w-full cursor-pointer items-center justify-between overflow-hidden rounded-full px-5 font-body text-[13.5px] font-medium tracking-[0.01em] transition-[transform,background-color,border-color] duration-200 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black',
               plan.featured
-                ? 'bg-[#F0F6FF] text-[#071122] hover:bg-white shadow-[0_10px_24px_rgba(0,0,0,0.82),inset_0_0_14px_rgba(116,177,226,0.28)] group-hover:shadow-[0_12px_28px_rgba(0,0,0,0.88),inset_0_0_18px_rgba(116,177,226,0.36)]'
+                ? 'bg-[#F0F6FF] text-[#071122] hover:bg-white shadow-[0_10px_24px_rgba(0,0,0,0.82),inset_0_0_14px_rgba(116,177,226,0.28)]'
                 : 'apple-liquid-pill text-white hover:scale-[1.015]'
             )}
           >

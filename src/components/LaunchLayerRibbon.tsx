@@ -61,6 +61,25 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
   const flipRefs = useRef<(HTMLDivElement | null)[]>([]);
   const tiltRefs = useRef<(HTMLDivElement | null)[]>([]);
   const autoSnapLockUntilRef = useRef(0);
+  const metricsRef = useRef({
+    vw: typeof window !== 'undefined' ? window.innerWidth || 1440 : 1440,
+    vh: typeof window !== 'undefined' ? window.innerHeight || 900 : 900,
+    frameCenterY: typeof window !== 'undefined' ? (window.innerHeight || 900) * 0.5 : 450,
+  });
+  const hoveredCardRectRef = useRef<{ left: number; top: number; width: number; height: number } | null>(null);
+  const slotCacheRef = useRef(
+    Array.from({ length: TOTAL_SLOTS }, () => ({
+      hiddenByIntro: false,
+      transform: '',
+      opacity: '',
+      visibility: '',
+      pointerEvents: '',
+      ariaHidden: '',
+      zIndex: '',
+      flipTransform: '',
+      tiltTransform: '',
+    }))
+  );
 
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [isDraggingUI, setIsDraggingUI] = useState(false);
@@ -455,12 +474,42 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
     };
   }, []);
 
+  // Cache viewport and sticky frame center outside the 60fps loop to prevent forced layout thrashing
+  useEffect(() => {
+    const updateMetrics = () => {
+      const vw = window.innerWidth || 1440;
+      const vh = window.innerHeight || 900;
+      const frame = frameRef.current;
+      let frameCenterY = vh * 0.5;
+      if (frame) {
+        const rect = frame.getBoundingClientRect();
+        frameCenterY = rect.top + rect.height * 0.5;
+      }
+      metricsRef.current = { vw, vh, frameCenterY };
+    };
+
+    updateMetrics();
+    window.addEventListener('resize', updateMetrics, { passive: true });
+    window.addEventListener('scroll', updateMetrics, { passive: true });
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateMetrics) : null;
+    if (ro && frameRef.current) ro.observe(frameRef.current);
+
+    return () => {
+      window.removeEventListener('resize', updateMetrics);
+      window.removeEventListener('scroll', updateMetrics);
+      ro?.disconnect();
+    };
+  }, []);
+
   // Main 60fps reference geometry, spring physics, formation & expansion loop
   useEffect(() => {
     let rafId = 0;
     let lastTime = performance.now();
     let loaderDoneTimer: number | null = null;
     let expansionDoneTimer: number | null = null;
+    let prevLensPersp = '';
+    let prevLensOrigin = '';
+    let prevRingTransform = '';
 
     const tick = (now: number) => {
       const s = stateRef.current;
@@ -517,15 +566,11 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
       const e = s.introComplete ? 1 : s.expansion;
       const f = s.introComplete ? 1 : s.formation;
 
-      // 2. Determine hover slowdown factor E (skip expensive elementFromPoint on touch/mobile devices)
-      s.frameCounter = (s.frameCounter + 1) % 3;
-      let overCard = s.hoveredIdx !== null;
-      if (!s.isCoarseOrMobile && s.frameCounter === 0 && s.introComplete && s.pointerClientX > -100) {
-        const hit = document.elementFromPoint(s.pointerClientX, s.pointerClientY);
-        overCard = Boolean(hit?.closest?.('[data-ribbon-card="true"]'));
-      }
+      // 2. Smooth hover slowdown factor E using pointerenter/leave state (zero elementFromPoint layout hits)
+      const overCard = s.introComplete && s.hoveredIdx !== null && !s.isDragging;
       const targetE = overCard ? 0.2 : 1;
       s.E += (targetE - s.E) * Math.min(1, 0.08 * k);
+      if (Math.abs(targetE - s.E) < 0.001) s.E = targetE;
 
       // 3. Rotation target m + spring-damped angle g (stiffness 150, damping 27, mass 1)
       if (!s.prefersReducedMotion) {
@@ -535,19 +580,23 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
           s.m += 0.3 * s.E * k;
         }
 
-        const force = (s.m - s.g) * 150;
-        const accel = force - s.gVel * 27;
-        s.gVel += accel * dtSec;
-        s.g += s.gVel * dtSec;
+        const diffG = s.m - s.g;
+        if (Math.abs(diffG) < 0.001 && Math.abs(s.gVel) < 0.005) {
+          s.g = s.m;
+          s.gVel = 0;
+        } else {
+          const force = diffG * 150;
+          const accel = force - s.gVel * 27;
+          s.gVel += accel * dtSec;
+          s.g += s.gVel * dtSec;
+        }
       } else {
         s.g = s.m;
         s.gVel = 0;
       }
 
-      // 4. Aspect-ratio-continuous Ring Geometry inside full 100dvh frame so entrance formation
-      //    fits 100% inside mobile viewports and seamlessly interpolates to exploration scale
-      const vw = window.innerWidth || 1440;
-      const vh = window.innerHeight || 900;
+      // 4. Aspect-ratio-continuous Ring Geometry from cached viewport metrics (zero layout reads in tick)
+      const { vw, vh, frameCenterY } = metricsRef.current;
       const isMobileViewport = vw < 640;
 
       const introScaleW = (vw - (isMobileViewport ? 36 : 48)) / (isMobileViewport ? 1180 : 1020);
@@ -570,30 +619,41 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
       const cardScale = 0.5 + (2.06 - 0.5) * (e * e);
 
       const A = responsiveScale;
-      const frameRect = frameRef.current?.getBoundingClientRect();
-      const frameCenterY = frameRect ? frameRect.top + frameRect.height / 2 : vh * 0.5;
       const introOff = (isMobileViewport ? 0.47 : 0.44) * vh - frameCenterY;
       const introOffset = introOff * (1 - e) + anchor * A;
       const introX = (isMobileViewport ? 48 : 140) * Math.sin(rollRad) * A;
       const centerScale = A;
 
       if (lensRef.current) {
-        lensRef.current.style.perspective = `${(perspective * A).toFixed(2)}px`;
-        lensRef.current.style.perspectiveOrigin = `50% calc(50% + ${(introOff * (1 - e)).toFixed(2)}px)`;
+        const nextPersp = `${(perspective * A).toFixed(2)}px`;
+        const nextOrigin = `50% calc(50% + ${(introOff * (1 - e)).toFixed(2)}px)`;
+        if (nextPersp !== prevLensPersp) {
+          lensRef.current.style.perspective = nextPersp;
+          prevLensPersp = nextPersp;
+        }
+        if (nextOrigin !== prevLensOrigin) {
+          lensRef.current.style.perspectiveOrigin = nextOrigin;
+          prevLensOrigin = nextOrigin;
+        }
       }
 
       if (ringCenterRef.current) {
-        ringCenterRef.current.style.transform = `translate3d(${introX.toFixed(2)}px, ${introOffset.toFixed(
+        const nextRingTransform = `translate3d(${introX.toFixed(2)}px, ${introOffset.toFixed(
           2
         )}px, 0px) rotateZ(${rollDeg.toFixed(3)}deg) rotateX(${tiltDeg.toFixed(
           3
         )}deg) scale3d(${centerScale.toFixed(4)}, ${centerScale.toFixed(4)}, ${A.toFixed(4)})`;
+        if (nextRingTransform !== prevRingTransform) {
+          ringCenterRef.current.style.transform = nextRingTransform;
+          prevRingTransform = nextRingTransform;
+        }
       }
 
-      // 5. Place all 16 cards around cylinder + hover tilt springs
+      // 5. Place all 16 cards around cylinder + hover tilt springs (dirty-checked DOM writes)
       const rotForSlots = s.introComplete ? s.g : 0;
       let frontBestIdx = 0;
       let frontBestAbsR = 999;
+      const slotCaches = slotCacheRef.current;
 
       for (let slot = 0; slot < TOTAL_SLOTS; slot++) {
         const cardEl = slotRefs.current[slot];
@@ -601,13 +661,23 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
         const tiltEl = tiltRefs.current[slot];
         if (!cardEl) continue;
 
+        const cache = slotCaches[slot];
+
         if (!s.introStarted && !s.prefersReducedMotion) {
-          cardEl.style.opacity = '0';
-          cardEl.style.visibility = 'hidden';
-          cardEl.style.pointerEvents = 'none';
-          cardEl.setAttribute('aria-hidden', 'true');
+          if (!cache.hiddenByIntro) {
+            cardEl.style.opacity = '0';
+            cardEl.style.visibility = 'hidden';
+            cardEl.style.pointerEvents = 'none';
+            cardEl.setAttribute('aria-hidden', 'true');
+            cache.hiddenByIntro = true;
+            cache.opacity = '0';
+            cache.visibility = 'hidden';
+            cache.pointerEvents = 'none';
+            cache.ariaHidden = 'true';
+          }
           continue;
         }
+        cache.hiddenByIntro = false;
 
         // Exact slot angle in [-180, 180)
         const raw = (360 * slot) / TOTAL_SLOTS + rotForSlots + 180;
@@ -639,19 +709,50 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
         const visible = !behindCamera && !outsideArc && appear > 0.005 && arcFade > 0.01;
         const isInteractiveCard = s.introComplete && visible;
 
-        cardEl.style.transform = `translate3d(${x.toFixed(2)}px, 0px, ${z.toFixed(
-          2
-        )}px) rotateY(${lDeg.toFixed(3)}deg) scale(${cardScale.toFixed(4)})`;
-        cardEl.style.opacity = visible ? (appear * arcFade).toFixed(3) : '0';
-        cardEl.style.visibility = visible ? 'visible' : 'hidden';
-        cardEl.style.pointerEvents = isInteractiveCard ? 'auto' : 'none';
-        cardEl.setAttribute('aria-hidden', isInteractiveCard ? 'false' : 'true');
-        cardEl.style.zIndex = String(Math.round(3000 - z));
+        const nextVis = visible ? 'visible' : 'hidden';
+        const nextOpacity = visible ? (appear * arcFade).toFixed(3) : '0';
+        const nextPE = isInteractiveCard ? 'auto' : 'none';
+        const nextAriaHidden = isInteractiveCard ? 'false' : 'true';
+        const nextZ = String(Math.round(3000 - z));
+
+        if (visible || cache.visibility !== 'hidden') {
+          const nextTransform = `translate3d(${x.toFixed(2)}px, 0px, ${z.toFixed(
+            2
+          )}px) rotateY(${lDeg.toFixed(3)}deg) scale(${cardScale.toFixed(4)})`;
+          if (nextTransform !== cache.transform) {
+            cardEl.style.transform = nextTransform;
+            cache.transform = nextTransform;
+          }
+        }
+        if (nextOpacity !== cache.opacity) {
+          cardEl.style.opacity = nextOpacity;
+          cache.opacity = nextOpacity;
+        }
+        if (nextVis !== cache.visibility) {
+          cardEl.style.visibility = nextVis;
+          cache.visibility = nextVis;
+        }
+        if (nextPE !== cache.pointerEvents) {
+          cardEl.style.pointerEvents = nextPE;
+          cache.pointerEvents = nextPE;
+        }
+        if (nextAriaHidden !== cache.ariaHidden) {
+          cardEl.setAttribute('aria-hidden', nextAriaHidden);
+          cache.ariaHidden = nextAriaHidden;
+        }
+        if (nextZ !== cache.zIndex) {
+          cardEl.style.zIndex = nextZ;
+          cache.zIndex = nextZ;
+        }
 
         // Flip face if past camera focal threshold
         if (flipEl) {
           const shouldFlip = z > (radius * radius) / perspective;
-          flipEl.style.transform = shouldFlip ? 'rotateY(180deg)' : 'rotateY(0deg)';
+          const nextFlip = shouldFlip ? 'rotateY(180deg)' : 'rotateY(0deg)';
+          if (nextFlip !== cache.flipTransform) {
+            flipEl.style.transform = nextFlip;
+            cache.flipTransform = nextFlip;
+          }
         }
 
         // Per-card hover tilt spring (stiffness 180, damping 24)
@@ -661,20 +762,46 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
             ts.tx = 0;
             ts.ty = 0;
             ts.z = 0;
+            ts.vx = 0;
+            ts.vy = 0;
+            ts.vz = 0;
           } else {
-            const fx = (ts.targetX - ts.tx) * 180 - ts.vx * 24;
-            const fy = (ts.targetY - ts.ty) * 180 - ts.vy * 24;
-            const fz = (ts.targetZ - ts.z) * 180 - ts.vz * 24;
-            ts.vx += fx * dtSec;
-            ts.vy += fy * dtSec;
-            ts.vz += fz * dtSec;
-            ts.tx += ts.vx * dtSec;
-            ts.ty += ts.vy * dtSec;
-            ts.z += ts.vz * dtSec;
+            const dxT = ts.targetX - ts.tx;
+            const dyT = ts.targetY - ts.ty;
+            const dzT = ts.targetZ - ts.z;
+            if (
+              Math.abs(dxT) < 0.01 &&
+              Math.abs(dyT) < 0.01 &&
+              Math.abs(dzT) < 0.01 &&
+              Math.abs(ts.vx) < 0.02 &&
+              Math.abs(ts.vy) < 0.02 &&
+              Math.abs(ts.vz) < 0.02
+            ) {
+              ts.tx = ts.targetX;
+              ts.ty = ts.targetY;
+              ts.z = ts.targetZ;
+              ts.vx = 0;
+              ts.vy = 0;
+              ts.vz = 0;
+            } else {
+              const fx = dxT * 180 - ts.vx * 24;
+              const fy = dyT * 180 - ts.vy * 24;
+              const fz = dzT * 180 - ts.vz * 24;
+              ts.vx += fx * dtSec;
+              ts.vy += fy * dtSec;
+              ts.vz += fz * dtSec;
+              ts.tx += ts.vx * dtSec;
+              ts.ty += ts.vy * dtSec;
+              ts.z += ts.vz * dtSec;
+            }
           }
-          tiltEl.style.transform = `translate3d(0px, 0px, ${ts.z.toFixed(2)}px) rotateX(${ts.tx.toFixed(
+          const nextTilt = `translate3d(0px, 0px, ${ts.z.toFixed(2)}px) rotateX(${ts.tx.toFixed(
             2
           )}deg) rotateY(${ts.ty.toFixed(2)}deg)`;
+          if (nextTilt !== cache.tiltTransform) {
+            tiltEl.style.transform = nextTilt;
+            cache.tiltTransform = nextTilt;
+          }
         }
       }
 
@@ -763,8 +890,8 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
 
   const handleCardPointerMove = (slot: number, e: ReactPointerEvent<HTMLAnchorElement>) => {
     const s = stateRef.current;
-    if (!s.introComplete || s.isDragging) return;
-    const rect = e.currentTarget.getBoundingClientRect();
+    if (!s.introComplete || s.isDragging || s.isCoarseOrMobile || s.prefersReducedMotion) return;
+    const rect = hoveredCardRectRef.current ?? e.currentTarget.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const nx = clamp((e.clientX - rect.left) / rect.width - 0.5, -0.5, 0.5);
     const ny = clamp((e.clientY - rect.top) / rect.height - 0.5, -0.5, 0.5);
@@ -774,20 +901,25 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
     ts.targetZ = 45;
   };
 
-  const handleCardEnter = (slot: number) => {
+  const handleCardEnter = (slot: number, el?: HTMLAnchorElement | null) => {
     if (!stateRef.current.introComplete) return;
     stateRef.current.hoveredIdx = slot;
+    if (el) {
+      const r = el.getBoundingClientRect();
+      hoveredCardRectRef.current = { left: r.left, top: r.top, width: r.width, height: r.height };
+    }
     setHoveredIndex(slot);
   };
 
   const handleCardLeave = (slot: number) => {
     const s = stateRef.current;
-    s.hoveredIdx = null;
+    if (s.hoveredIdx === slot) s.hoveredIdx = null;
+    hoveredCardRectRef.current = null;
     const ts = s.tilts[slot];
     ts.targetX = 0;
     ts.targetY = 0;
     ts.targetZ = 0;
-    setHoveredIndex(null);
+    setHoveredIndex((prev) => (prev === slot ? null : prev));
   };
 
   const handleCardClick = (e: ReactMouseEvent<HTMLAnchorElement>) => {
@@ -952,7 +1084,7 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
 
                   {/* Tens digit (hidden while < 10) */}
                   <span
-                    className={`relative inline-block h-[1em] overflow-hidden transition-all duration-200 ${
+                    className={`relative inline-block h-[1em] overflow-hidden transition-[width,opacity] duration-200 ${
                       displayPercent >= 10 ? 'w-[0.65em] opacity-100' : 'w-0 opacity-0'
                     }`}
                   >
@@ -1059,15 +1191,15 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
                     target="_blank"
                     rel="noopener noreferrer"
                     tabIndex={introComplete && focusedIndex === slotIdx ? 0 : -1}
-                    onPointerEnter={() => handleCardEnter(slotIdx)}
+                    onPointerEnter={(e) => handleCardEnter(slotIdx, e.currentTarget)}
                     onPointerMove={(e) => handleCardPointerMove(slotIdx, e)}
                     onPointerLeave={() => handleCardLeave(slotIdx)}
                     onClick={handleCardClick}
                     onKeyDown={handleKeyDown}
-                    onFocus={() => {
+                    onFocus={(e) => {
                       if (introComplete) {
                         rotateToSlot(slotIdx, true);
-                        handleCardEnter(slotIdx);
+                        handleCardEnter(slotIdx, e.currentTarget);
                       }
                     }}
                     onBlur={() => handleCardLeave(slotIdx)}
@@ -1094,28 +1226,19 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
                           tiltRefs.current[slotIdx] = el;
                         }}
                         className="preserve-3d relative h-full w-full rounded-[16px] shadow-[0_18px_36px_-24px_rgba(0,0,0,0.45)]"
-                        style={
-                          isCoarseOrMobile
-                            ? undefined
-                            : {
-                                WebkitBoxReflect:
-                                  'below 10px linear-gradient(transparent 52%, rgba(255,255,255,0.28))',
-                              }
-                        }
                       >
-                        {/* Outer World-Color Hover Rim (inset -9px, 3px border, world glow, clip-path sweep in .55s on hover) */}
+                        {/* Outer World-Color Hover Rim (inset -9px, 3px border, clip-path sweep in .55s on hover) */}
                         <span
                           aria-hidden="true"
-                          className="pointer-events-none absolute -inset-[9px] rounded-[24px] border-[3px]"
+                          className="pointer-events-none absolute -inset-[9px] rounded-[24px] border-[3px] will-change-[clip-path,opacity]"
                           style={{
                             borderColor: world.color,
-                            boxShadow: isHovered
-                              ? `0 40px 80px -30px ${world.color}`
-                              : 'none',
+                            opacity: isHovered ? 1 : 0,
                             clipPath: isHovered
                               ? 'inset(0% 0% 0% 0% round 24px)'
                               : 'inset(0% 100% 0% 0% round 24px)',
-                            transition: 'clip-path 550ms cubic-bezier(0.22, 1, 0.36, 1)',
+                            transition:
+                              'clip-path 550ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease-out',
                           }}
                         />
 
@@ -1162,7 +1285,7 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
           {introComplete && (
             <div
               aria-hidden="true"
-              className={`apple-liquid-pill pointer-events-none absolute bottom-[max(3.6vh,calc(env(safe-area-inset-bottom)+14px))] left-1/2 z-40 inline-flex -translate-x-1/2 items-center gap-2.5 rounded-full px-4 py-1.5 font-space-mono text-[10px] tracking-[0.18em] uppercase transition-all duration-200 sm:text-[10.5px] ${
+              className={`apple-liquid-pill pointer-events-none absolute bottom-[max(3.6vh,calc(env(safe-area-inset-bottom)+14px))] left-1/2 z-40 inline-flex -translate-x-1/2 items-center gap-2.5 rounded-full px-4 py-1.5 font-space-mono text-[10px] tracking-[0.18em] uppercase transition-[transform,color] duration-200 sm:text-[10.5px] ${
                 isDraggingUI ? 'scale-[0.98] text-white' : 'text-white/75'
               }`}
             >

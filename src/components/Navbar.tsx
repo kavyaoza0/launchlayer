@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { TesseloMark } from './TesseloMark';
+import { TesseloMark, TesseloWordmark } from './TesseloMark';
 
 export type EnquiryTopic = 'General' | 'Work' | 'Services' | 'Pricing' | 'Studio' | 'Contact';
 
@@ -99,8 +99,8 @@ export function Navbar({ onOpenEnquiry, onNavigatePresentation, entranceDone = t
       transition={{ duration: 0.72, ease: EASE }}
       className="ll-container pointer-events-none relative z-40 pt-4 sm:pt-6"
     >
-      <div className="apple-liquid-pill pointer-events-auto flex items-center justify-between gap-4 rounded-full px-4 py-2 sm:px-6 md:gap-8 md:py-2.5">
-        {/* Zone 1: Single-line Brand Wordmark */}
+      <div className="apple-liquid-pill pointer-events-auto flex items-center justify-between gap-3 rounded-full px-3.5 py-1.5 sm:px-6 md:gap-8 md:py-2.5">
+        {/* Zone 1: Refresh Intro Animation Brand Lockup */}
         <a
           href="#top"
           aria-label="Tesselo — Back to top"
@@ -108,12 +108,11 @@ export function Navbar({ onOpenEnquiry, onNavigatePresentation, entranceDone = t
             e.preventDefault();
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
-          className="group inline-flex min-h-[44px] items-center gap-2.5 font-heading text-[24px] leading-none tracking-[-0.015em] text-[#F5F8FF] whitespace-nowrap shrink-0 transition-opacity hover:opacity-90 sm:text-[27px] focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black rounded-sm"
+          className="group inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap shrink-0 transition-opacity hover:opacity-90 sm:gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black rounded-sm"
         >
-          <TesseloMark className="h-[18px] w-auto transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105 sm:h-[20px]" />
-          <span>
-            Tesselo<span className="ll-remarkable-text italic">.</span>
-          </span>
+          <TesseloMark className="h-[17px] w-auto drop-shadow-[0_4px_12px_rgba(116,177,226,0.34)] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105 sm:h-[23px]" />
+          <TesseloWordmark className="h-[11px] w-auto sm:h-[15px]" />
+          <span className="sr-only">Tesselo</span>
         </a>
 
         {/* Zone 2: Clean typographic navigation links */}
@@ -158,7 +157,7 @@ export function Navbar({ onOpenEnquiry, onNavigatePresentation, entranceDone = t
           <button
             type="button"
             onClick={() => onOpenEnquiry('General')}
-            className="inline-flex min-h-[40px] items-center rounded-full bg-[#F0F6FF] px-4 py-2 font-body text-[13px] font-medium text-[#071122] shadow-[0_8px_22px_rgba(0,0,0,0.78),inset_0_0_12px_rgba(116,177,226,0.28)] transition-colors hover:bg-white whitespace-nowrap shrink-0 cursor-pointer sm:hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="inline-flex min-h-[38px] items-center rounded-full bg-[#F0F6FF] px-3.5 py-1.5 font-body text-[12px] font-medium text-[#071122] shadow-[0_8px_22px_rgba(0,0,0,0.78),inset_0_0_12px_rgba(116,177,226,0.28)] transition-colors hover:bg-white whitespace-nowrap shrink-0 cursor-pointer sm:hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             Start project
           </button>

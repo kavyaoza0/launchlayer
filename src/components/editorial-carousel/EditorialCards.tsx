@@ -679,11 +679,11 @@ export function Card03DesignBuild({
             {activeAnim && (
               <motion.div
                 animate={{
-                  left: ['18%', '68%', '46%', '18%'],
-                  top: ['26%', '44%', '74%', '26%'],
+                  x: [36, 154, 102, 36],
+                  y: [18, 36, 62, 18],
                 }}
                 transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
-                className="pointer-events-none absolute z-20 drop-shadow-[0_2px_8px_rgba(116,177,226,0.45)]"
+                className="pointer-events-none absolute left-0 top-0 z-20 will-change-transform drop-shadow-[0_2px_8px_rgba(116,177,226,0.45)]"
               >
                 <svg viewBox="0 0 18 18" className="h-3.5 w-3.5" fill="none">
                   <path

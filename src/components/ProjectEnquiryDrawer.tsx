@@ -126,45 +126,42 @@ export function ProjectEnquiryDrawer({
   return (
     <AnimatePresence>
       {isOpen && (
-        <LayoutGroup id="project-enquiry-drawer">
-          <div
-            className="fixed inset-0 z-50 flex justify-end"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="enquiry-title"
-          >
-            {/* Backdrop */}
-            <motion.div
-              initial={shouldReduceMotion ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-              onClick={resetAndClose}
-              className="fixed inset-0 bg-black/75 backdrop-blur-sm"
-            />
+        <div
+          className="fixed inset-0 z-50 flex justify-end"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="enquiry-title"
+        >
+          {/* Backdrop */}
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            onClick={resetAndClose}
+            className="fixed inset-0 bg-black/75 backdrop-blur-sm will-change-[opacity]"
+          />
 
-            {/* Panel */}
-            <motion.aside
-              ref={drawerPanelRef}
-              layout={!shouldReduceMotion}
-              initial={shouldReduceMotion ? false : { opacity: 0, x: 40, scale: 0.94 }}
-              animate={{ opacity: 1, x: 0, scale: 1 }}
-              exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, x: 32, scale: 0.96 }}
-              transition={
-                shouldReduceMotion
-                  ? { duration: 0 }
-                  : {
-                      type: 'spring',
-                      stiffness: 360,
-                      damping: 32,
-                      mass: 0.9,
-                      opacity: { duration: 0.22, ease: [0.16, 1, 0.3, 1] },
-                      layout: { duration: 0.28, ease: [0.16, 1, 0.3, 1] },
-                    }
-              }
-              style={{ transformOrigin: 'right center' }}
-              className="relative z-10 flex h-full w-full max-w-lg flex-col justify-between overflow-y-auto border-l border-[#74B1E2]/35 bg-[#060B16]/90 p-5 font-body text-white backdrop-blur-2xl shadow-[-24px_0_80px_rgba(0,0,0,0.95),inset_1px_0_28px_rgba(116,177,226,0.18)] sm:p-8 lg:p-10"
-            >
+          {/* Panel */}
+          <motion.aside
+            ref={drawerPanelRef}
+            initial={shouldReduceMotion ? false : { opacity: 0, x: 40, scale: 0.96 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, x: 32, scale: 0.97 }}
+            transition={
+              shouldReduceMotion
+                ? { duration: 0 }
+                : {
+                    type: 'spring',
+                    stiffness: 380,
+                    damping: 34,
+                    mass: 0.85,
+                    opacity: { duration: 0.2, ease: [0.16, 1, 0.3, 1] },
+                  }
+            }
+            style={{ transformOrigin: 'right center' }}
+            className="relative z-10 flex h-full w-full max-w-lg flex-col justify-between overflow-y-auto border-l border-[#74B1E2]/35 bg-[#060B16]/92 p-5 font-body text-white backdrop-blur-md will-change-transform shadow-[-24px_0_80px_rgba(0,0,0,0.95),inset_1px_0_28px_rgba(116,177,226,0.18)] sm:p-8 lg:p-10"
+          >
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#74B1E2]/85 to-transparent"
@@ -201,11 +198,10 @@ export function ProjectEnquiryDrawer({
                   {submitted ? (
                     <motion.div
                       key="enquiry-submitted"
-                      layout={!shouldReduceMotion}
-                      initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.96, y: 8 }}
+                      initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.97, y: 8 }}
                       animate={{ opacity: 1, scale: 1, y: 0 }}
-                      exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: -6 }}
-                      transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                      exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: -6 }}
+                      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
                       role="status"
                       aria-live="polite"
                       className="apple-liquid-glass mt-8 rounded-[24px] p-6"
@@ -221,7 +217,7 @@ export function ProjectEnquiryDrawer({
                       <button
                         type="button"
                         onClick={resetAndClose}
-                        className="apple-liquid-pill mt-6 min-h-[44px] rounded-full px-6 py-2.5 text-[13px] font-medium text-white transition-all duration-150 hover:scale-[1.02] active:scale-[0.98] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                        className="apple-liquid-pill mt-6 min-h-[44px] rounded-full px-6 py-2.5 text-[13px] font-medium text-white transition-[transform,background-color] duration-150 hover:scale-[1.02] active:scale-[0.98] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                       >
                         Back to site
                       </button>
@@ -229,10 +225,9 @@ export function ProjectEnquiryDrawer({
                   ) : (
                     <motion.form
                       key="enquiry-form"
-                      layout={!shouldReduceMotion}
-                      initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.98 }}
+                      initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.985 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
+                      exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.985 }}
                       transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
                       onSubmit={handleSubmit}
                       noValidate
@@ -406,7 +401,6 @@ export function ProjectEnquiryDrawer({
 
                       {errorMessage && (
                         <motion.p
-                          layout={!shouldReduceMotion}
                           initial={shouldReduceMotion ? false : { opacity: 0, y: -4 }}
                           animate={{ opacity: 1, y: 0 }}
                           id="enquiry-error"
@@ -419,7 +413,7 @@ export function ProjectEnquiryDrawer({
 
                       <button
                         type="submit"
-                        className="group flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-[#F0F6FF] px-6 py-3 text-[13.5px] font-medium text-[#071122] shadow-[0_10px_24px_rgba(0,0,0,0.8),inset_0_0_14px_rgba(116,177,226,0.28)] transition-all duration-150 hover:bg-white cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                        className="group flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-[#F0F6FF] px-6 py-3 text-[13.5px] font-medium text-[#071122] shadow-[0_10px_24px_rgba(0,0,0,0.8),inset_0_0_14px_rgba(116,177,226,0.28)] transition-[transform,background-color] duration-150 hover:bg-white active:scale-[0.98] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                       >
                         <span>Send message</span>
                         <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
@@ -429,10 +423,7 @@ export function ProjectEnquiryDrawer({
                 </AnimatePresence>
               </div>
 
-              <motion.div
-                layout={!shouldReduceMotion}
-                className="mt-8 border-t border-white/15 pt-4 text-[12.5px] font-normal text-white/75"
-              >
+              <div className="mt-8 border-t border-white/15 pt-4 text-[12.5px] font-normal text-white/75">
                 Based in Ahmedabad, India · Working with clients worldwide · Direct:{' '}
                 <a
                   href="mailto:hello@tesselo.in"
@@ -440,10 +431,9 @@ export function ProjectEnquiryDrawer({
                 >
                   hello@tesselo.in
                 </a>
-              </motion.div>
+              </div>
             </motion.aside>
           </div>
-        </LayoutGroup>
       )}
     </AnimatePresence>
   );

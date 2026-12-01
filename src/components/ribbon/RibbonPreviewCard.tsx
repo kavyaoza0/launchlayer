@@ -730,10 +730,11 @@ export function RibbonPreviewCard({
       {/* World-Color Hover Label Bar (clip-path sweep from left 500ms +50ms delay, springing arrow 500ms +150ms delay) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-[12px] bottom-[12px] flex items-center justify-between gap-2 rounded-[12px] px-[14px] py-[11px]"
+        className="pointer-events-none absolute inset-x-[12px] bottom-[12px] flex items-center justify-between gap-2 rounded-[12px] px-[14px] py-[11px] will-change-[clip-path]"
         style={{
           backgroundColor: world.color,
           color: world.onColor,
+          transform: 'translateZ(0)',
           clipPath: isHovered
             ? 'inset(0% 0% 0% 0% round 12px)'
             : 'inset(0% 100% 0% 0% round 12px)',
@@ -750,7 +751,7 @@ export function RibbonPreviewCard({
         </div>
 
         <ArrowUpRight
-          className="h-5 w-5 shrink-0"
+          className="h-5 w-5 shrink-0 will-change-transform"
           aria-hidden="true"
           style={{
             transform: isHovered ? 'translate3d(0, 0, 0)' : 'translate3d(-6px, 6px, 0)',

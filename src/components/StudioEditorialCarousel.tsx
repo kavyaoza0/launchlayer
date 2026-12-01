@@ -74,6 +74,19 @@ export function StudioEditorialCarousel({
   const [isSectionVisible, setIsSectionVisible] = useState(false);
   const [isMobileViewport, setIsMobileViewport] = useState(false);
 
+  const lastTrackTxRef = useRef('');
+  const lastCardCacheRef = useRef(
+    Array.from({ length: TOTAL_STAGES }, () => ({ transform: '', opacity: '', rimOpacity: '' }))
+  );
+  const spotRafRef = useRef(0);
+  const spotPendingRef = useRef<{ el: HTMLElement; x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (spotRafRef.current) window.cancelAnimationFrame(spotRafRef.current);
+    };
+  }, []);
+
   const handleTrackProgress = useCallback((progress: number) => {
     const track = localTrackRef.current;
     if (!track) return;
@@ -81,10 +94,15 @@ export function StudioEditorialCarousel({
     const { contentLeft, maxTravel } = metricsRef.current;
     const t = progress / Math.max(TOTAL_STAGES - 1, 1);
     const tx = contentLeft - t * maxTravel;
-    track.style.transform = `translate3d(${tx.toFixed(2)}px, 0, 0)`;
+    const nextTrackTransform = `translate3d(${tx.toFixed(2)}px, 0, 0)`;
+    if (nextTrackTransform !== lastTrackTxRef.current) {
+      track.style.transform = nextTrackTransform;
+      lastTrackTxRef.current = nextTrackTransform;
+    }
 
     const reduced = prefersReducedMotionRef.current;
     const isMobile = isCoarseOrMobileRef.current;
+    const cache = lastCardCacheRef.current;
     for (let i = 0; i < TOTAL_STAGES; i++) {
       const card = cardRefs.current[i];
       if (!card) continue;
@@ -93,25 +111,37 @@ export function StudioEditorialCarousel({
       const focus = clamp(1 - Math.abs(dist), 0, 1);
       const smoothFocus = focus * focus * (3 - 2 * focus);
 
-      if (reduced) {
-        card.style.transform = 'none';
-        card.style.opacity = '1';
-      } else if (isMobile) {
+      let nextTransform = 'none';
+      let nextOpacity = '1';
+      if (!reduced && isMobile) {
         const scale = 0.96 + 0.04 * smoothFocus;
         const opacity = 0.52 + 0.48 * smoothFocus;
-        card.style.transform = `scale3d(${scale.toFixed(4)}, ${scale.toFixed(4)}, 1)`;
-        card.style.opacity = opacity.toFixed(3);
-      } else {
+        nextTransform = `scale3d(${scale.toFixed(4)}, ${scale.toFixed(4)}, 1)`;
+        nextOpacity = opacity.toFixed(3);
+      } else if (!reduced) {
         const scale = 0.945 + 0.055 * smoothFocus;
         const rotateY = clamp(dist * -4.2, -5.5, 5.5);
         const opacity = 0.44 + 0.56 * smoothFocus;
-        card.style.transform = `scale3d(${scale.toFixed(4)}, ${scale.toFixed(4)}, 1) rotateY(${rotateY.toFixed(2)}deg)`;
-        card.style.opacity = opacity.toFixed(3);
+        nextTransform = `scale3d(${scale.toFixed(4)}, ${scale.toFixed(4)}, 1) rotateY(${rotateY.toFixed(2)}deg)`;
+        nextOpacity = opacity.toFixed(3);
+      }
+
+      if (nextTransform !== cache[i].transform) {
+        card.style.transform = nextTransform;
+        cache[i].transform = nextTransform;
+      }
+      if (nextOpacity !== cache[i].opacity) {
+        card.style.opacity = nextOpacity;
+        cache[i].opacity = nextOpacity;
       }
 
       const rim = rimRefs.current[i];
       if (rim) {
-        rim.style.opacity = smoothFocus.toFixed(3);
+        const nextRim = smoothFocus.toFixed(3);
+        if (nextRim !== cache[i].rimOpacity) {
+          rim.style.opacity = nextRim;
+          cache[i].rimOpacity = nextRim;
+        }
       }
     }
   }, []);
@@ -311,9 +341,19 @@ export function StudioEditorialCarousel({
   };
 
   const handleCardSpotlightMove = (e: React.PointerEvent<HTMLElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-    e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+    if (isCoarseOrMobileRef.current || prefersReducedMotionRef.current || e.pointerType === 'touch') return;
+    const el = e.currentTarget;
+    const rect = el.getBoundingClientRect();
+    spotPendingRef.current = { el, x: e.clientX - rect.left, y: e.clientY - rect.top };
+    if (!spotRafRef.current) {
+      spotRafRef.current = window.requestAnimationFrame(() => {
+        spotRafRef.current = 0;
+        const p = spotPendingRef.current;
+        if (!p) return;
+        p.el.style.setProperty('--mx', `${p.x.toFixed(1)}px`);
+        p.el.style.setProperty('--my', `${p.y.toFixed(1)}px`);
+      });
+    }
   };
 
   return (
@@ -427,10 +467,10 @@ export function StudioEditorialCarousel({
                   onClick={() => {
                     if (!isActive) scrollToSlide(idx);
                   }}
-                  className={`apple-liquid-glass group/card relative flex min-h-[365px] w-[88vw] shrink-0 flex-col justify-between rounded-[28px] transition-shadow duration-300 ease-out sm:min-h-[420px] sm:w-[70vw] sm:rounded-[34px] md:w-[54vw] md:will-change-[transform,opacity] lg:min-h-[445px] lg:w-[44vw] max-w-[590px] ${
+                  className={`apple-liquid-glass group/card relative flex min-h-[365px] w-[88vw] shrink-0 flex-col justify-between rounded-[28px] transition-[border-color] duration-200 ease-out sm:min-h-[420px] sm:w-[70vw] sm:rounded-[34px] md:w-[54vw] md:will-change-[transform,opacity] lg:min-h-[445px] lg:w-[44vw] max-w-[590px] shadow-[0_20px_48px_rgba(0,0,0,0.88),inset_0_0_24px_rgba(116,177,226,0.18)] ${
                     isActive
-                      ? 'shadow-[0_24px_56px_rgba(0,0,0,0.92),inset_0_0_28px_rgba(116,177,226,0.2)]'
-                      : 'shadow-[0_14px_32px_rgba(0,0,0,0.82),inset_0_0_16px_rgba(116,177,226,0.12)] cursor-pointer'
+                      ? 'border-[#74B1E2]/45'
+                      : 'cursor-pointer'
                   }`}
                 >
                   <div

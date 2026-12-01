@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowUp, ArrowUpRight, Check, Copy } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { EnquiryTopic } from './Navbar';
-import { TesseloMark } from './TesseloMark';
+import { TesseloMark, TesseloWordmark } from './TesseloMark';
 
 interface OfflineFooterProps {
   onOpenEnquiry: (topic?: EnquiryTopic, tierId?: string) => void;
@@ -104,7 +104,7 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
             transition={{ duration: 0.75, ease: EASE }}
             className="mb-7 flex flex-col items-center gap-3 sm:mb-9"
           >
-            <TesseloMark className="h-7 w-auto opacity-90 sm:h-8" />
+            <TesseloMark className="h-7 w-auto opacity-95 drop-shadow-[0_6px_18px_rgba(116,177,226,0.34)] sm:h-8" />
             <motion.span
               aria-hidden="true"
               initial={shouldReduceMotion ? false : { scaleY: 0 }}
@@ -140,9 +140,9 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
               whileInView={{ opacity: 1, scale: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.95, delay: 0.24, ease: EASE }}
-              className="relative -mt-2 -mb-1 px-4 py-2 sm:-mt-5 sm:-mb-2 sm:px-10 lg:-mt-6"
+              className="relative -mt-1 -mb-1 px-4 py-2 sm:-mt-3 sm:-mb-2 sm:px-10 lg:-mt-4"
             >
-              <span className="ll-script-shimmer relative inline-block px-3 py-1 font-script text-[clamp(3.85rem,11vw,8.8rem)] font-normal leading-[0.86] tracking-[0.01em]">
+              <span className="ll-script-shimmer pointer-events-none relative -mx-7 -my-9 inline-block px-10 py-10 font-script text-[clamp(3.85rem,11vw,8.8rem)] font-normal leading-[0.96] tracking-[0.01em] [filter:drop-shadow(0_0_22px_rgba(116,177,226,0.44))] sm:-mx-11 sm:-my-11 sm:px-14 sm:py-12">
                 Remarkable
               </span>
             </motion.span>
@@ -219,11 +219,10 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 border-t border-white/[0.1] pt-12 sm:grid-cols-4 lg:grid-cols-12 lg:gap-x-8 lg:pt-14">
           {/* Studio Anchor Block */}
           <div className="col-span-2 space-y-3 sm:col-span-4 lg:col-span-4 lg:pr-8">
-            <div className="flex items-center gap-2.5 font-heading text-[24px] leading-none text-[#F5F8FF]">
-              <TesseloMark className="h-5 w-auto" />
-              <span>
-                Tesselo<span className="ll-remarkable-text italic">.</span>
-              </span>
+            <div className="flex items-center gap-2.5">
+              <TesseloMark className="h-[22px] w-auto drop-shadow-[0_4px_12px_rgba(116,177,226,0.34)]" />
+              <TesseloWordmark className="h-[14px] w-auto" />
+              <span className="sr-only">Tesselo</span>
             </div>
             <p className="max-w-xs font-body text-[13.5px] leading-relaxed text-white/68">
               Independent web design and engineering studio in Ahmedabad, crafting clear digital

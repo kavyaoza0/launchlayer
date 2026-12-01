@@ -14,28 +14,54 @@ export function PhilosophyRevealSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const wordRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
+  const pointerRafRef = useRef(0);
+  const pointerPosRef = useRef<{ el: HTMLDivElement; x: number; y: number } | null>(null);
+
   const handleGlassPointerMove = (e: PointerEvent<HTMLDivElement>) => {
     if (prefersReducedMotion || e.pointerType === 'touch') return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--px', `${e.clientX - rect.left}px`);
-    e.currentTarget.style.setProperty('--py', `${e.clientY - rect.top}px`);
+    const el = e.currentTarget;
+    const rect = el.getBoundingClientRect();
+    pointerPosRef.current = { el, x: e.clientX - rect.left, y: e.clientY - rect.top };
+    if (!pointerRafRef.current) {
+      pointerRafRef.current = window.requestAnimationFrame(() => {
+        pointerRafRef.current = 0;
+        const p = pointerPosRef.current;
+        if (!p) return;
+        p.el.style.setProperty('--px', `${p.x.toFixed(1)}px`);
+        p.el.style.setProperty('--py', `${p.y.toFixed(1)}px`);
+      });
+    }
   };
+
+  useEffect(() => {
+    return () => {
+      if (pointerRafRef.current) {
+        window.cancelAnimationFrame(pointerRafRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     let prefersReduced = motionQuery.matches;
     let rafId = 0;
+    let lastNow = performance.now();
+    const total = STATEMENT_WORDS.length;
+    const currentOpacities = new Float32Array(total).fill(BASE_OPACITY);
+    const writtenOpacities = new Float32Array(total).fill(-1);
 
     const applyReducedMotion = () => {
-      for (let i = 0; i < STATEMENT_WORDS.length; i++) {
+      for (let i = 0; i < total; i++) {
         const el = wordRefs.current[i];
-        if (el) {
+        if (el && writtenOpacities[i] !== 1) {
           el.style.opacity = '1';
+          currentOpacities[i] = 1;
+          writtenOpacities[i] = 1;
         }
       }
     };
 
-    const updateWords = () => {
+    const tickWords = (now: number) => {
       rafId = 0;
       if (prefersReduced) {
         applyReducedMotion();
@@ -45,18 +71,22 @@ export function PhilosophyRevealSection() {
       const section = sectionRef.current;
       if (!section) return;
 
+      const dtSec = Math.min((now - lastNow) / 1000, 0.05);
+      lastNow = now;
+      const damp = 1 - Math.exp(-16 * Math.max(dtSec, 0.001));
+
       const rect = section.getBoundingClientRect();
       const vh = window.innerHeight || 1;
-      if (rect.bottom < -80 || rect.top > vh + 80) return;
+      if (rect.bottom < -120 || rect.top > vh + 120) return;
 
       // Illuminate smoothly as the section scrolls from lower viewport into reading center
       const startTop = vh * 0.84;
       const endTop = vh * 0.24;
       const rawProgress = (startTop - rect.top) / Math.max(startTop - endTop, 1);
       const progress = Math.max(0, Math.min(1, rawProgress));
-
-      const total = STATEMENT_WORDS.length;
       const windowSpan = 0.24;
+
+      let needsNextFrame = false;
 
       for (let i = 0; i < total; i++) {
         const el = wordRefs.current[i];
@@ -65,15 +95,32 @@ export function PhilosophyRevealSection() {
         const wordStart = (i / Math.max(total - 1, 1)) * (1 - windowSpan);
         const localT = Math.max(0, Math.min(1, (progress - wordStart) / windowSpan));
         const smoothT = localT * localT * (3 - 2 * localT);
-        const opacity = BASE_OPACITY + (1 - BASE_OPACITY) * smoothT;
+        const target = BASE_OPACITY + (1 - BASE_OPACITY) * smoothT;
 
-        el.style.opacity = opacity.toFixed(3);
+        const diff = target - currentOpacities[i];
+        if (Math.abs(diff) > 0.002) {
+          currentOpacities[i] += diff * damp;
+          needsNextFrame = true;
+        } else {
+          currentOpacities[i] = target;
+        }
+
+        const val = currentOpacities[i];
+        if (Math.abs(val - writtenOpacities[i]) > 0.001) {
+          el.style.opacity = val.toFixed(3);
+          writtenOpacities[i] = val;
+        }
+      }
+
+      if (needsNextFrame) {
+        rafId = window.requestAnimationFrame(tickWords);
       }
     };
 
     const scheduleUpdate = () => {
       if (!rafId) {
-        rafId = window.requestAnimationFrame(updateWords);
+        lastNow = performance.now();
+        rafId = window.requestAnimationFrame(tickWords);
       }
     };
 
@@ -86,7 +133,7 @@ export function PhilosophyRevealSection() {
       }
     };
 
-    updateWords();
+    tickWords(performance.now());
 
     window.addEventListener('scroll', scheduleUpdate, { passive: true });
     window.addEventListener('resize', scheduleUpdate, { passive: true });
@@ -176,7 +223,6 @@ export function PhilosophyRevealSection() {
                         }}
                         style={{
                           opacity: BASE_OPACITY,
-                          transition: 'opacity 220ms cubic-bezier(0.16, 1, 0.3, 1)',
                         }}
                         className={`will-change-[opacity] ${
                           EMPHASIS_INDICES.has(index) ? 'll-remarkable-text italic' : ''
