@@ -115,44 +115,46 @@ export function OfflineFooter({ onOpenEnquiry }: OfflineFooterProps) {
             />
           </motion.div>
 
-          <h2 className="flex flex-col items-center select-none">
+          <h2
+            aria-label="Make Your Presence Remarkable Worldwide"
+            className="relative inline-block select-none pt-[0.06em] font-script text-[clamp(3.6rem,12.4vw,9rem)] font-normal leading-[0.96]"
+          >
+            {/* Nested in the open pocket between "R" and "k" above lowercase "emar" */}
             <motion.span
-              initial={shouldReduceMotion ? false : { opacity: 0, x: 20 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.8, delay: 0.08, ease: EASE }}
-              className="font-heading text-[clamp(1.65rem,3.3vw,2.75rem)] font-normal uppercase leading-[0.88] tracking-[-0.025em] text-[#FBF9F5]/95 translate-x-[6%] sm:translate-x-[10%]"
+              transition={{ duration: 0.85, delay: 0.14, ease: EASE }}
+              className="pointer-events-none absolute left-[40%] top-[0.02em] z-20 flex -translate-x-1/2 flex-col items-center whitespace-nowrap text-center font-heading uppercase"
             >
-              Make Your
-            </motion.span>
-            <motion.span
-              initial={shouldReduceMotion ? false : { opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.85, delay: 0.16, ease: EASE }}
-              className="-mt-0.5 font-heading text-[clamp(2.2rem,5vw,4.1rem)] font-normal uppercase leading-[0.84] tracking-[-0.03em] text-[#FBF9F5] -translate-x-[6%] sm:-translate-x-[10%]"
-            >
-              Presence
+              <span className="text-[0.18em] font-normal leading-[0.9] tracking-[-0.02em] [word-spacing:0.06em] text-[#FBF9F5]/88">
+                Make Your
+              </span>
+              <span className="mt-[0.02em] text-[0.25em] font-normal leading-[0.86] tracking-[-0.03em] text-[#FBF9F5]">
+                Presence
+              </span>
             </motion.span>
 
+            {/* Hero Script Anchor */}
             <motion.span
               initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.94, y: 12 }}
               whileInView={{ opacity: 1, scale: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.95, delay: 0.24, ease: EASE }}
-              className="relative -mt-1 -mb-1 px-4 py-2 sm:-mt-3 sm:-mb-2 sm:px-10 lg:-mt-4"
+              transition={{ duration: 0.95, delay: 0.22, ease: EASE }}
+              className="relative z-10 inline-block whitespace-nowrap"
             >
-              <span className="ll-script-shimmer pointer-events-none relative -mx-7 -my-9 inline-block px-10 py-10 font-script text-[clamp(3.85rem,11vw,8.8rem)] font-normal leading-[0.96] tracking-[0.01em] [filter:drop-shadow(0_0_22px_rgba(116,177,226,0.44))] sm:-mx-11 sm:-my-11 sm:px-14 sm:py-12">
+              <span className="ll-script-shimmer pointer-events-none relative -mx-10 -my-10 inline-block px-10 py-10 tracking-[0.01em] sm:-mx-14 sm:-my-12 sm:px-14 sm:py-12">
                 Remarkable
               </span>
             </motion.span>
 
+            {/* Counter-balanced bottom anchor tucked cleanly under "kable" */}
             <motion.span
-              initial={shouldReduceMotion ? false : { opacity: 0, x: 20 }}
+              initial={shouldReduceMotion ? false : { opacity: 0, x: 16 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.85, delay: 0.34, ease: EASE }}
-              className="font-heading text-[clamp(1.9rem,4.2vw,3.5rem)] font-normal uppercase leading-[0.84] tracking-[-0.03em] text-[#FBF9F5]/95 translate-x-[6%] sm:translate-x-[10%]"
+              className="relative z-20 -mt-[0.26em] flex justify-end pr-[0.04em] font-heading text-[0.33em] font-normal uppercase leading-[0.86] tracking-[-0.03em] text-[#FBF9F5]/95 whitespace-nowrap"
             >
               Worldwide
             </motion.span>

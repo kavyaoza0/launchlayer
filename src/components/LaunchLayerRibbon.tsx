@@ -3,13 +3,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { RIBBON_PROJECTS, WORLD_META } from './ribbon/ribbonProjects';
 import { RibbonPreviewCard } from './ribbon/RibbonPreviewCard';
+import { TesseloMark, TesseloWordmark } from './TesseloMark';
 
 interface LaunchLayerRibbonProps {
   id?: string;
 }
 
 const TOTAL_SLOTS = RIBBON_PROJECTS.length; // 16
-const WORDMARK_CHARS = Array.from('Tesselo.');
 const CAPTION_TEXT = 'Loading our work';
 
 function clamp(v: number, min: number, max: number): number {
@@ -1007,40 +1007,41 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
               transition: 'opacity 900ms cubic-bezier(0.22, 1, 0.36, 1)',
             }}
           >
-            {/* Top-left "Tesselo." masked letter-by-letter reveal */}
+            {/* Top-left Tesselo brand lockup masked reveal */}
             <div
-              className="absolute left-[4vw] top-[max(3.2vh,calc(env(safe-area-inset-top)+14px))] max-w-[92vw] font-heading font-normal text-[#FBF9F5]"
+              className="absolute left-[4vw] top-[max(3.2vh,calc(env(safe-area-inset-top)+14px))] flex max-w-[92vw] items-center gap-[clamp(10px,1.5vw,22px)]"
               style={{
-                fontSize: 'clamp(36px, 6.8vw, 120px)',
-                lineHeight: 0.95,
-                letterSpacing: '-0.03em',
                 transform: isRevealing ? 'translate3d(0, -32px, 0) scale(0.92)' : 'translate3d(0, 0, 0) scale(1)',
                 opacity: isRevealing ? 0 : 1,
                 transition: 'transform 1150ms cubic-bezier(0.65, 0, 0.35, 1), opacity 750ms ease',
               }}
             >
-              {WORDMARK_CHARS.map((char, idx) => (
+              <span className="inline-block overflow-hidden py-1 -my-1">
                 <span
-                  key={`${char}-${idx}`}
-                  className="inline-block overflow-hidden align-bottom py-[0.08em] -my-[0.08em]"
+                  className="inline-flex items-center will-change-transform"
+                  style={{
+                    transform: introStarted
+                      ? 'translate3d(0, 0%, 0) scale(1)'
+                      : 'translate3d(0, 110%, 0) scale(0.92)',
+                    transition: 'transform 1000ms cubic-bezier(0.22, 1, 0.36, 1) 0.06s',
+                  }}
                 >
-                  <span
-                    className={`inline-block will-change-transform ${
-                      char === '.' ? 'll-remarkable-text italic' : ''
-                    }`}
-                    style={{
-                      transform: introStarted
-                        ? 'translate3d(0, 0%, 0) rotate(0deg)'
-                        : 'translate3d(0, 105%, 0) rotate(8deg)',
-                      transition: `transform 1000ms cubic-bezier(0.22, 1, 0.36, 1) ${
-                        0.08 + idx * 0.032
-                      }s`,
-                    }}
-                  >
-                    {char}
-                  </span>
+                  <TesseloMark className="h-[clamp(26px,4.2vw,60px)] w-auto drop-shadow-[0_6px_18px_rgba(116,177,226,0.38)]" />
                 </span>
-              ))}
+              </span>
+              <span className="inline-block overflow-hidden py-1 -my-1">
+                <span
+                  className="inline-flex items-center will-change-transform"
+                  style={{
+                    transform: introStarted
+                      ? 'translate3d(0, 0%, 0)'
+                      : 'translate3d(0, 110%, 0)',
+                    transition: 'transform 1000ms cubic-bezier(0.22, 1, 0.36, 1) 0.14s',
+                  }}
+                >
+                  <TesseloWordmark className="h-[clamp(17px,2.7vw,38px)] w-auto drop-shadow-[0_4px_14px_rgba(116,177,226,0.28)]" />
+                </span>
+              </span>
             </div>
 
             {/* Bottom-right "LOADING SITES" + 3-digit sliding odometer */}

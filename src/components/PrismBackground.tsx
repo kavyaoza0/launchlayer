@@ -79,7 +79,8 @@ export const PrismBackground: React.FC<PrismProps> = ({
     const HOVSTR = Math.max(0, hoverStrength || 1);
     const INERT = Math.max(0, Math.min(1, inertia || 0.12));
 
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const isMobileViewport = window.innerWidth < 768;
+    const dpr = Math.min(isMobileViewport ? 1.25 : 2, window.devicePixelRatio || 1);
 
     let renderer: Renderer;
     try {
@@ -87,6 +88,9 @@ export const PrismBackground: React.FC<PrismProps> = ({
         dpr,
         alpha: transparent,
         antialias: false,
+        depth: false,
+        stencil: false,
+        powerPreference: 'high-performance',
       });
     } catch {
       return;
@@ -105,6 +109,8 @@ export const PrismBackground: React.FC<PrismProps> = ({
       width: '100%',
       height: '100%',
       display: 'block',
+      transform: 'translate3d(0, 0, 0)',
+      willChange: 'transform',
     } as Partial<CSSStyleDeclaration>);
 
     container.appendChild(gl.canvas);
@@ -261,20 +267,32 @@ export const PrismBackground: React.FC<PrismProps> = ({
 
     const mesh = new Mesh(gl, { geometry, program });
 
-    const resize = () => {
+    let lastW = 0;
+    let lastH = 0;
+    const resize = (force = false) => {
       const w = container.clientWidth || 1;
       const h = container.clientHeight || 1;
+      // Ignore small mobile browser toolbar height fluctuations when width is unchanged
+      if (!force && lastW === w && Math.abs(h - lastH) < 160) {
+        return;
+      }
+      if (!force && lastW === w && lastH === h) {
+        return;
+      }
+      lastW = w;
+      lastH = h;
       renderer.setSize(w, h);
       iResBuf[0] = gl.drawingBufferWidth;
       iResBuf[1] = gl.drawingBufferHeight;
       offsetPxBuf[0] = offX * dpr;
       offsetPxBuf[1] = offY * dpr;
       program.uniforms.uPxScale.value = 1 / ((gl.drawingBufferHeight || 1) * 0.1 * SCALE);
+      renderer.render({ scene: mesh });
     };
 
-    const ro = new ResizeObserver(resize);
+    const ro = new ResizeObserver(() => resize(false));
     ro.observe(container);
-    resize();
+    resize(true);
 
     const rotBuf = new Float32Array(9);
     const setMat3FromEuler = (yawY: number, pitchX: number, rollZ: number, out: Float32Array) => {
@@ -435,7 +453,7 @@ export const PrismBackground: React.FC<PrismProps> = ({
       stopRAF();
     };
     const handleContextRestored = () => {
-      resize();
+      resize(true);
       startRAF();
     };
     gl.canvas.addEventListener('webglcontextlost', handleContextLost);
@@ -446,11 +464,14 @@ export const PrismBackground: React.FC<PrismProps> = ({
     }
 
     if (suspendWhenOffscreen) {
-      const io = new IntersectionObserver((entries) => {
-        const vis = entries.some((e) => e.isIntersecting);
-        if (vis) startRAF();
-        else stopRAF();
-      });
+      const io = new IntersectionObserver(
+        (entries) => {
+          const vis = entries.some((e) => e.isIntersecting);
+          if (vis) startRAF();
+          else stopRAF();
+        },
+        { rootMargin: '120px 0px' }
+      );
       io.observe(container);
       startRAF();
       (container as PrismContainer).__prismIO = io;

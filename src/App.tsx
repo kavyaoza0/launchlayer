@@ -65,8 +65,8 @@ export default function App() {
         entranceDone={entranceDone}
       />
 
-      {/* Hero Wrapper with video background */}
-      <div className="relative -mt-[76px] flex min-h-dvh w-full flex-col overflow-x-clip bg-black pt-[76px] sm:-mt-[88px] sm:pt-[88px]">
+      {/* Hero Wrapper with WebGL prism background */}
+      <div className="relative -mt-[76px] flex min-h-svh w-full flex-col overflow-x-clip bg-black pt-[76px] sm:-mt-[88px] sm:min-h-dvh sm:pt-[88px]">
         <HeroVideoBackground entranceDone={entranceDone} />
 
         <HeroSection onOpenEnquiry={handleOpenEnquiry} entranceDone={entranceDone} />

@@ -1,14 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { useScrollToTraverse } from '../hooks/useScrollToTraverse';
-import type { EnquiryTopic } from './Navbar';
 import {
-  Card01Discovery,
-  Card02Direction,
-  Card03DesignBuild,
-  Card04AccessibilityLaunch,
-  Card05Investment,
-} from './editorial-carousel/EditorialCards';
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+import { ArrowUpRight } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import type { EnquiryTopic } from './Navbar';
 
 interface StudioEditorialCarouselProps {
   onOpenEnquiry: (topic?: EnquiryTopic, tierId?: string) => void;
@@ -56,563 +55,558 @@ const STAGES = [
 const TOTAL_STAGES = STAGES.length;
 const EASE = [0.16, 1, 0.3, 1] as const;
 
+interface Point {
+  x: number;
+  y: number;
+}
+
 function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
+}
+
+function buildSmoothCurvePath(pts: Point[]): string {
+  if (pts.length < 2) return '';
+  const parts: string[] = [`M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`];
+
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(i - 1, 0)];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[Math.min(i + 2, pts.length - 1)];
+
+    const cp1x = p1.x + (p2.x - p0.x) / 6;
+    const cp1y = p1.y + (p2.y - p0.y) / 6;
+    const cp2x = p2.x - (p3.x - p1.x) / 6;
+    const cp2y = p2.y - (p3.y - p1.y) / 6;
+
+    parts.push(
+      `C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`
+    );
+  }
+
+  return parts.join(' ');
 }
 
 export function StudioEditorialCarousel({
   onOpenEnquiry,
   requestedSlide,
 }: StudioEditorialCarouselProps) {
-  const headerInnerRef = useRef<HTMLDivElement | null>(null);
-  const localTrackRef = useRef<HTMLDivElement | null>(null);
-  const cardRefs = useRef<(HTMLElement | null)[]>([]);
-  const rimRefs = useRef<(HTMLSpanElement | null)[]>([]);
-  const metricsRef = useRef({ contentLeft: 0, maxTravel: 0 });
-  const prefersReducedMotionRef = useRef(false);
-  const isCoarseOrMobileRef = useRef(false);
-  const [isSectionVisible, setIsSectionVisible] = useState(false);
-  const [isMobileViewport, setIsMobileViewport] = useState(false);
+  const prefersReducedMotion = !!useReducedMotion();
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const journeyRef = useRef<HTMLDivElement | null>(null);
+  const rowRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  const lastTrackTxRef = useRef('');
-  const lastCardCacheRef = useRef(
-    Array.from({ length: TOTAL_STAGES }, () => ({ transform: '', opacity: '', rimOpacity: '' }))
-  );
-  const spotRafRef = useRef(0);
-  const spotPendingRef = useRef<{ el: HTMLElement; x: number; y: number } | null>(null);
+  const auraOuterRef = useRef<SVGPathElement | null>(null);
+  const auraInnerRef = useRef<SVGPathElement | null>(null);
+  const drawPathRef = useRef<SVGPathElement | null>(null);
+  const orbGroupRef = useRef<SVGGElement | null>(null);
 
-  useEffect(() => {
-    return () => {
-      if (spotRafRef.current) window.cancelAnimationFrame(spotRafRef.current);
-    };
-  }, []);
+  const [pathData, setPathData] = useState('');
+  const [svgSize, setSvgSize] = useState({ width: 0, height: 0 });
+  const [activeStage, setActiveStage] = useState(0);
+  const [reachedCount, setReachedCount] = useState(prefersReducedMotion ? TOTAL_STAGES : 1);
 
-  const handleTrackProgress = useCallback((progress: number) => {
-    const track = localTrackRef.current;
-    if (!track) return;
+  const pathLengthRef = useRef(0);
+  const stageThresholdsRef = useRef<number[]>([0.1, 0.3, 0.5, 0.72, 0.9]);
+  const targetProgressRef = useRef(prefersReducedMotion ? 1 : 0);
+  const currentProgressRef = useRef(prefersReducedMotion ? 1 : 0);
+  const activeStageRef = useRef(0);
+  const reachedCountRef = useRef(prefersReducedMotion ? TOTAL_STAGES : 1);
+  const rafRef = useRef(0);
+  const lastNowRef = useRef(0);
 
-    const { contentLeft, maxTravel } = metricsRef.current;
-    const t = progress / Math.max(TOTAL_STAGES - 1, 1);
-    const tx = contentLeft - t * maxTravel;
-    const nextTrackTransform = `translate3d(${tx.toFixed(2)}px, 0, 0)`;
-    if (nextTrackTransform !== lastTrackTxRef.current) {
-      track.style.transform = nextTrackTransform;
-      lastTrackTxRef.current = nextTrackTransform;
-    }
-
-    const reduced = prefersReducedMotionRef.current;
-    const isMobile = isCoarseOrMobileRef.current;
-    const cache = lastCardCacheRef.current;
-    for (let i = 0; i < TOTAL_STAGES; i++) {
-      const card = cardRefs.current[i];
-      if (!card) continue;
-
-      const dist = i - progress;
-      const focus = clamp(1 - Math.abs(dist), 0, 1);
-      const smoothFocus = focus * focus * (3 - 2 * focus);
-
-      let nextTransform = 'none';
-      let nextOpacity = '1';
-      if (!reduced && isMobile) {
-        const scale = 0.96 + 0.04 * smoothFocus;
-        const opacity = 0.52 + 0.48 * smoothFocus;
-        nextTransform = `scale3d(${scale.toFixed(4)}, ${scale.toFixed(4)}, 1)`;
-        nextOpacity = opacity.toFixed(3);
-      } else if (!reduced) {
-        const scale = 0.945 + 0.055 * smoothFocus;
-        const rotateY = clamp(dist * -4.2, -5.5, 5.5);
-        const opacity = 0.44 + 0.56 * smoothFocus;
-        nextTransform = `scale3d(${scale.toFixed(4)}, ${scale.toFixed(4)}, 1) rotateY(${rotateY.toFixed(2)}deg)`;
-        nextOpacity = opacity.toFixed(3);
-      }
-
-      if (nextTransform !== cache[i].transform) {
-        card.style.transform = nextTransform;
-        cache[i].transform = nextTransform;
-      }
-      if (nextOpacity !== cache[i].opacity) {
-        card.style.opacity = nextOpacity;
-        cache[i].opacity = nextOpacity;
-      }
-
-      const rim = rimRefs.current[i];
-      if (rim) {
-        const nextRim = smoothFocus.toFixed(3);
-        if (nextRim !== cache[i].rimOpacity) {
-          rim.style.opacity = nextRim;
-          cache[i].rimOpacity = nextRim;
-        }
-      }
+  const scrollToStage = useCallback((idx: number) => {
+    const clamped = clamp(idx, 0, TOTAL_STAGES - 1);
+    const row = rowRefs.current[clamped];
+    if (row) {
+      row.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   }, []);
-
-  const {
-    sectionRef,
-    trackRef,
-    progressBarRef,
-    currentProgressRef,
-    activeSlide,
-    prefersReducedMotion,
-    announceMode,
-    scrollToSlide,
-    setDragging,
-  } = useScrollToTraverse({
-    totalSlides: TOTAL_STAGES,
-    onProgress: handleTrackProgress,
-  });
-
-  prefersReducedMotionRef.current = prefersReducedMotion;
-
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 767px), (pointer: coarse)');
-    const syncDeviceTier = () => {
-      const mobile = mq.matches;
-      isCoarseOrMobileRef.current = mobile;
-      setIsMobileViewport(mobile);
-    };
-    syncDeviceTier();
-    mq.addEventListener('change', syncDeviceTier);
-    return () => mq.removeEventListener('change', syncDeviceTier);
-  }, []);
-
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        setIsSectionVisible(Boolean(entries[0]?.isIntersecting));
-      },
-      { threshold: 0.01 }
-    );
-    observer.observe(section);
-    return () => observer.disconnect();
-  }, [sectionRef]);
-
-  useEffect(() => {
-    const measure = () => {
-      const track = trackRef.current;
-      const header = headerInnerRef.current;
-      if (!track || !header) return;
-
-      const headerRect = header.getBoundingClientRect();
-      const styles = window.getComputedStyle(header);
-      const padLeft = parseFloat(styles.paddingLeft) || 0;
-      const padRight = parseFloat(styles.paddingRight) || 0;
-      const contentWidth = Math.max(1, headerRect.width - padLeft - padRight);
-
-      metricsRef.current = {
-        contentLeft: headerRect.left + padLeft,
-        maxTravel: Math.max(0, track.scrollWidth - contentWidth),
-      };
-
-      handleTrackProgress(currentProgressRef.current);
-    };
-
-    measure();
-    window.addEventListener('resize', measure, { passive: true });
-    const ro =
-      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => measure()) : null;
-    if (ro && headerInnerRef.current) ro.observe(headerInnerRef.current);
-    if (ro && trackRef.current) ro.observe(trackRef.current);
-
-    return () => {
-      window.removeEventListener('resize', measure);
-      ro?.disconnect();
-    };
-  }, [currentProgressRef, handleTrackProgress, trackRef]);
-
-  const dragRef = useRef({
-    active: false,
-    startX: 0,
-    startY: 0,
-    lastX: 0,
-    lastTime: 0,
-    velocityPxPerMs: 0,
-    lockedAxis: null as 'x' | 'y' | null,
-    inertiaRaf: 0,
-  });
 
   useEffect(() => {
     if (!requestedSlide) return;
     const clamped = clamp(requestedSlide.index, 0, TOTAL_STAGES - 1);
-    scrollToSlide(clamped);
-  }, [requestedSlide, scrollToSlide]);
-
-  const stopInertia = useCallback(() => {
-    if (dragRef.current.inertiaRaf) {
-      window.cancelAnimationFrame(dragRef.current.inertiaRaf);
-      dragRef.current.inertiaRaf = 0;
+    if (clamped === 0) {
+      sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      scrollToStage(clamped);
     }
+  }, [requestedSlide, scrollToStage]);
+
+  // Construct wide alternating S-curve SVG path framing left/right stage destinations
+  const measureJourneyPath = useCallback(() => {
+    const container = journeyRef.current;
+    if (!container) return;
+
+    const rect = container.getBoundingClientRect();
+    const width = Math.max(1, Math.round(rect.width));
+    const height = Math.max(1, Math.round(rect.height));
+    const isDesktop = width >= 768;
+
+    const rowCentersY: number[] = [];
+    for (let i = 0; i < TOTAL_STAGES; i++) {
+      const row = rowRefs.current[i];
+      if (!row) continue;
+      const rr = row.getBoundingClientRect();
+      rowCentersY.push(rr.top - rect.top + rr.height * 0.5);
+    }
+
+    if (rowCentersY.length < TOTAL_STAGES) return;
+
+    const xLeftArc = width * (isDesktop ? 0.11 : 0.06);
+    const xRightArc = width * (isDesktop ? 0.87 : 0.94);
+    const xEntry = width * (isDesktop ? 0.85 : 0.9);
+    const xStep01Pass = width * (isDesktop ? 0.65 : 0.88);
+    const xExit = width * (isDesktop ? 0.52 : 0.45);
+
+    const waypoints: Point[] = [
+      { x: xEntry, y: 0 },
+      { x: xStep01Pass, y: rowCentersY[0] }, // Sweeps past Stage 01 (left) heading left
+      { x: xLeftArc, y: rowCentersY[1] },     // Wide left arc framing Stage 02 (right)
+      { x: xRightArc, y: rowCentersY[2] },    // Wide right arc framing Stage 03 (left)
+      { x: xLeftArc, y: rowCentersY[3] },     // Wide left arc framing Stage 04 (right)
+      { x: xRightArc, y: rowCentersY[4] },    // Wide right arc framing Stage 05 (left)
+      { x: xExit, y: height },
+    ];
+
+    stageThresholdsRef.current = rowCentersY.map((cy) => clamp(cy / Math.max(height, 1), 0.05, 0.95));
+
+    setSvgSize({ width, height });
+    setPathData(buildSmoothCurvePath(waypoints));
   }, []);
 
-  useEffect(() => {
-    const onPointerMove = (e: PointerEvent) => {
-      const d = dragRef.current;
-      if (!d.active) return;
+  useLayoutEffect(() => {
+    measureJourneyPath();
+    const container = journeyRef.current;
+    const ro =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => measureJourneyPath()) : null;
+    if (ro && container) ro.observe(container);
+    window.addEventListener('resize', measureJourneyPath, { passive: true });
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', measureJourneyPath);
+    };
+  }, [measureJourneyPath]);
 
-      const dx = e.clientX - d.startX;
-      const dy = e.clientY - d.startY;
+  const applyDrawProgress = useCallback(
+    (progress: number) => {
+      const len = pathLengthRef.current;
+      const p = prefersReducedMotion ? 1 : clamp(progress, 0, 1);
+      const drawn = len * p;
+      const dashArray = `${len.toFixed(2)}`;
+      const dashOffset = (len - drawn).toFixed(2);
 
-      if (!d.lockedAxis) {
-        if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
-        d.lockedAxis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
-        if (d.lockedAxis === 'y') {
-          d.active = false;
-          setDragging(false);
-          return;
+      if (drawPathRef.current && len > 0) {
+        drawPathRef.current.style.strokeDasharray = dashArray;
+        drawPathRef.current.style.strokeDashoffset = dashOffset;
+      }
+      if (auraInnerRef.current && len > 0) {
+        auraInnerRef.current.style.strokeDasharray = dashArray;
+        auraInnerRef.current.style.strokeDashoffset = dashOffset;
+      }
+      if (auraOuterRef.current && len > 0) {
+        auraOuterRef.current.style.strokeDasharray = dashArray;
+        auraOuterRef.current.style.strokeDashoffset = dashOffset;
+      }
+
+      if (orbGroupRef.current && drawPathRef.current && len > 0) {
+        if (prefersReducedMotion || p <= 0.005 || p >= 0.995) {
+          orbGroupRef.current.style.opacity = '0';
+        } else {
+          const pt = drawPathRef.current.getPointAtLength(drawn);
+          orbGroupRef.current.setAttribute(
+            'transform',
+            `translate(${pt.x.toFixed(2)}, ${pt.y.toFixed(2)})`
+          );
+          orbGroupRef.current.style.opacity = '1';
         }
       }
 
-      const now = performance.now();
-      const dt = Math.max(1, now - d.lastTime);
-      const stepDx = e.clientX - d.lastX;
-      d.velocityPxPerMs = d.velocityPxPerMs * 0.55 + (stepDx / dt) * 0.45;
-      d.lastX = e.clientX;
-      d.lastTime = now;
-
-      window.scrollBy({ top: -stepDx * 1.4, behavior: 'auto' });
-    };
-
-    const finishDrag = () => {
-      const d = dragRef.current;
-      if (!d.active) return;
-      d.active = false;
-      setDragging(false);
-
-      let v = clamp(d.velocityPxPerMs * 18, -36, 36);
-      if (Math.abs(v) > 1.2 && d.lockedAxis === 'x' && !prefersReducedMotionRef.current) {
-        const glide = () => {
-          v *= 0.91;
-          if (Math.abs(v) < 0.35) {
-            d.inertiaRaf = 0;
-            return;
-          }
-          window.scrollBy({ top: -v, behavior: 'auto' });
-          d.inertiaRaf = window.requestAnimationFrame(glide);
-        };
-        stopInertia();
-        d.inertiaRaf = window.requestAnimationFrame(glide);
+      const thresholds = stageThresholdsRef.current;
+      let nextReached = 1;
+      for (let i = 0; i < thresholds.length; i++) {
+        if (p >= thresholds[i] - 0.035) {
+          nextReached = i + 1;
+        }
       }
-      d.lockedAxis = null;
+      if (prefersReducedMotion) nextReached = TOTAL_STAGES;
+
+      const nextActive = clamp(nextReached - 1, 0, TOTAL_STAGES - 1);
+      if (nextReached !== reachedCountRef.current) {
+        reachedCountRef.current = nextReached;
+        setReachedCount(nextReached);
+      }
+      if (nextActive !== activeStageRef.current) {
+        activeStageRef.current = nextActive;
+        setActiveStage(nextActive);
+      }
+    },
+    [prefersReducedMotion]
+  );
+
+  useLayoutEffect(() => {
+    const pathEl = drawPathRef.current;
+    if (!pathEl || !pathData) return;
+    pathLengthRef.current = pathEl.getTotalLength();
+    applyDrawProgress(currentProgressRef.current);
+  }, [pathData, applyDrawProgress]);
+
+  // Smooth 60fps scroll-percentage-driven SVG drawing loop
+  useEffect(() => {
+    const computeScrollTarget = () => {
+      const container = journeyRef.current;
+      if (!container) return;
+      const rect = container.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const focalY = vh * 0.6;
+      const raw = (focalY - rect.top) / Math.max(rect.height, 1);
+      targetProgressRef.current = clamp(raw, 0, 1);
     };
 
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    window.addEventListener('pointerup', finishDrag, { passive: true });
-    window.addEventListener('pointercancel', finishDrag, { passive: true });
+    const tick = (now: number) => {
+      rafRef.current = 0;
 
+      if (prefersReducedMotion) {
+        currentProgressRef.current = 1;
+        applyDrawProgress(1);
+        return;
+      }
+
+      const dtSec = lastNowRef.current
+        ? clamp((now - lastNowRef.current) / 1000, 0.001, 0.05)
+        : 1 / 60;
+      lastNowRef.current = now;
+
+      const target = targetProgressRef.current;
+      const current = currentProgressRef.current;
+      const diff = target - current;
+      const alpha = 1 - Math.exp(-15 * dtSec);
+      const next = Math.abs(diff) < 0.0005 ? target : current + diff * alpha;
+
+      currentProgressRef.current = next;
+      applyDrawProgress(next);
+
+      if (Math.abs(target - next) >= 0.0005) {
+        rafRef.current = window.requestAnimationFrame(tick);
+      } else {
+        lastNowRef.current = 0;
+      }
+    };
+
+    const onScrollOrResize = () => {
+      computeScrollTarget();
+      if (!rafRef.current) {
+        lastNowRef.current = 0;
+        rafRef.current = window.requestAnimationFrame(tick);
+      }
+    };
+
+    computeScrollTarget();
+    currentProgressRef.current = prefersReducedMotion ? 1 : targetProgressRef.current;
+    applyDrawProgress(currentProgressRef.current);
+
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
     return () => {
-      stopInertia();
-      window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerup', finishDrag);
-      window.removeEventListener('pointercancel', finishDrag);
+      if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
+      window.removeEventListener('scroll', onScrollOrResize);
+      window.removeEventListener('resize', onScrollOrResize);
     };
-  }, [setDragging, stopInertia]);
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      if (activeSlide < TOTAL_STAGES - 1) scrollToSlide(activeSlide + 1);
-    } else if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      if (activeSlide > 0) scrollToSlide(activeSlide - 1);
-    } else if (e.key === 'Home') {
-      e.preventDefault();
-      scrollToSlide(0);
-    } else if (e.key === 'End') {
-      e.preventDefault();
-      scrollToSlide(TOTAL_STAGES - 1);
-    }
-  };
-
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0 && e.pointerType === 'mouse') return;
-    stopInertia();
-    dragRef.current = {
-      active: true,
-      startX: e.clientX,
-      startY: e.clientY,
-      lastX: e.clientX,
-      lastTime: performance.now(),
-      velocityPxPerMs: 0,
-      lockedAxis: null,
-      inertiaRaf: 0,
-    };
-    setDragging(true);
-  };
-
-  const handleCardSpotlightMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (isCoarseOrMobileRef.current || prefersReducedMotionRef.current || e.pointerType === 'touch') return;
-    const el = e.currentTarget;
-    const rect = el.getBoundingClientRect();
-    spotPendingRef.current = { el, x: e.clientX - rect.left, y: e.clientY - rect.top };
-    if (!spotRafRef.current) {
-      spotRafRef.current = window.requestAnimationFrame(() => {
-        spotRafRef.current = 0;
-        const p = spotPendingRef.current;
-        if (!p) return;
-        p.el.style.setProperty('--mx', `${p.x.toFixed(1)}px`);
-        p.el.style.setProperty('--my', `${p.y.toFixed(1)}px`);
-      });
-    }
-  };
+  }, [applyDrawProgress, prefersReducedMotion]);
 
   return (
     <section
       id="presentation"
       ref={sectionRef}
-      role="region"
-      aria-roledescription="carousel"
       aria-labelledby="better-seen-heading"
-      className="ll-section-seam relative w-full bg-black font-body text-white"
-      style={{ height: '340dvh' }}
+      className="ll-section-seam ll-section-pad relative w-full overflow-x-clip bg-black font-body text-white"
     >
-      <div className="sr-only" aria-live={announceMode} aria-atomic="true">
-        Stage {activeSlide + 1} of {TOTAL_STAGES}: {STAGES[activeSlide].title} —{' '}
-        {STAGES[activeSlide].description}
-      </div>
-
-      {/* Full-Viewport Sticky Showcase */}
-      <div className="sticky top-0 flex min-h-dvh w-full flex-col justify-between overflow-x-clip bg-black">
-        {/* Top Editorial Header */}
-        <div
-          ref={headerInnerRef}
-          className="ll-container relative z-10 shrink-0 pt-6 pb-3 sm:pt-9 sm:pb-4 lg:pt-11 lg:pb-5 [@media(max-height:600px)]:pt-3 [@media(max-height:600px)]:pb-1.5"
+      <div className="ll-container relative z-10">
+        {/* Top Editorial Header (Preserved Tesselo Style & Palette) */}
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.7, ease: EASE }}
+          className="flex flex-col justify-between gap-4 border-b border-white/[0.08] pb-8 md:flex-row md:items-end md:pb-10"
         >
-          <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.7, ease: EASE }}
-            className="flex flex-col justify-between gap-4 md:flex-row md:items-end"
-          >
-            <div>
-              <p className="mb-2 flex items-center gap-2.5 font-space-mono text-[10.5px] tracking-[0.2em] uppercase text-[#74B1E2]">
-                <span>02</span>
-                <span aria-hidden="true" className="text-white/30">
-                  ·
-                </span>
-                <span>From first hello to launch day</span>
-              </p>
+          <div>
+            <p className="mb-2.5 flex items-center gap-2.5 font-space-mono text-[10.5px] tracking-[0.2em] uppercase text-[#74B1E2]">
+              <span>02</span>
+              <span aria-hidden="true" className="text-white/30">
+                ·
+              </span>
+              <span>From first hello to launch day</span>
+            </p>
 
-              <div className="flex items-baseline gap-2.5 sm:gap-3">
-                <h2
-                  id="better-seen-heading"
-                  className="font-heading text-[clamp(2rem,min(4.2vw,6dvh),3.85rem)] font-normal leading-[0.95] tracking-tight text-[#FBF9F5]"
-                >
-                  A better way <span className="ll-remarkable-text italic">to be seen</span>.
-                </h2>
+            <div className="flex items-baseline gap-2.5 sm:gap-3">
+              <h2
+                id="better-seen-heading"
+                className="font-heading text-[clamp(2.1rem,min(4.5vw,6.4dvh),4.1rem)] font-normal leading-[0.95] tracking-tight text-[#FBF9F5]"
+              >
+                A better way <span className="ll-remarkable-text italic">to be seen</span>.
+              </h2>
 
-                <div
-                  aria-hidden="true"
-                  className="relative inline-flex h-[1.2em] items-center overflow-hidden font-space-mono text-[12.5px] font-medium text-[#74B1E2] tabular-nums sm:text-[13px]"
-                >
-                  <span>(</span>
-                  <AnimatePresence mode="popLayout" initial={false}>
-                    <motion.span
-                      key={activeSlide}
-                      initial={prefersReducedMotion ? false : { y: 10, opacity: 0 }}
-                      animate={{ y: 0, opacity: 1 }}
-                      exit={prefersReducedMotion ? undefined : { y: -10, opacity: 0 }}
-                      transition={{ duration: 0.18, ease: EASE }}
-                      className="inline-block"
-                    >
-                      0{activeSlide + 1}
-                    </motion.span>
-                  </AnimatePresence>
-                  <span>)</span>
-                </div>
+              <div
+                aria-hidden="true"
+                className="relative inline-flex h-[1.2em] items-center overflow-hidden font-space-mono text-[12.5px] font-medium text-[#74B1E2] tabular-nums sm:text-[13px]"
+              >
+                <span>(</span>
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.span
+                    key={activeStage}
+                    initial={prefersReducedMotion ? false : { y: 10, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={prefersReducedMotion ? undefined : { y: -10, opacity: 0 }}
+                    transition={{ duration: 0.18, ease: EASE }}
+                    className="inline-block"
+                  >
+                    0{activeStage + 1}
+                  </motion.span>
+                </AnimatePresence>
+                <span>)</span>
               </div>
-
-              <p className="mt-2 max-w-[54ch] text-[13.5px] leading-[1.58] text-white/78 sm:text-[14.5px] [@media(max-height:580px)]:hidden">
-                Five calm steps from your first message to going live—built with clear words,
-                thoughtful craft, and care for every visitor.
-              </p>
             </div>
 
-            <span className="hidden font-space-mono text-[11px] tracking-[0.16em] uppercase text-white/65 md:inline">
-              Scroll or drag
-            </span>
-          </motion.div>
-        </div>
+            <p className="mt-3 max-w-[54ch] text-[14px] leading-[1.6] text-white/78 sm:text-[15.5px]">
+              Five calm steps from your first message to going live—built with clear words,
+              thoughtful craft, and care for every visitor.
+            </p>
+          </div>
 
-        {/* Horizontal Liquid-Glass Card Deck */}
-        <div
-          tabIndex={0}
-          aria-label="Studio process stages carousel. Scroll, drag horizontally, or press left and right arrow keys to move between cards."
-          onKeyDown={handleKeyDown}
-          onPointerDown={handlePointerDown}
-          className="relative z-10 flex w-full flex-1 cursor-grab active:cursor-grabbing items-center overflow-x-clip overflow-y-visible py-2 sm:py-4 touch-pan-y select-none [perspective:1600px] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/75"
-        >
-          <div
-            ref={(el) => {
-              trackRef.current = el;
-              localTrackRef.current = el;
-            }}
-            className="flex items-stretch gap-4 will-change-transform sm:gap-6 lg:gap-8"
-          >
+          <div className="flex flex-wrap items-center gap-2 md:justify-end">
             {STAGES.map((stage, idx) => {
-              const isActive = activeSlide === idx;
-
+              const reached = idx < reachedCount;
+              const isCurrent = idx === activeStage;
               return (
-                <article
+                <button
                   key={stage.num}
-                  ref={(el) => {
-                    cardRefs.current[idx] = el;
-                  }}
-                  id={`carousel-panel-${idx}`}
-                  role="group"
-                  aria-roledescription="slide"
-                  aria-label={`Stage ${stage.num} of 0${TOTAL_STAGES}: ${stage.title}`}
-                  onPointerMove={handleCardSpotlightMove}
-                  onClick={() => {
-                    if (!isActive) scrollToSlide(idx);
-                  }}
-                  className={`apple-liquid-glass group/card relative flex min-h-[365px] w-[88vw] shrink-0 flex-col justify-between rounded-[28px] transition-[border-color] duration-200 ease-out sm:min-h-[420px] sm:w-[70vw] sm:rounded-[34px] md:w-[54vw] md:will-change-[transform,opacity] lg:min-h-[445px] lg:w-[44vw] max-w-[590px] shadow-[0_20px_48px_rgba(0,0,0,0.88),inset_0_0_24px_rgba(116,177,226,0.18)] ${
-                    isActive
-                      ? 'border-[#74B1E2]/45'
-                      : 'cursor-pointer'
+                  type="button"
+                  onClick={() => scrollToStage(idx)}
+                  aria-label={`Jump to step ${stage.num}: ${stage.title}`}
+                  className={`inline-flex min-h-[36px] items-center rounded-full border px-3 font-space-mono text-[10.5px] tracking-[0.1em] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                    isCurrent
+                      ? 'border-[#74B1E2]/75 bg-[#74B1E2]/[0.16] text-[#F0F6FF]'
+                      : reached
+                        ? 'border-white/22 bg-white/[0.04] text-white/80 hover:border-[#74B1E2]/45 hover:text-white'
+                        : 'border-white/10 bg-transparent text-white/45 hover:border-white/25 hover:text-white/75'
                   }`}
                 >
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 z-10 rounded-[inherit] bg-[linear-gradient(166deg,rgba(116,177,226,0.08)_0%,rgba(116,177,226,0.03)_26%,transparent_54%,rgba(116,177,226,0.05)_100%)]"
-                  />
-
-                  <span
-                    ref={(el) => {
-                      rimRefs.current[idx] = el;
-                    }}
-                    aria-hidden="true"
-                    style={{ opacity: idx === 0 ? 1 : 0 }}
-                    className="pointer-events-none absolute inset-x-10 top-0 z-30 h-[1.5px] rounded-full bg-gradient-to-r from-transparent via-[#74B1E2] to-transparent"
-                  />
-
-                  {isActive && !prefersReducedMotion && !isMobileViewport && (
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-300 group-hover/card:opacity-100"
-                      style={{
-                        background:
-                          'radial-gradient(360px circle at var(--mx, 50%) var(--my, 35%), rgba(116,177,226,0.18), transparent 68%)',
-                      }}
-                    />
-                  )}
-
-                  {/* Top Editorial Copy Chamber */}
-                  <div className="relative z-20 flex shrink-0 flex-col gap-2.5 px-5 pt-5 pb-3.5 sm:gap-3 sm:px-7 sm:pt-6 sm:pb-4 [@media(max-height:540px)]:gap-1.5 [@media(max-height:540px)]:py-3">
-                    <div className="flex items-baseline justify-between gap-4 border-b border-white/[0.08] pb-2.5">
-                      <span
-                        className={`inline-flex items-center gap-2 font-heading text-[21px] italic leading-none transition-colors duration-300 sm:text-[23px] ${
-                          isActive ? 'll-remarkable-text' : 'text-white/50'
-                        }`}
-                      >
-                        <span>{stage.num}</span>
-                      </span>
-
-                      <span className="font-space-mono text-[10px] tracking-[0.16em] uppercase text-[#74B1E2]">
-                        {stage.badge}
-                      </span>
-                    </div>
-
-                    <div>
-                      <h3 className="font-heading text-[1.65rem] font-normal leading-tight tracking-tight text-white sm:text-[2rem] [@media(max-height:540px)]:text-[1.4rem]">
-                        {stage.title}
-                      </h3>
-                      <p className="mt-1.5 max-w-[44ch] text-[13px] leading-[1.5] text-white/80 sm:mt-2 sm:text-[14px] [@media(max-height:540px)]:hidden">
-                        {stage.description}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Bottom Inset Concentric Glass Chamber (r_inner = r_outer - padding) */}
-                  <div className="ll-glass-chamber relative z-20 mx-3 mb-3 min-h-0 flex-1 overflow-hidden rounded-[18px] px-4 py-3.5 sm:mx-4 sm:mb-4 sm:rounded-[20px] sm:px-5 sm:py-4 [@media(max-height:540px)]:py-2.5">
-                    <div className="relative z-10 h-full">
-                      {idx === 0 && (
-                        <Card01Discovery
-                          isActive={isActive}
-                          isVisible={isSectionVisible}
-                          prefersReducedMotion={prefersReducedMotion}
-                          onRequestFocus={() => {
-                            if (!isActive) scrollToSlide(idx);
-                          }}
-                        />
-                      )}
-                      {idx === 1 && (
-                        <Card02Direction
-                          isActive={isActive}
-                          isVisible={isSectionVisible}
-                          prefersReducedMotion={prefersReducedMotion}
-                          onRequestFocus={() => {
-                            if (!isActive) scrollToSlide(idx);
-                          }}
-                        />
-                      )}
-                      {idx === 2 && (
-                        <Card03DesignBuild
-                          isActive={isActive}
-                          isVisible={isSectionVisible}
-                          prefersReducedMotion={prefersReducedMotion}
-                          onRequestFocus={() => {
-                            if (!isActive) scrollToSlide(idx);
-                          }}
-                        />
-                      )}
-                      {idx === 3 && (
-                        <Card04AccessibilityLaunch
-                          isActive={isActive}
-                          isVisible={isSectionVisible}
-                          prefersReducedMotion={prefersReducedMotion}
-                          onRequestFocus={() => {
-                            if (!isActive) scrollToSlide(idx);
-                          }}
-                        />
-                      )}
-                      {idx === 4 && (
-                        <Card05Investment
-                          isActive={isActive}
-                          isVisible={isSectionVisible}
-                          prefersReducedMotion={prefersReducedMotion}
-                          onRequestFocus={() => {
-                            if (!isActive) scrollToSlide(idx);
-                          }}
-                          onSelectPricing={(tierId) => onOpenEnquiry('Pricing', tierId)}
-                        />
-                      )}
-                    </div>
-                  </div>
-                </article>
+                  {stage.num}
+                </button>
               );
             })}
           </div>
-        </div>
+        </motion.div>
 
-        {/* Floating Apple Liquid-Glass Slide Progress Dock */}
-        <div className="ll-container relative z-10 flex shrink-0 items-center justify-center pt-2 pb-[max(1.25rem,calc(env(safe-area-inset-bottom)+14px))] sm:pt-3 sm:pb-7">
-          <div className="apple-liquid-pill flex w-full max-w-[740px] items-center gap-3.5 rounded-full px-4 py-2.5 sm:gap-5 sm:px-5 sm:py-3">
-            <span className="shrink-0 font-space-mono text-[11px] tracking-[0.12em] text-[#74B1E2] tabular-nums sm:text-[11.5px]">
-              {STAGES[activeSlide].num} <span className="text-white/50">/ 0{TOTAL_STAGES}</span>
-            </span>
+        {/* Sweeping Full-Width Scroll-Drawn SVG Journey Canvas */}
+        <div ref={journeyRef} className="relative py-16 sm:py-24 lg:py-28">
+          {/* Background Sweeping SVG Path Layer */}
+          <svg
+            aria-hidden="true"
+            width={svgSize.width || undefined}
+            height={svgSize.height || undefined}
+            viewBox={svgSize.width > 0 ? `0 0 ${svgSize.width} ${svgSize.height}` : undefined}
+            className="pointer-events-none absolute inset-0 z-0 h-full w-full overflow-visible"
+            fill="none"
+          >
+            <defs>
+              <linearGradient id="journey-sapphire-line" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#5E92CC" />
+                <stop offset="42%" stopColor="#74B1E2" />
+                <stop offset="78%" stopColor="#DCE9F9" />
+                <stop offset="100%" stopColor="#FFFFFF" />
+              </linearGradient>
+            </defs>
 
-            <div className="relative h-[2.5px] flex-1 overflow-hidden rounded-full bg-white/14">
-              <div
-                ref={progressBarRef}
-                className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[#74B1E2] to-[#F0F6FF] will-change-transform"
-                style={{ transform: `scaleX(${(1 / TOTAL_STAGES).toFixed(4)})` }}
-              />
-            </div>
+            {pathData && (
+              <>
+                {/* Subtle full-length guide path ahead */}
+                <path
+                  d={pathData}
+                  stroke="rgba(255, 255, 255, 0.1)"
+                  strokeWidth={1.5}
+                  strokeLinecap="round"
+                />
 
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.span
-                key={activeSlide}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
-                transition={{ duration: 0.18, ease: EASE }}
-                className="inline max-w-[140px] truncate pr-1 font-body text-[12px] font-medium text-white/95 sm:max-w-none sm:pr-2 sm:text-[13px]"
-              >
-                {STAGES[activeSlide].title}
-              </motion.span>
-            </AnimatePresence>
+                {/* Soft wide sapphire halo around active drawn segment */}
+                <path
+                  ref={auraOuterRef}
+                  d={pathData}
+                  stroke="rgba(116, 177, 226, 0.12)"
+                  strokeWidth={18}
+                  strokeLinecap="round"
+                />
+                <path
+                  ref={auraInnerRef}
+                  d={pathData}
+                  stroke="rgba(116, 177, 226, 0.28)"
+                  strokeWidth={7}
+                  strokeLinecap="round"
+                />
+
+                {/* Crisp foreground SVG line drawn forward with scroll percentage */}
+                <path
+                  ref={drawPathRef}
+                  d={pathData}
+                  stroke="url(#journey-sapphire-line)"
+                  strokeWidth={2.4}
+                  strokeLinecap="round"
+                />
+
+                {/* Luminous tip beacon moving smoothly along the curve */}
+                <g ref={orbGroupRef} style={{ opacity: 0 }}>
+                  <circle r={10} fill="rgba(116, 177, 226, 0.24)" />
+                  <circle r={4.5} fill="#74B1E2" />
+                  <circle r={2} fill="#FFFFFF" />
+                </g>
+              </>
+            )}
+          </svg>
+
+          {/* Alternating Left & Right Editorial Destinations */}
+          <div className="relative z-10 flex flex-col gap-28 sm:gap-40 lg:gap-48">
+            {STAGES.map((stage, idx) => {
+              const isLeft = idx % 2 === 0;
+              const isReached = idx < reachedCount;
+              const isCurrent = idx === activeStage;
+
+              return (
+                <div
+                  key={stage.num}
+                  ref={(el) => {
+                    rowRefs.current[idx] = el;
+                  }}
+                  className="relative flex w-full"
+                >
+                  {isLeft ? (
+                    /* Left Destination: Text right-aligned facing its glowing beacon dot */
+                    <div
+                      className={`mr-auto flex w-[80%] items-center justify-end gap-4 transition-opacity duration-500 sm:w-[70%] sm:gap-6 md:ml-[6%] md:w-[44%] lg:ml-[9%] lg:w-[41%] ${
+                        isReached ? 'opacity-100' : 'opacity-45'
+                      }`}
+                    >
+                      <div className="text-right">
+                        <p className="font-space-mono text-[10px] tracking-[0.2em] uppercase text-[#74B1E2] sm:text-[10.5px]">
+                          Step {stage.num}{' '}
+                          <span aria-hidden="true" className="mx-1 text-white/30">
+                            ·
+                          </span>{' '}
+                          <span className="text-white/65">{stage.badge}</span>
+                        </p>
+
+                        <h3 className="mt-1.5 font-heading text-[clamp(1.75rem,3.6vw,3rem)] font-normal leading-[1.04] tracking-tight text-[#FBF9F5]">
+                          {stage.title}
+                        </h3>
+
+                        <p className="mt-2.5 ml-auto max-w-[38ch] font-body text-[13.5px] leading-[1.6] text-white/75 sm:text-[15px]">
+                          {stage.description}
+                        </p>
+
+                        {idx === TOTAL_STAGES - 1 && (
+                          <div className="mt-5 flex justify-end">
+                            <button
+                              type="button"
+                              onClick={() => onOpenEnquiry('Pricing')}
+                              className="apple-liquid-pill group inline-flex min-h-[42px] items-center gap-2 rounded-full px-5 py-2 font-body text-[13px] font-medium text-white transition-colors hover:text-[#F0F6FF] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                            >
+                              <span>Start your project</span>
+                              <ArrowUpRight
+                                className="h-3.5 w-3.5 text-[#74B1E2] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white"
+                                aria-hidden="true"
+                              />
+                            </button>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Glowing Destination Beacon Dot */}
+                      <button
+                        type="button"
+                        onClick={() => scrollToStage(idx)}
+                        aria-label={`Step ${stage.num}: ${stage.title}`}
+                        className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={`absolute inset-0 rounded-full transition-all duration-500 ${
+                            isCurrent
+                              ? 'scale-110 bg-[#74B1E2]/28 shadow-[0_0_24px_rgba(116,177,226,0.6)]'
+                              : isReached
+                                ? 'scale-100 bg-[#74B1E2]/20'
+                                : 'scale-75 bg-white/[0.06]'
+                          }`}
+                        />
+                        <span
+                          aria-hidden="true"
+                          className={`relative h-3 w-3 rounded-full transition-all duration-300 ${
+                            isCurrent
+                              ? 'scale-110 bg-[#F0F6FF] shadow-[0_0_12px_rgba(220,233,249,0.9)]'
+                              : isReached
+                                ? 'bg-[#74B1E2]'
+                                : 'bg-white/30'
+                          }`}
+                        />
+                      </button>
+                    </div>
+                  ) : (
+                    /* Right Destination: Glowing beacon dot on left facing left-aligned editorial text */
+                    <div
+                      className={`ml-auto flex w-[80%] items-center justify-start gap-4 transition-opacity duration-500 sm:w-[70%] sm:gap-6 md:ml-[50%] md:w-[44%] lg:ml-[50%] lg:w-[41%] ${
+                        isReached ? 'opacity-100' : 'opacity-45'
+                      }`}
+                    >
+                      {/* Glowing Destination Beacon Dot */}
+                      <button
+                        type="button"
+                        onClick={() => scrollToStage(idx)}
+                        aria-label={`Step ${stage.num}: ${stage.title}`}
+                        className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={`absolute inset-0 rounded-full transition-all duration-500 ${
+                            isCurrent
+                              ? 'scale-110 bg-[#74B1E2]/28 shadow-[0_0_24px_rgba(116,177,226,0.6)]'
+                              : isReached
+                                ? 'scale-100 bg-[#74B1E2]/20'
+                                : 'scale-75 bg-white/[0.06]'
+                          }`}
+                        />
+                        <span
+                          aria-hidden="true"
+                          className={`relative h-3 w-3 rounded-full transition-all duration-300 ${
+                            isCurrent
+                              ? 'scale-110 bg-[#F0F6FF] shadow-[0_0_12px_rgba(220,233,249,0.9)]'
+                              : isReached
+                                ? 'bg-[#74B1E2]'
+                                : 'bg-white/30'
+                          }`}
+                        />
+                      </button>
+
+                      <div className="text-left">
+                        <p className="font-space-mono text-[10px] tracking-[0.2em] uppercase text-[#74B1E2] sm:text-[10.5px]">
+                          Step {stage.num}{' '}
+                          <span aria-hidden="true" className="mx-1 text-white/30">
+                            ·
+                          </span>{' '}
+                          <span className="text-white/65">{stage.badge}</span>
+                        </p>
+
+                        <h3 className="mt-1.5 font-heading text-[clamp(1.75rem,3.6vw,3rem)] font-normal leading-[1.04] tracking-tight text-[#FBF9F5]">
+                          {stage.title}
+                        </h3>
+
+                        <p className="mt-2.5 max-w-[38ch] font-body text-[13.5px] leading-[1.6] text-white/75 sm:text-[15px]">
+                          {stage.description}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
