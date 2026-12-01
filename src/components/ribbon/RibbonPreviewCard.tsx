@@ -12,11 +12,13 @@ function SafeCardPhoto({
   src,
   alt,
   fallbackBg,
+  objectTop = false,
   onSettled,
 }: {
   src?: string;
   alt?: string;
   fallbackBg: string;
+  objectTop?: boolean;
   onSettled?: () => void;
 }) {
   const [failed, setFailed] = useState(false);
@@ -59,7 +61,7 @@ function SafeCardPhoto({
         setFailed(true);
         reportOnce();
       }}
-      className="h-full w-full object-cover select-none"
+      className={`h-full w-full object-cover select-none ${objectTop ? 'object-top' : ''}`}
     />
   );
 }
@@ -687,6 +689,19 @@ function LaunchLayerSiteSurface({
               <span className="border-t border-white/10 pt-1 text-[#A39E99]">2026</span>
             </div>
           </div>
+        </div>
+      );
+
+    case 'screenshot':
+      return (
+        <div className="h-full w-full overflow-hidden bg-[#0B0D12]">
+          <SafeCardPhoto
+            src={project.image}
+            alt={project.imageAlt || project.title}
+            fallbackBg="linear-gradient(135deg, #161920, #0b0d12)"
+            objectTop
+            onSettled={fireReady}
+          />
         </div>
       );
   }
