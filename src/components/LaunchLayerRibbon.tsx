@@ -1,4 +1,4 @@
-import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react';
+import type { PointerEvent as ReactPointerEvent } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { RIBBON_PROJECTS, WORLD_META } from './ribbon/ribbonProjects';
@@ -9,7 +9,7 @@ interface LaunchLayerRibbonProps {
   id?: string;
 }
 
-const TOTAL_SLOTS = RIBBON_PROJECTS.length; // 16
+const TOTAL_SLOTS = RIBBON_PROJECTS.length;
 const CAPTION_TEXT = 'Loading our work';
 
 function clamp(v: number, min: number, max: number): number {
@@ -57,7 +57,7 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
   const lensRef = useRef<HTMLDivElement | null>(null);
   const ringCenterRef = useRef<HTMLDivElement | null>(null);
 
-  const slotRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
   const flipRefs = useRef<(HTMLDivElement | null)[]>([]);
   const tiltRefs = useRef<(HTMLDivElement | null)[]>([]);
   const autoSnapLockUntilRef = useRef(0);
@@ -611,12 +611,16 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
 
       const tiltDeg = -22 * (1 - e);
       const tiltRad = (tiltDeg * Math.PI) / 180;
-      const radius = 450 + 1150 * e; // 450 -> 1600
-      const anchor = -radius * Math.sin(tiltRad) + 450 * Math.sin((-22 * Math.PI) / 180) * (1 - e);
+      const slotRatio = clamp(TOTAL_SLOTS / 16, 0.56, 1);
+      const introRadius = 355 * (TOTAL_SLOTS >= 14 ? 450 / 355 : 1);
+      const exploreRadius = 1600 * slotRatio + 40;
+      const radius = introRadius + (exploreRadius - introRadius) * e;
+      const anchor =
+        -radius * Math.sin(tiltRad) + introRadius * Math.sin((-22 * Math.PI) / 180) * (1 - e);
       const perspective = 1040 + (1140 - 1040) * e;
       const rollDeg = -20 * (1 - e);
       const rollRad = (rollDeg * Math.PI) / 180;
-      const cardScale = 0.5 + (2.06 - 0.5) * (e * e);
+      const cardScale = 0.58 + (1.92 - 0.58) * (e * e);
 
       const A = responsiveScale;
       const introOff = (isMobileViewport ? 0.47 : 0.44) * vh - frameCenterY;
@@ -703,9 +707,9 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
 
         // Smooth edge fade & camera culling so flank cards never loom oversized into edges
         const behindCamera = z * Math.cos(tiltRad) >= perspective - 70;
-        const maxArc = 86;
+        const maxArc = 96;
         const outsideArc = s.introComplete && absR > maxArc;
-        const arcFade = s.introComplete ? clamp(1 - (absR - 66) / (maxArc - 66), 0, 1) : 1;
+        const arcFade = s.introComplete ? clamp(1 - (absR - 70) / (maxArc - 70), 0, 1) : 1;
         const visible = !behindCamera && !outsideArc && appear > 0.005 && arcFade > 0.01;
         const isInteractiveCard = s.introComplete && visible;
 
@@ -888,7 +892,7 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
     setIsDraggingUI(true);
   };
 
-  const handleCardPointerMove = (slot: number, e: ReactPointerEvent<HTMLAnchorElement>) => {
+  const handleCardPointerMove = (slot: number, e: ReactPointerEvent<HTMLDivElement>) => {
     const s = stateRef.current;
     if (!s.introComplete || s.isDragging || s.isCoarseOrMobile || s.prefersReducedMotion) return;
     const rect = hoveredCardRectRef.current ?? e.currentTarget.getBoundingClientRect();
@@ -901,7 +905,7 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
     ts.targetZ = 45;
   };
 
-  const handleCardEnter = (slot: number, el?: HTMLAnchorElement | null) => {
+  const handleCardEnter = (slot: number, el?: HTMLDivElement | null) => {
     if (!stateRef.current.introComplete) return;
     stateRef.current.hoveredIdx = slot;
     if (el) {
@@ -920,13 +924,6 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
     ts.targetY = 0;
     ts.targetZ = 0;
     setHoveredIndex((prev) => (prev === slot ? null : prev));
-  };
-
-  const handleCardClick = (e: ReactMouseEvent<HTMLAnchorElement>) => {
-    const s = stateRef.current;
-    if (!s.introComplete || performance.now() - s.lastDragEndTime < 50 || s.dragMoved) {
-      e.preventDefault();
-    }
   };
 
   const rotateToSlot = useCallback((slotIdx: number, announce = true) => {
@@ -1179,7 +1176,7 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
                 const isHovered = hoveredIndex === slotIdx && !isDraggingUI && introComplete;
 
                 return (
-                  <a
+                  <div
                     key={site.id}
                     ref={(el) => {
                       slotRefs.current[slotIdx] = el;
@@ -1188,14 +1185,10 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
                     role="group"
                     aria-roledescription="slide"
                     aria-hidden={!introComplete}
-                    href={site.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
                     tabIndex={introComplete && focusedIndex === slotIdx ? 0 : -1}
                     onPointerEnter={(e) => handleCardEnter(slotIdx, e.currentTarget)}
                     onPointerMove={(e) => handleCardPointerMove(slotIdx, e)}
                     onPointerLeave={() => handleCardLeave(slotIdx)}
-                    onClick={handleCardClick}
                     onKeyDown={handleKeyDown}
                     onFocus={(e) => {
                       if (introComplete) {
@@ -1204,8 +1197,14 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
                       }
                     }}
                     onBlur={() => handleCardLeave(slotIdx)}
-                    aria-label={`Project ${site.number} of ${TOTAL_SLOTS}: ${site.title}, ${site.category}. Opens in a new tab.`}
-                    className="preserve-3d touch-manipulation group absolute block rounded-[16px] focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    aria-label={`Project ${site.number} of ${TOTAL_SLOTS}: ${site.title}, ${site.category}`}
+                    className={`preserve-3d touch-manipulation group absolute block rounded-[16px] focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                      !introComplete
+                        ? 'cursor-default'
+                        : isDraggingUI
+                        ? 'cursor-grabbing'
+                        : 'cursor-grab'
+                    }`}
                     style={{
                       width: `${cardWidth}px`,
                       height: '160px',
@@ -1251,7 +1250,7 @@ export function LaunchLayerRibbon({ id = 'work' }: LaunchLayerRibbonProps) {
                         />
                       </div>
                     </div>
-                  </a>
+                  </div>
                 );
               })}
             </div>

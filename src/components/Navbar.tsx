@@ -8,19 +8,28 @@ export type EnquiryTopic = 'General' | 'Work' | 'Services' | 'Pricing' | 'Studio
 interface NavbarProps {
   onOpenEnquiry: (topic?: EnquiryTopic) => void;
   onNavigatePresentation?: (slideIndex: number) => void;
+  onNavigatePage?: (page: 'home' | 'bio', targetSectionId?: string) => void;
+  currentPage?: 'home' | 'bio';
   entranceDone?: boolean;
 }
 
-const NAV_ITEMS: { label: string; topic: EnquiryTopic; sectionId: string }[] = [
+const NAV_ITEMS: { label: string; topic: EnquiryTopic; sectionId: string; page?: 'bio' }[] = [
   { label: 'Work', topic: 'Work', sectionId: 'work' },
   { label: 'Studio', topic: 'Studio', sectionId: 'studio' },
   { label: 'Process', topic: 'Services', sectionId: 'presentation' },
   { label: 'Pricing', topic: 'Pricing', sectionId: 'pricing' },
+  { label: 'About', topic: 'Studio', sectionId: 'about', page: 'bio' },
 ];
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-export function Navbar({ onOpenEnquiry, onNavigatePresentation, entranceDone = true }: NavbarProps) {
+export function Navbar({
+  onOpenEnquiry,
+  onNavigatePresentation,
+  onNavigatePage,
+  currentPage = 'home',
+  entranceDone = true,
+}: NavbarProps) {
   const prefersReducedMotion = !!useReducedMotion();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(null);
@@ -28,12 +37,20 @@ export function Navbar({ onOpenEnquiry, onNavigatePresentation, entranceDone = t
   const firstMobileLinkRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
-    const sectionIds = NAV_ITEMS.map((item) => item.sectionId);
+    if (currentPage === 'bio') {
+      setActiveSection('about');
+      return;
+    }
+
+    const sectionIds = NAV_ITEMS.filter((item) => !item.page).map((item) => item.sectionId);
     const elements = sectionIds
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
 
-    if (elements.length === 0) return;
+    if (elements.length === 0) {
+      setActiveSection(null);
+      return;
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -51,7 +68,7 @@ export function Navbar({ onOpenEnquiry, onNavigatePresentation, entranceDone = t
 
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
+  }, [currentPage]);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -71,25 +88,33 @@ export function Navbar({ onOpenEnquiry, onNavigatePresentation, entranceDone = t
     };
   }, [mobileMenuOpen]);
 
-  const handleNavAction = (topic: EnquiryTopic) => {
+  const handleNavAction = (item: (typeof NAV_ITEMS)[number]) => {
     setMobileMenuOpen(false);
-    if (topic === 'Work') {
+    if (item.page === 'bio') {
+      onNavigatePage?.('bio');
+      return;
+    }
+    if (currentPage === 'bio' && onNavigatePage) {
+      onNavigatePage('home', item.sectionId);
+      return;
+    }
+    if (item.topic === 'Work') {
       document.getElementById('work')?.scrollIntoView({ behavior: 'smooth' });
       return;
     }
-    if (topic === 'Studio') {
+    if (item.topic === 'Studio') {
       document.getElementById('studio')?.scrollIntoView({ behavior: 'smooth' });
       return;
     }
-    if (topic === 'Services') {
+    if (item.topic === 'Services') {
       onNavigatePresentation?.(0);
       return;
     }
-    if (topic === 'Pricing') {
+    if (item.topic === 'Pricing') {
       document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' });
       return;
     }
-    onOpenEnquiry(topic);
+    onOpenEnquiry(item.topic);
   };
 
   return (
@@ -103,10 +128,14 @@ export function Navbar({ onOpenEnquiry, onNavigatePresentation, entranceDone = t
         {/* Zone 1: Refresh Intro Animation Brand Lockup */}
         <a
           href="#top"
-          aria-label="Tesselo — Back to top"
+          aria-label="Tesselo — Back to home"
           onClick={(e) => {
             e.preventDefault();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (currentPage !== 'home' && onNavigatePage) {
+              onNavigatePage('home');
+            } else {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
           }}
           className="group inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap shrink-0 transition-opacity hover:opacity-90 sm:gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black rounded-sm"
         >
@@ -118,13 +147,14 @@ export function Navbar({ onOpenEnquiry, onNavigatePresentation, entranceDone = t
         {/* Zone 2: Clean typographic navigation links */}
         <nav aria-label="Primary" className="hidden md:flex items-center gap-7 lg:gap-10">
           {NAV_ITEMS.map((item) => {
-            const isCurrent = activeSection === item.sectionId;
+            const isCurrent =
+              item.page === 'bio' ? currentPage === 'bio' : activeSection === item.sectionId;
             return (
               <button
                 key={item.label}
                 type="button"
-                onClick={() => handleNavAction(item.topic)}
-                aria-current={isCurrent ? 'location' : undefined}
+                onClick={() => handleNavAction(item)}
+                aria-current={isCurrent ? (item.page === 'bio' ? 'page' : 'location') : undefined}
                 className={`group relative inline-flex min-h-[44px] items-center px-1 font-body text-[14px] font-medium tracking-[0.015em] transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black rounded-sm ${
                   isCurrent ? 'text-[#F5F8FF]' : 'text-white/75 hover:text-[#F5F8FF]'
                 }`}
@@ -197,7 +227,7 @@ export function Navbar({ onOpenEnquiry, onNavigatePresentation, entranceDone = t
                   initial={prefersReducedMotion ? false : { opacity: 0, x: -8 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.25, delay: idx * 0.04, ease: EASE }}
-                  onClick={() => handleNavAction(item.topic)}
+                  onClick={() => handleNavAction(item)}
                   className="flex min-h-[50px] w-full items-center justify-between rounded-xl px-3 py-3 text-left font-body text-[16px] font-medium text-white/95 transition-colors hover:bg-[#74B1E2]/12 hover:text-[#74B1E2] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                   <span>{item.label}</span>
@@ -207,8 +237,8 @@ export function Navbar({ onOpenEnquiry, onNavigatePresentation, entranceDone = t
             </div>
             <div className="mt-3 border-t border-white/10 pt-3 flex items-center justify-between px-3 text-[12px] font-space-mono text-white/60">
               <span>Ahmedabad · Worldwide</span>
-              <a href="mailto:hello@tesselo.in" className="text-[#74B1E2] hover:underline">
-                hello@tesselo.in
+              <a href="mailto:tesselo.studio@gmail.com" className="text-[#74B1E2] hover:underline">
+                tesselo.studio@gmail.com
               </a>
             </div>
           </motion.nav>

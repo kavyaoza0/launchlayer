@@ -1,4 +1,3 @@
-import { ArrowUpRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { WORLD_META, type RibbonProject } from './ribbonProjects';
 
@@ -742,22 +741,13 @@ export function RibbonPreviewCard({
         }}
       >
         <div className="min-w-0 flex-1">
-          <p className="truncate font-space-mono text-[12px] font-medium leading-none tracking-[0.12em] uppercase opacity-75">
-            {world.label}
+          <p className="truncate font-space-mono text-[11px] font-medium leading-none tracking-[0.12em] uppercase opacity-75">
+            {project.category}
           </p>
           <p className="mt-1 truncate font-heading text-[22px] leading-[1.08] tracking-[-0.01em]">
             {project.title}
           </p>
         </div>
-
-        <ArrowUpRight
-          className="h-5 w-5 shrink-0 will-change-transform"
-          aria-hidden="true"
-          style={{
-            transform: isHovered ? 'translate3d(0, 0, 0)' : 'translate3d(-6px, 6px, 0)',
-            transition: 'transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1) 150ms',
-          }}
-        />
       </div>
     </div>
   );
