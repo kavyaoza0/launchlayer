@@ -7,6 +7,7 @@ import { TesseloMark, TesseloWordmark } from './TesseloMark';
 interface OfflineFooterProps {
   onOpenEnquiry: (topic?: EnquiryTopic, tierId?: string) => void;
   onOpenBioPage?: () => void;
+  onOpenProjectsPage?: () => void;
   onNavigateSection?: (sectionId: string) => void;
 }
 
@@ -51,6 +52,7 @@ function scrollToTarget(id: string) {
 export function OfflineFooter({
   onOpenEnquiry,
   onOpenBioPage,
+  onOpenProjectsPage,
   onNavigateSection,
 }: OfflineFooterProps) {
   const shouldReduceMotion = !!useReducedMotion();
@@ -83,6 +85,8 @@ export function OfflineFooter({
       return;
     }
     lastPolicyTriggerRef.current = document.activeElement as HTMLElement | null;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const focusTimer = window.setTimeout(() => policyCloseRef.current?.focus(), 20);
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -94,6 +98,7 @@ export function OfflineFooter({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
+      document.body.style.overflow = prevOverflow;
       window.clearTimeout(focusTimer);
       window.removeEventListener('keydown', onKeyDown);
     };
@@ -124,6 +129,10 @@ export function OfflineFooter({
   };
 
   const handleSectionLink = (target: string) => {
+    if (target === 'projects' && onOpenProjectsPage) {
+      onOpenProjectsPage();
+      return;
+    }
     if (onNavigateSection) {
       onNavigateSection(target);
     } else {
@@ -324,7 +333,7 @@ export function OfflineFooter({
                     <span className="mt-1.5 block font-heading text-[1.65rem] font-normal leading-tight text-[#FBF9F5] transition-colors group-hover/bio:text-white">
                       Curious about the people behind it?
                     </span>
-                    <span className="mt-1 block font-body text-[13px] text-white/60 transition-colors group-hover/bio:text-white/80">
+                    <span className="mt-1 block font-body text-[13.5px] text-white/75 transition-colors group-hover/bio:text-white/90">
                       Visit our dedicated Bio page to explore our story.
                     </span>
                   </div>
@@ -347,7 +356,7 @@ export function OfflineFooter({
                   <h3 className="font-space-mono text-[10.5px] font-normal tracking-[0.18em] uppercase text-[#74B1E2]/90">
                     Socials
                   </h3>
-                  <span className="font-space-mono text-[10px] tracking-[0.12em] uppercase text-white/45">
+                  <span className="font-space-mono text-[11px] tracking-[0.12em] uppercase text-white/68">
                     Say hello anytime
                   </span>
                 </div>
@@ -363,16 +372,16 @@ export function OfflineFooter({
                       whileHover={shouldReduceMotion ? undefined : { y: -2 }}
                       whileTap={shouldReduceMotion ? undefined : { scale: 0.985 }}
                       transition={SPRING}
-                      className="ll-glass-chamber group relative flex items-center justify-between gap-3 rounded-2xl border border-white/[0.08] px-4 py-3 transition-colors duration-200 hover:border-[#74B1E2]/55 hover:bg-[#74B1E2]/[0.07] focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                      className="ll-glass-chamber group relative flex min-h-[56px] items-center justify-between gap-3 rounded-2xl border border-white/[0.1] px-4 py-3 transition-colors duration-200 hover:border-[#94CAF2]/60 hover:bg-[#74B1E2]/[0.07] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#94CAF2] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                     >
                       <div className="min-w-0">
-                        <span className="block font-space-mono text-[10px] tracking-[0.14em] uppercase text-[#74B1E2]">
+                        <span className="block font-space-mono text-[11px] tracking-[0.14em] uppercase text-[#94CAF2]">
                           {social.label}
                         </span>
-                        <span className="mt-0.5 block truncate font-body text-[13.5px] font-medium text-white group-hover:text-[#F0F6FF]">
+                        <span className="mt-0.5 block truncate font-body text-[14px] font-medium text-white group-hover:text-[#F0F6FF]">
                           {social.handle}
                         </span>
-                        <span className="block truncate font-body text-[11.5px] text-white/50">
+                        <span className="block truncate font-body text-[12.5px] text-white/72">
                           {social.meta}
                         </span>
                       </div>
@@ -403,13 +412,13 @@ export function OfflineFooter({
                             e.preventDefault();
                             handleSectionLink(item.target);
                           }}
-                          className="group inline-flex min-h-[38px] items-center font-space-mono text-[11px] tracking-[0.12em] uppercase text-white/80 transition-all duration-200 hover:translate-x-0.5 hover:text-white rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                          className="group inline-flex min-h-[44px] items-center rounded-sm font-space-mono text-[11.5px] tracking-[0.12em] uppercase text-white/82 transition-all duration-200 hover:translate-x-0.5 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#94CAF2] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                         >
                           <span className="relative py-0.5">
                             {item.label}
                             <span
                               aria-hidden="true"
-                              className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-[#74B1E2]/90 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:origin-left group-hover:scale-x-100"
+                              className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-[#94CAF2]/90 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:origin-left group-hover:scale-x-100"
                             />
                           </span>
                         </a>
@@ -420,13 +429,13 @@ export function OfflineFooter({
                         <button
                           type="button"
                           onClick={onOpenBioPage}
-                          className="group inline-flex min-h-[38px] items-center gap-1 font-space-mono text-[11px] tracking-[0.12em] uppercase text-[#74B1E2] transition-all duration-200 hover:translate-x-0.5 hover:text-[#F0F6FF] cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                          className="group inline-flex min-h-[44px] items-center gap-1 rounded-sm font-space-mono text-[11.5px] tracking-[0.12em] uppercase text-[#94CAF2] transition-all duration-200 hover:translate-x-0.5 hover:text-[#F0F6FF] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#94CAF2] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                         >
                           <span className="relative py-0.5">
                             Bio Page
                             <span
                               aria-hidden="true"
-                              className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-[#74B1E2]/90 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:origin-left group-hover:scale-x-100"
+                              className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-[#94CAF2]/90 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:origin-left group-hover:scale-x-100"
                             />
                           </span>
                         </button>
@@ -437,7 +446,7 @@ export function OfflineFooter({
 
                 {/* Options */}
                 <div>
-                  <h3 className="mb-2.5 font-space-mono text-[10.5px] font-normal tracking-[0.18em] uppercase text-[#74B1E2]/85">
+                  <h3 className="mb-2.5 font-space-mono text-[11px] font-normal tracking-[0.18em] uppercase text-[#94CAF2]">
                     Packages
                   </h3>
                   <ul>
@@ -446,13 +455,13 @@ export function OfflineFooter({
                         <button
                           type="button"
                           onClick={() => onOpenEnquiry('Pricing', tier.id)}
-                          className="group inline-flex min-h-[38px] items-center text-left font-space-mono text-[11px] tracking-[0.1em] uppercase text-white/80 transition-all duration-200 hover:translate-x-0.5 hover:text-white tabular-nums cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                          className="group inline-flex min-h-[44px] items-center rounded-sm text-left font-space-mono text-[11.5px] tracking-[0.1em] uppercase text-white/82 transition-all duration-200 hover:translate-x-0.5 hover:text-white tabular-nums cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#94CAF2] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                         >
                           <span className="relative py-0.5">
                             {tier.label}
                             <span
                               aria-hidden="true"
-                              className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-[#74B1E2]/90 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:origin-left group-hover:scale-x-100"
+                              className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-[#94CAF2]/90 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:origin-left group-hover:scale-x-100"
                             />
                           </span>
                         </button>
@@ -463,20 +472,20 @@ export function OfflineFooter({
 
                 {/* Direct & Legal */}
                 <div className="col-span-2 sm:col-span-1">
-                  <h3 className="mb-2.5 font-space-mono text-[10.5px] font-normal tracking-[0.18em] uppercase text-[#74B1E2]/85">
-                    Direct & Legal
+                  <h3 className="mb-2.5 font-space-mono text-[11px] font-normal tracking-[0.18em] uppercase text-[#94CAF2]">
+                    Direct &amp; Legal
                   </h3>
                   <ul>
                     <li>
                       <a
                         href="mailto:tesselo.studio@gmail.com"
-                        className="group inline-flex min-h-[38px] items-center font-space-mono text-[11px] tracking-[0.12em] uppercase text-white/80 transition-all duration-200 hover:translate-x-0.5 hover:text-white rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                        className="group inline-flex min-h-[44px] items-center rounded-sm font-space-mono text-[11.5px] tracking-[0.12em] uppercase text-white/82 transition-all duration-200 hover:translate-x-0.5 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#94CAF2] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                       >
                         <span className="relative py-0.5">
                           Email us
                           <span
                             aria-hidden="true"
-                            className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-[#74B1E2]/90 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:origin-left group-hover:scale-x-100"
+                            className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-[#94CAF2]/90 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:origin-left group-hover:scale-x-100"
                           />
                         </span>
                       </a>
@@ -485,13 +494,13 @@ export function OfflineFooter({
                       <button
                         type="button"
                         onClick={() => setActivePolicy('privacy')}
-                        className="group inline-flex min-h-[38px] items-center font-space-mono text-[11px] tracking-[0.12em] uppercase text-white/80 transition-all duration-200 hover:translate-x-0.5 hover:text-white cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                        className="group inline-flex min-h-[44px] items-center rounded-sm font-space-mono text-[11.5px] tracking-[0.12em] uppercase text-white/82 transition-all duration-200 hover:translate-x-0.5 hover:text-white cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#94CAF2] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                       >
                         <span className="relative py-0.5">
                           Privacy
                           <span
                             aria-hidden="true"
-                            className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-[#74B1E2]/90 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:origin-left group-hover:scale-x-100"
+                            className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-[#94CAF2]/90 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:origin-left group-hover:scale-x-100"
                           />
                         </span>
                       </button>
@@ -500,13 +509,13 @@ export function OfflineFooter({
                       <button
                         type="button"
                         onClick={() => setActivePolicy('cookies')}
-                        className="group inline-flex min-h-[38px] items-center font-space-mono text-[11px] tracking-[0.12em] uppercase text-white/80 transition-all duration-200 hover:translate-x-0.5 hover:text-white cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                        className="group inline-flex min-h-[44px] items-center rounded-sm font-space-mono text-[11.5px] tracking-[0.12em] uppercase text-white/82 transition-all duration-200 hover:translate-x-0.5 hover:text-white cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#94CAF2] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                       >
                         <span className="relative py-0.5">
                           Cookies
                           <span
                             aria-hidden="true"
-                            className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-[#74B1E2]/90 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:origin-left group-hover:scale-x-100"
+                            className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-[#94CAF2]/90 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:origin-left group-hover:scale-x-100"
                           />
                         </span>
                       </button>
@@ -518,8 +527,8 @@ export function OfflineFooter({
           </div>
 
           {/* Bottom Copyright & Back-to-Top Row */}
-          <div className="relative z-10 mt-8 flex flex-col items-start justify-between gap-4 border-t border-white/[0.08] pt-5 sm:flex-row sm:items-center">
-            <p className="text-[13px] text-white/58">
+          <div className="relative z-10 mt-8 flex flex-col items-start justify-between gap-4 border-t border-white/[0.1] pt-5 sm:flex-row sm:items-center">
+            <p className="text-[13.5px] text-white/74">
               © 2026 Tesselo. Designed and built with care in Ahmedabad.
             </p>
 
@@ -527,13 +536,15 @@ export function OfflineFooter({
               type="button"
               whileHover={shouldReduceMotion ? undefined : { scale: 1.03, y: -1 }}
               whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
-              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              onClick={() =>
+                window.scrollTo({ top: 0, behavior: shouldReduceMotion ? 'auto' : 'smooth' })
+              }
               aria-label="Back to top"
-              className="apple-liquid-pill group inline-flex min-h-[40px] items-center gap-2 rounded-full px-4 py-1.5 text-[12.5px] font-medium text-white/85 transition-colors hover:text-white cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="apple-liquid-pill group inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 py-2 text-[13px] font-medium text-white/90 transition-colors hover:text-white cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#94CAF2] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
             >
               <span>Back to top</span>
               <ArrowUp
-                className="h-3.5 w-3.5 text-[#74B1E2] transition-transform duration-200 group-hover:-translate-y-0.5"
+                className="h-3.5 w-3.5 text-[#94CAF2] transition-transform duration-200 group-hover:-translate-y-0.5"
                 aria-hidden="true"
               />
             </motion.button>

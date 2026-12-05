@@ -6,7 +6,7 @@ const STATEMENT =
 
 const STATEMENT_WORDS = STATEMENT.split(' ');
 const EMPHASIS_INDICES = new Set([8, 9, 10, 16, 17, 18]); // "how people feel" & "remember your name,"
-const BASE_OPACITY = 0.28;
+const BASE_OPACITY = 0.42;
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 export function PhilosophyRevealSection() {
@@ -197,7 +197,7 @@ export function PhilosophyRevealSection() {
                 />
               </div>
 
-              <p className="mt-5 font-body text-[14px] leading-relaxed text-white/70 lg:mt-8">
+              <p className="mt-5 font-body text-[14.5px] leading-relaxed text-white/80 lg:mt-8">
                 Calm craft, honest words, and fast websites built to hold attention.
               </p>
 
@@ -222,7 +222,7 @@ export function PhilosophyRevealSection() {
                           wordRefs.current[index] = el;
                         }}
                         style={{
-                          opacity: BASE_OPACITY,
+                          opacity: prefersReducedMotion ? 1 : BASE_OPACITY,
                         }}
                         className={`will-change-[opacity] ${
                           EMPHASIS_INDICES.has(index) ? 'll-remarkable-text italic' : ''
@@ -251,9 +251,9 @@ export function PhilosophyRevealSection() {
                   transition={{ duration: 0.9, delay: 0.1, ease: EASE }}
                   className="pointer-events-none absolute inset-x-0 top-0 h-px origin-left bg-gradient-to-r from-[#74B1E2]/35 via-white/10 to-transparent"
                 />
-                <p className="font-space-mono text-[10.5px] font-normal tracking-[0.16em] uppercase text-white/65 sm:text-[11px]">
-                  Tesselo <span className="mx-1.5 text-[#74B1E2]/85">·</span> Ahmedabad{' '}
-                  <span className="mx-1.5 text-[#74B1E2]/85">·</span> Serving teams globally
+                <p className="font-space-mono text-[11px] font-normal tracking-[0.16em] uppercase text-white/76">
+                  Tesselo <span aria-hidden="true" className="mx-1.5 text-[#94CAF2]">·</span> Ahmedabad{' '}
+                  <span aria-hidden="true" className="mx-1.5 text-[#94CAF2]">·</span> Serving teams globally
                 </p>
                 <span
                   aria-hidden="true"

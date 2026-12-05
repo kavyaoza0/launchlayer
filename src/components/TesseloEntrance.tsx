@@ -14,6 +14,7 @@ export function TesseloEntrance({ onComplete }: TesseloEntranceProps) {
   const prefersReducedMotion = !!useReducedMotion();
   const [phase, setPhase] = useState<'ignition' | 'assemble' | 'lock' | 'exiting'>('ignition');
   const finishedRef = useRef(false);
+  const skipBtnRef = useRef<HTMLButtonElement | null>(null);
 
   const finishEntrance = useCallback(() => {
     if (finishedRef.current) return;
@@ -22,7 +23,7 @@ export function TesseloEntrance({ onComplete }: TesseloEntranceProps) {
     setPhase('exiting');
     window.setTimeout(() => {
       onComplete();
-    }, prefersReducedMotion ? 160 : 760);
+    }, prefersReducedMotion ? 100 : 760);
   }, [onComplete, prefersReducedMotion]);
 
   // Lock page scrolling during entrance so site always begins cleanly at the Hero
@@ -39,6 +40,9 @@ export function TesseloEntrance({ onComplete }: TesseloEntranceProps) {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         finishEntrance();
+      } else if (e.key === 'Tab') {
+        e.preventDefault();
+        skipBtnRef.current?.focus();
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -54,7 +58,7 @@ export function TesseloEntrance({ onComplete }: TesseloEntranceProps) {
   useEffect(() => {
     if (prefersReducedMotion) {
       setPhase('lock');
-      const quickTimer = window.setTimeout(finishEntrance, 550);
+      const quickTimer = window.setTimeout(finishEntrance, 120);
       return () => window.clearTimeout(quickTimer);
     }
 
@@ -211,7 +215,7 @@ export function TesseloEntrance({ onComplete }: TesseloEntranceProps) {
         </div>
 
         {/* 2. Wide-Tracked Geometric "T ☰ S S E L O" Vector Wordmark */}
-        <h1 className="sr-only">Tesselo</h1>
+        <p className="sr-only">Tesselo — Web Design and Development Studio</p>
         <div aria-hidden="true" className="relative mt-4 w-full max-w-[330px] sm:mt-5 sm:max-w-[460px] md:max-w-[540px]">
           <svg viewBox="0 0 620 46" className="w-full overflow-visible" fill="none">
             {/* 0: T */}
@@ -390,9 +394,11 @@ export function TesseloEntrance({ onComplete }: TesseloEntranceProps) {
 
       {/* Subtle Apple Liquid Glass Skip Control */}
       <button
+        ref={skipBtnRef}
         type="button"
+        aria-label="Skip studio intro animation"
         onClick={finishEntrance}
-        className="apple-liquid-pill fixed bottom-7 right-7 z-20 inline-flex min-h-[44px] items-center rounded-full px-5 font-space-mono text-[11px] tracking-[0.16em] uppercase text-[#F4F8FF]/85 transition-transform duration-150 hover:scale-[1.03] hover:text-white active:scale-[0.97] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:bottom-10 sm:right-11 lg:bottom-12 lg:right-14"
+        className="apple-liquid-pill fixed bottom-7 right-7 z-20 inline-flex min-h-[44px] items-center rounded-full px-5 font-space-mono text-[11px] tracking-[0.16em] uppercase text-[#F4F8FF]/92 transition-transform duration-150 hover:scale-[1.03] hover:text-white active:scale-[0.97] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#94CAF2] focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:bottom-10 sm:right-11 lg:bottom-12 lg:right-14"
       >
         Skip
       </button>

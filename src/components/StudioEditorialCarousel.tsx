@@ -115,23 +115,32 @@ export function StudioEditorialCarousel({
   const rafRef = useRef(0);
   const lastNowRef = useRef(0);
 
-  const scrollToStage = useCallback((idx: number) => {
-    const clamped = clamp(idx, 0, TOTAL_STAGES - 1);
-    const row = rowRefs.current[clamped];
-    if (row) {
-      row.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-  }, []);
+  const scrollToStage = useCallback(
+    (idx: number) => {
+      const clamped = clamp(idx, 0, TOTAL_STAGES - 1);
+      const row = rowRefs.current[clamped];
+      if (row) {
+        row.scrollIntoView({
+          behavior: prefersReducedMotion ? 'auto' : 'smooth',
+          block: 'center',
+        });
+      }
+    },
+    [prefersReducedMotion]
+  );
 
   useEffect(() => {
     if (!requestedSlide) return;
     const clamped = clamp(requestedSlide.index, 0, TOTAL_STAGES - 1);
     if (clamped === 0) {
-      sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      sectionRef.current?.scrollIntoView({
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        block: 'start',
+      });
     } else {
       scrollToStage(clamped);
     }
-  }, [requestedSlide, scrollToStage]);
+  }, [prefersReducedMotion, requestedSlide, scrollToStage]);
 
   // Construct wide alternating S-curve SVG path framing left/right stage destinations
   const measureJourneyPath = useCallback(() => {
@@ -374,7 +383,11 @@ export function StudioEditorialCarousel({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 md:justify-end">
+          <div
+            role="navigation"
+            aria-label="Process steps"
+            className="flex flex-wrap items-center gap-2 md:justify-end"
+          >
             {STAGES.map((stage, idx) => {
               const reached = idx < reachedCount;
               const isCurrent = idx === activeStage;
@@ -383,13 +396,14 @@ export function StudioEditorialCarousel({
                   key={stage.num}
                   type="button"
                   onClick={() => scrollToStage(idx)}
+                  aria-current={isCurrent ? 'step' : undefined}
                   aria-label={`Jump to step ${stage.num}: ${stage.title}`}
-                  className={`inline-flex min-h-[36px] items-center rounded-full border px-3 font-space-mono text-[10.5px] tracking-[0.1em] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                  className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border px-3 font-space-mono text-[11px] tracking-[0.1em] tabular-nums transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#94CAF2] focus-visible:ring-offset-2 focus-visible:ring-offset-black ${
                     isCurrent
-                      ? 'border-[#74B1E2]/75 bg-[#74B1E2]/[0.16] text-[#F0F6FF]'
+                      ? 'border-[#94CAF2]/85 bg-[#74B1E2]/[0.18] text-[#F0F6FF]'
                       : reached
-                        ? 'border-white/22 bg-white/[0.04] text-white/80 hover:border-[#74B1E2]/45 hover:text-white'
-                        : 'border-white/10 bg-transparent text-white/45 hover:border-white/25 hover:text-white/75'
+                        ? 'border-white/28 bg-white/[0.05] text-white/88 hover:border-[#94CAF2]/55 hover:text-white'
+                        : 'border-white/18 bg-transparent text-white/70 hover:border-white/35 hover:text-white'
                   }`}
                 >
                   {stage.num}
@@ -483,23 +497,23 @@ export function StudioEditorialCarousel({
                     /* Left Destination: Text right-aligned facing its glowing beacon dot */
                     <div
                       className={`mr-auto flex w-[80%] items-center justify-end gap-4 transition-opacity duration-500 sm:w-[70%] sm:gap-6 md:ml-[6%] md:w-[44%] lg:ml-[9%] lg:w-[41%] ${
-                        isReached ? 'opacity-100' : 'opacity-45'
+                        isReached || prefersReducedMotion ? 'opacity-100' : 'opacity-65'
                       }`}
                     >
                       <div className="text-right">
-                        <p className="font-space-mono text-[10px] tracking-[0.2em] uppercase text-[#74B1E2] sm:text-[10.5px]">
+                        <p className="font-space-mono text-[11px] tracking-[0.18em] uppercase text-[#94CAF2]">
                           Step {stage.num}{' '}
-                          <span aria-hidden="true" className="mx-1 text-white/30">
+                          <span aria-hidden="true" className="mx-1 text-white/35">
                             ·
                           </span>{' '}
-                          <span className="text-white/65">{stage.badge}</span>
+                          <span className="text-white/78">{stage.badge}</span>
                         </p>
 
                         <h3 className="mt-1.5 font-heading text-[clamp(1.75rem,3.6vw,3rem)] font-normal leading-[1.04] tracking-tight text-[#FBF9F5]">
                           {stage.title}
                         </h3>
 
-                        <p className="mt-2.5 ml-auto max-w-[38ch] font-body text-[13.5px] leading-[1.6] text-white/75 sm:text-[15px]">
+                        <p className="mt-2.5 ml-auto max-w-[38ch] font-body text-[14px] leading-[1.62] text-white/82 sm:text-[15px]">
                           {stage.description}
                         </p>
 
@@ -508,11 +522,11 @@ export function StudioEditorialCarousel({
                             <button
                               type="button"
                               onClick={() => onOpenEnquiry('Pricing')}
-                              className="apple-liquid-pill group inline-flex min-h-[42px] items-center gap-2 rounded-full px-5 py-2 font-body text-[13px] font-medium text-white transition-colors hover:text-[#F0F6FF] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                              className="apple-liquid-pill group inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2 font-body text-[13.5px] font-medium text-white transition-colors hover:text-[#F0F6FF] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#94CAF2] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                             >
                               <span>Start your project</span>
                               <ArrowUpRight
-                                className="h-3.5 w-3.5 text-[#74B1E2] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white"
+                                className="h-3.5 w-3.5 text-[#94CAF2] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white"
                                 aria-hidden="true"
                               />
                             </button>
@@ -520,21 +534,21 @@ export function StudioEditorialCarousel({
                         )}
                       </div>
 
-                      {/* Glowing Destination Beacon Dot */}
+                      {/* Glowing Destination Beacon Dot (44px accessible hit target) */}
                       <button
                         type="button"
                         onClick={() => scrollToStage(idx)}
-                        aria-label={`Step ${stage.num}: ${stage.title}`}
-                        className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                        aria-label={`Center on step ${stage.num}: ${stage.title}`}
+                        className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#94CAF2] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                       >
                         <span
                           aria-hidden="true"
-                          className={`absolute inset-0 rounded-full transition-all duration-500 ${
+                          className={`absolute h-8 w-8 rounded-full transition-all duration-500 ${
                             isCurrent
                               ? 'scale-110 bg-[#74B1E2]/28 shadow-[0_0_24px_rgba(116,177,226,0.6)]'
                               : isReached
                                 ? 'scale-100 bg-[#74B1E2]/20'
-                                : 'scale-75 bg-white/[0.06]'
+                                : 'scale-75 bg-white/[0.08]'
                           }`}
                         />
                         <span
@@ -544,7 +558,7 @@ export function StudioEditorialCarousel({
                               ? 'scale-110 bg-[#F0F6FF] shadow-[0_0_12px_rgba(220,233,249,0.9)]'
                               : isReached
                                 ? 'bg-[#74B1E2]'
-                                : 'bg-white/30'
+                                : 'bg-white/40'
                           }`}
                         />
                       </button>
@@ -553,24 +567,24 @@ export function StudioEditorialCarousel({
                     /* Right Destination: Glowing beacon dot on left facing left-aligned editorial text */
                     <div
                       className={`ml-auto flex w-[80%] items-center justify-start gap-4 transition-opacity duration-500 sm:w-[70%] sm:gap-6 md:ml-[50%] md:w-[44%] lg:ml-[50%] lg:w-[41%] ${
-                        isReached ? 'opacity-100' : 'opacity-45'
+                        isReached || prefersReducedMotion ? 'opacity-100' : 'opacity-65'
                       }`}
                     >
-                      {/* Glowing Destination Beacon Dot */}
+                      {/* Glowing Destination Beacon Dot (44px accessible hit target) */}
                       <button
                         type="button"
                         onClick={() => scrollToStage(idx)}
-                        aria-label={`Step ${stage.num}: ${stage.title}`}
-                        className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                        aria-label={`Center on step ${stage.num}: ${stage.title}`}
+                        className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#94CAF2] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                       >
                         <span
                           aria-hidden="true"
-                          className={`absolute inset-0 rounded-full transition-all duration-500 ${
+                          className={`absolute h-8 w-8 rounded-full transition-all duration-500 ${
                             isCurrent
                               ? 'scale-110 bg-[#74B1E2]/28 shadow-[0_0_24px_rgba(116,177,226,0.6)]'
                               : isReached
                                 ? 'scale-100 bg-[#74B1E2]/20'
-                                : 'scale-75 bg-white/[0.06]'
+                                : 'scale-75 bg-white/[0.08]'
                           }`}
                         />
                         <span
@@ -580,25 +594,25 @@ export function StudioEditorialCarousel({
                               ? 'scale-110 bg-[#F0F6FF] shadow-[0_0_12px_rgba(220,233,249,0.9)]'
                               : isReached
                                 ? 'bg-[#74B1E2]'
-                                : 'bg-white/30'
+                                : 'bg-white/40'
                           }`}
                         />
                       </button>
 
                       <div className="text-left">
-                        <p className="font-space-mono text-[10px] tracking-[0.2em] uppercase text-[#74B1E2] sm:text-[10.5px]">
+                        <p className="font-space-mono text-[11px] tracking-[0.18em] uppercase text-[#94CAF2]">
                           Step {stage.num}{' '}
-                          <span aria-hidden="true" className="mx-1 text-white/30">
+                          <span aria-hidden="true" className="mx-1 text-white/35">
                             ·
                           </span>{' '}
-                          <span className="text-white/65">{stage.badge}</span>
+                          <span className="text-white/78">{stage.badge}</span>
                         </p>
 
                         <h3 className="mt-1.5 font-heading text-[clamp(1.75rem,3.6vw,3rem)] font-normal leading-[1.04] tracking-tight text-[#FBF9F5]">
                           {stage.title}
                         </h3>
 
-                        <p className="mt-2.5 max-w-[38ch] font-body text-[13.5px] leading-[1.6] text-white/75 sm:text-[15px]">
+                        <p className="mt-2.5 max-w-[38ch] font-body text-[14px] leading-[1.62] text-white/82 sm:text-[15px]">
                           {stage.description}
                         </p>
                       </div>

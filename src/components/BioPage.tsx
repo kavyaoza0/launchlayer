@@ -18,6 +18,7 @@ import { TesseloMark, TesseloWordmark } from './TesseloMark';
 
 interface BioPageProps {
   onBackHome: (targetSectionId?: string) => void;
+  onOpenProjectsPage?: () => void;
   onOpenEnquiry: (topic?: EnquiryTopic, tierId?: string) => void;
 }
 
@@ -191,7 +192,7 @@ function renderInteractiveParagraph(
   });
 }
 
-export function BioPage({ onBackHome, onOpenEnquiry }: BioPageProps) {
+export function BioPage({ onBackHome, onOpenProjectsPage, onOpenEnquiry }: BioPageProps) {
   const prefersReducedMotion = !!useReducedMotion();
 
   const [activeChapter, setActiveChapter] = useState(0);
@@ -1604,7 +1605,7 @@ export function BioPage({ onBackHome, onOpenEnquiry }: BioPageProps) {
           <nav aria-label="Quick links" className="flex flex-wrap items-center gap-2 text-[13.5px]">
             <button
               type="button"
-              onClick={() => onBackHome('projects')}
+              onClick={() => (onOpenProjectsPage ? onOpenProjectsPage() : onBackHome('projects'))}
               className={`min-h-[44px] rounded-full px-3.5 text-white/80 transition hover:text-[#94CAF2] cursor-pointer ${FOCUS_RING}`}
             >
               Projects

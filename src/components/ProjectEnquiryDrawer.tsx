@@ -59,6 +59,8 @@ export function ProjectEnquiryDrawer({
   const shouldReduceMotion = useReducedMotion();
   const drawerPanelRef = useRef<HTMLElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const nameInputRef = useRef<HTMLInputElement | null>(null);
+  const emailInputRef = useRef<HTMLInputElement | null>(null);
   const lastFocusedRef = useRef<HTMLElement | null>(null);
 
   const [currency, setCurrency] = useState<Currency>('USD');
@@ -110,6 +112,8 @@ export function ProjectEnquiryDrawer({
   useEffect(() => {
     if (isOpen) {
       lastFocusedRef.current = document.activeElement as HTMLElement | null;
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
       const focusTimer = window.setTimeout(() => {
         closeBtnRef.current?.focus();
       }, 40);
@@ -153,6 +157,7 @@ export function ProjectEnquiryDrawer({
       };
       window.addEventListener('keydown', handleKeyDown);
       return () => {
+        document.body.style.overflow = prevOverflow;
         window.clearTimeout(focusTimer);
         window.removeEventListener('keydown', handleKeyDown);
       };
@@ -255,11 +260,13 @@ export function ProjectEnquiryDrawer({
     if (!trimmedName) {
       setErrorField('name');
       setErrorMessage('Please enter your name.');
+      nameInputRef.current?.focus();
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
       setErrorField('email');
       setErrorMessage('Please enter a valid email address.');
+      emailInputRef.current?.focus();
       return;
     }
 
@@ -639,10 +646,10 @@ export function ProjectEnquiryDrawer({
                                     type="button"
                                     aria-pressed={selected}
                                     onClick={() => setCurrency(curr)}
-                                    className={`relative z-10 min-h-[34px] rounded-full px-3.5 py-1 font-space-mono text-[11px] tracking-[0.12em] transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                                    className={`relative z-10 min-h-[44px] rounded-full px-4 py-1 font-space-mono text-[11px] tracking-[0.12em] transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#94CAF2] ${
                                       selected
                                         ? 'font-medium text-[#071122]'
-                                        : 'text-white/80 hover:text-white'
+                                        : 'text-white/85 hover:text-white'
                                     }`}
                                   >
                                     {selected && (
@@ -733,9 +740,11 @@ export function ProjectEnquiryDrawer({
                           Your name
                         </label>
                         <input
+                          ref={nameInputRef}
                           id="enquiry-name"
                           name="name"
                           type="text"
+                          autoComplete="name"
                           required
                           aria-invalid={errorField === 'name'}
                           aria-describedby={errorField === 'name' ? 'enquiry-error' : undefined}
@@ -749,8 +758,8 @@ export function ProjectEnquiryDrawer({
                             if (sendError) setSendError(null);
                           }}
                           placeholder="Your name"
-                          className={`min-h-[44px] w-full rounded-xl border bg-[#0B0B0F] px-3.5 py-2.5 text-[14px] text-white placeholder-white/45 transition-colors focus:border-[#74B1E2]/75 focus:bg-[#0E0E13] focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${
-                            errorField === 'name' ? 'border-red-300/80' : 'border-white/16'
+                          className={`min-h-[44px] w-full rounded-xl border bg-[#0B0B0F] px-3.5 py-2.5 text-[14.5px] text-white placeholder-white/60 transition-colors focus:border-[#94CAF2]/80 focus:bg-[#0E0E13] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#94CAF2] ${
+                            errorField === 'name' ? 'border-red-300/80' : 'border-white/20'
                           }`}
                         />
                       </div>
@@ -763,9 +772,11 @@ export function ProjectEnquiryDrawer({
                           Email address
                         </label>
                         <input
+                          ref={emailInputRef}
                           id="enquiry-email"
                           name="email"
                           type="email"
+                          autoComplete="email"
                           required
                           aria-invalid={errorField === 'email'}
                           aria-describedby={errorField === 'email' ? 'enquiry-error' : undefined}
@@ -779,8 +790,8 @@ export function ProjectEnquiryDrawer({
                             if (sendError) setSendError(null);
                           }}
                           placeholder="you@company.com"
-                          className={`min-h-[44px] w-full rounded-xl border bg-[#0B0B0F] px-3.5 py-2.5 text-[14px] text-white placeholder-white/45 transition-colors focus:border-[#74B1E2]/75 focus:bg-[#0E0E13] focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${
-                            errorField === 'email' ? 'border-red-300/80' : 'border-white/16'
+                          className={`min-h-[44px] w-full rounded-xl border bg-[#0B0B0F] px-3.5 py-2.5 text-[14.5px] text-white placeholder-white/60 transition-colors focus:border-[#94CAF2]/80 focus:bg-[#0E0E13] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#94CAF2] ${
+                            errorField === 'email' ? 'border-red-300/80' : 'border-white/20'
                           }`}
                         />
                       </div>
@@ -802,7 +813,7 @@ export function ProjectEnquiryDrawer({
                             if (sendError) setSendError(null);
                           }}
                           placeholder="A few lines on what you are making, pages you need, and when you want to launch."
-                          className="w-full resize-none rounded-xl border border-white/16 bg-[#0B0B0F] px-3.5 py-2.5 text-[14px] text-white placeholder-white/45 transition-colors focus:border-[#74B1E2]/75 focus:bg-[#0E0E13] focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                          className="w-full resize-none rounded-xl border border-white/20 bg-[#0B0B0F] px-3.5 py-2.5 text-[14.5px] text-white placeholder-white/60 transition-colors focus:border-[#94CAF2]/80 focus:bg-[#0E0E13] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#94CAF2]"
                         />
                       </div>
 
@@ -913,7 +924,8 @@ export function ProjectEnquiryDrawer({
                   href={STUDIO_INSTAGRAM_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[#74B1E2] underline underline-offset-4 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  aria-label="Tesselo Instagram @tesselo.studio (opens in a new tab)"
+                  className="text-[#94CAF2] underline underline-offset-4 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#94CAF2]"
                 >
                   @tesselo.studio
                 </a>

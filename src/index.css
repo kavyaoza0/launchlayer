@@ -76,6 +76,11 @@
     background-color: #74B1E2;
     color: #030712;
   }
+
+  :where(a, button, input, textarea, select, [tabindex]):focus-visible {
+    outline: 2px solid #94CAF2;
+    outline-offset: 2px;
+  }
 }
 
 @layer components {
@@ -463,5 +468,18 @@
     transform: none !important;
     clip-path: none !important;
     stroke-dashoffset: 0 !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .ll-remarkable-text,
+  .ll-script-shimmer,
+  .ll-script-blue-fill {
+    background-image: none !important;
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+    color: CanvasText !important;
+    -webkit-text-fill-color: CanvasText !important;
+    filter: none !important;
   }
 }

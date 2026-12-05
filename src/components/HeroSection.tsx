@@ -26,7 +26,7 @@ export function HeroSection({ onOpenEnquiry, entranceDone = true }: HeroSectionP
           initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
           animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
           transition={{ duration: 0.75, delay: 0.05, ease: EASE }}
-          className="ll-hero-text-shadow mb-4 flex items-center justify-center gap-3.5 font-space-mono text-[9px] font-normal tracking-[0.14em] uppercase text-[#74B1E2]/85 sm:mb-7 sm:text-[11px] sm:tracking-[0.2em] sm:text-[#74B1E2]"
+          className="ll-hero-text-shadow mb-4 flex items-center justify-center gap-3.5 font-space-mono text-[11px] font-normal tracking-[0.15em] uppercase text-[#94CAF2] sm:mb-7 sm:text-[11.5px] sm:tracking-[0.2em]"
         >
           <motion.span
             aria-hidden="true"
@@ -76,7 +76,7 @@ export function HeroSection({ onOpenEnquiry, entranceDone = true }: HeroSectionP
           initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
           animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
           transition={{ duration: 0.78, delay: 0.4, ease: EASE }}
-          className="ll-hero-text-shadow mt-4 max-w-[34ch] font-body text-[13px] font-normal leading-[1.58] text-white/72 sm:mt-7 sm:max-w-[48ch] sm:text-[17px] sm:leading-[1.68] sm:text-white/82 [@media(max-height:540px)]:mt-3"
+          className="ll-hero-text-shadow mt-4 max-w-[34ch] font-body text-[14.5px] font-normal leading-[1.6] text-white/85 sm:mt-7 sm:max-w-[48ch] sm:text-[17px] sm:leading-[1.68] sm:text-white/88 [@media(max-height:540px)]:mt-3"
         >
           We design and build custom websites, online shops, and focused web tools for ambitious
           founders and growing teams.
@@ -118,9 +118,11 @@ export function HeroSection({ onOpenEnquiry, entranceDone = true }: HeroSectionP
             whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
             transition={{ type: 'spring', stiffness: 420, damping: 28 }}
             onClick={() =>
-              document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' })
+              document
+                .getElementById('pricing')
+                ?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' })
             }
-            className="apple-liquid-pill group flex min-h-[44px] items-center justify-center gap-2 rounded-full px-4.5 py-2 font-body text-[12.5px] font-medium text-white whitespace-nowrap shrink-0 cursor-pointer sm:min-h-[48px] sm:gap-2.5 sm:px-7 sm:py-2.5 sm:text-[14px] focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+            className="apple-liquid-pill group flex min-h-[44px] items-center justify-center gap-2 rounded-full px-4.5 py-2 font-body text-[13px] font-medium text-white whitespace-nowrap shrink-0 cursor-pointer sm:min-h-[48px] sm:gap-2.5 sm:px-7 sm:py-2.5 sm:text-[14px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#94CAF2] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
           >
             <span>See Pricing</span>
             <ArrowUpRight
@@ -144,13 +146,13 @@ export function HeroSection({ onOpenEnquiry, entranceDone = true }: HeroSectionP
         />
 
         {/* Left: Core Deliverables */}
-        <div className="ll-hero-text-shadow flex flex-wrap items-center justify-center gap-x-2 gap-y-1 font-space-mono text-[9.5px] tracking-[0.1em] uppercase text-white/65 sm:justify-start sm:gap-x-2.5 sm:text-[10.5px] sm:tracking-[0.12em] sm:text-white/75">
+        <div className="ll-hero-text-shadow flex flex-wrap items-center justify-center gap-x-2 gap-y-1 font-space-mono text-[11px] tracking-[0.11em] uppercase text-white/82 sm:justify-start sm:gap-x-2.5 sm:text-[11px] sm:tracking-[0.12em]">
           <span>One-Page Sites</span>
-          <span aria-hidden="true" className="text-[#74B1E2]">
+          <span aria-hidden="true" className="text-[#94CAF2]">
             ·
           </span>
           <span>Business</span>
-          <span aria-hidden="true" className="text-[#74B1E2]">
+          <span aria-hidden="true" className="text-[#94CAF2]">
             ·
           </span>
           <span>Shops</span>
@@ -160,31 +162,35 @@ export function HeroSection({ onOpenEnquiry, entranceDone = true }: HeroSectionP
         <div className="flex justify-center">
           <button
             type="button"
-            onClick={() => document.getElementById('work')?.scrollIntoView({ behavior: 'smooth' })}
-            className="ll-hero-text-shadow group inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 font-space-mono text-[9.5px] tracking-[0.16em] uppercase text-white/60 transition-colors hover:text-[#74B1E2] cursor-pointer sm:gap-2.5 sm:text-[10.5px] sm:tracking-[0.2em] sm:text-white/65 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            onClick={() =>
+              document
+                .getElementById('work')
+                ?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' })
+            }
+            className="ll-hero-text-shadow group inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 font-space-mono text-[11px] tracking-[0.16em] uppercase text-white/82 transition-colors hover:text-[#94CAF2] cursor-pointer sm:gap-2.5 sm:tracking-[0.2em] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#94CAF2] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
           >
             <span>Explore Work</span>
             <span
               aria-hidden="true"
-              className="relative h-5 w-px overflow-hidden bg-white/15"
+              className="relative h-5 w-px overflow-hidden bg-white/25"
             >
               {!prefersReducedMotion ? (
                 <motion.span
                   animate={{ y: ['-100%', '220%'] }}
                   transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
-                  className="block h-1/2 w-full bg-gradient-to-b from-transparent via-[#74B1E2]/80 to-transparent"
+                  className="block h-1/2 w-full bg-gradient-to-b from-transparent via-[#94CAF2]/90 to-transparent"
                 />
               ) : (
-                <span className="block h-full w-full bg-[#74B1E2]" />
+                <span className="block h-full w-full bg-[#94CAF2]" />
               )}
             </span>
           </button>
         </div>
 
         {/* Right: Clear Starting Price */}
-        <div className="ll-hero-text-shadow hidden items-center justify-end font-space-mono text-[10.5px] tracking-[0.12em] uppercase tabular-nums sm:flex">
-          <span className="text-white/65 mr-2">Starting at</span>
-          <span className="font-medium text-[#74B1E2]">$249 / ₹19,999</span>
+        <div className="ll-hero-text-shadow hidden items-center justify-end font-space-mono text-[11px] tracking-[0.12em] uppercase tabular-nums sm:flex">
+          <span className="mr-2 text-white/80">Starting at</span>
+          <span className="font-medium text-[#94CAF2]">$249 / ₹19,999</span>
         </div>
       </motion.div>
     </section>

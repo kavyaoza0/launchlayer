@@ -274,8 +274,8 @@ function PricingCard({
           </span>
           <span
             className={cn(
-              'font-space-mono text-[10px] tracking-[0.14em] uppercase tabular-nums',
-              plan.featured ? 'text-[#74B1E2] font-medium' : 'text-white/55'
+              'font-space-mono text-[11px] tracking-[0.14em] uppercase tabular-nums',
+              plan.featured ? 'font-medium text-[#94CAF2]' : 'text-white/74'
             )}
           >
             {plan.featured && plan.badge ? `${plan.badge} · ${plan.timeline}` : plan.timeline}
@@ -326,7 +326,7 @@ function PricingCard({
               </span>
             </motion.div>
           </AnimatePresence>
-          <p className="mt-2 font-space-mono text-[10.5px] tracking-[0.12em] uppercase text-white/60">
+          <p className="mt-2 font-space-mono text-[11px] tracking-[0.12em] uppercase text-white/74">
             Starting · One-time fee
           </p>
         </div>
@@ -457,8 +457,8 @@ export function PricingSection({ onSelectPackage }: PricingSectionProps) {
                         aria-pressed={selected}
                         onClick={() => setPrimaryCurrency(curr)}
                         className={cn(
-                          'relative z-10 min-h-[34px] rounded-full px-4 py-1 font-space-mono text-[11px] tracking-[0.14em] transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white',
-                          selected ? 'text-[#071122] font-medium' : 'text-white/75 hover:text-white'
+                          'relative z-10 min-h-[44px] rounded-full px-4 py-1 font-space-mono text-[11px] tracking-[0.14em] transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#94CAF2]',
+                          selected ? 'font-medium text-[#071122]' : 'text-white/82 hover:text-white'
                         )}
                       >
                         {selected && (
@@ -475,6 +475,9 @@ export function PricingSection({ onSelectPackage }: PricingSectionProps) {
                   })}
                 </div>
               </LayoutGroup>
+              <span className="sr-only" aria-live="polite">
+                Primary currency set to {primaryCurrency}
+              </span>
 
               <p className="hidden items-center gap-1.5 font-space-mono text-[11px] tracking-[0.14em] uppercase text-[#74B1E2] sm:inline-flex">
                 <span>Four transparent tiers</span>
@@ -504,13 +507,13 @@ export function PricingSection({ onSelectPackage }: PricingSectionProps) {
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-3 md:col-span-9 md:gap-6">
                 {TERMS.map((term) => (
                   <div key={term.num} className="space-y-1.5">
-                    <span className="font-space-mono text-[10px] tracking-[0.16em] uppercase text-[#74B1E2] tabular-nums">
+                    <span className="font-space-mono text-[11px] tracking-[0.16em] uppercase text-[#94CAF2] tabular-nums">
                       {term.num}
                     </span>
                     <h3 className="font-body text-[14.5px] font-medium text-white">
                       {term.title}
                     </h3>
-                    <p className="font-body text-[13px] leading-relaxed text-white/70">
+                    <p className="font-body text-[13.5px] leading-relaxed text-white/78">
                       {term.detail}
                     </p>
                   </div>
